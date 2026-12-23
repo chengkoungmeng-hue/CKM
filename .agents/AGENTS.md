@@ -128,8 +128,12 @@
   Lighthouse weights `label-content-name-mismatch` at **0** — the category can score 100
   while this fails. A 100 is not evidence.
 - **Keep the skip link.** `<a href="#main-content" class="skip-link">` is the first element
-  in `<body>`; `<main>` carries `id="main-content" tabindex="-1"`. Twelve focusable elements
-  precede the content on every page (WCAG 2.4.1, Level A).
+  in `<body>`. The target is `<main id="main-content" tabindex="-1">`. It bypasses the
+  shared navigation on every page (WCAG 2.4.1, Level A).
+- **[REGRESSION] Keep the mobile panel below the toggle and out of filtered ancestors.**
+  Chrome at 375×812 showed only two of four links in a 209 px panel. The blur on
+  `Layout.astro`'s nav constrained the fixed panel, which also covered its own close
+  button. Verify opening, closing, links and Escape after a ClientRouter navigation.
 - No scroll-hijacking libraries. Lenis was removed: on touch devices it defaulted to
   `syncTouch: false` and intercepted nothing, while still shipping ~19 KB and leaking one
   immortal `requestAnimationFrame` loop per navigation. Native `scroll-behavior: smooth`
@@ -202,8 +206,10 @@
   `check_content.py` enforces this.
 - All imagery must depict authentic Cambodian / Phnom Penh banquet reality. No Western
   stock kitchens, no industrial hardware.
-- The homepage `#gallery` caption claims real photographs (`រូបភាពពិតៗ`). Only put genuine
-  photos there. Illustrative or AI-assisted imagery belongs in blog bodies, never there.
+- Only put genuine photos in the homepage `#gallery`. Illustrative or AI-assisted
+  imagery belongs in blog bodies. The gallery now follows the hero. Keep the first
+  six dishes visible and the remaining ten in native `<details>` so all 16 stay in
+  the HTML without loading every photograph on a phone. Check both states in a browser.
 
 ## 7. Icons
 
@@ -988,9 +994,9 @@ them, so this project has to run for about six months with nobody looking after 
   The checkup cadence is now every six months; the next one is due in May 2027.
 - **No pushes for six months** once the 2026-11-14 redirect fix has been verified on the
   live site (§3). A push rebuilds and redeploys the site, and the deployed site is the
-  thing that has to keep working untended. The owner approved one exception, on 2026-12-23:
-  the removal of the pulse section (§15) and the homepage dish photographs (§6). The rule
-  applies again after it.
+  thing that has to keep working untended. On 2026-12-23 the owner approved two exceptions,
+  first the pulse removal (§15) and homepage image formats (§6), then the homepage layout
+  and shared navigation update. The no-push rule resumes after those releases.
 - **Nothing runs on a schedule.** The pulse workflow, whose cron had been commented out since
   2026-08-23, was removed with the section (§15). On 2026-11-14 `search_report.yml` and
   `verify_credentials.yml` had their `schedule:` blocks commented out, not deleted; both keep

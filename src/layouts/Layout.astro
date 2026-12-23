@@ -2,8 +2,8 @@
 // src/layouts/Layout.astro
 import { Image } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import { Phone, Send, Menu, X, ChevronUp } from "@lucide/astro";
-import brandCkmLogoGold from "../assets/images/home/brand-ckm-logo-gold.webp";
+import { Phone, Send, Menu, X, ChevronUp, ChevronRight } from "@lucide/astro";
+import { logo as brandCkmLogoGold, mainPhone, telegramLink } from "../data/homeData";
 import imgLogoTanghout from "../assets/images/tanghuot/logo-tanghout.webp";
 // Khmer-only layout. The multi-language dictionaries and the baseLang switch that
 // used to live here were unreachable and have been removed.
@@ -65,8 +65,6 @@ const isMooncakePage = Astro.url.pathname.includes("tanghuot");
 const isHomePage = safePathname === homeUrl;
 
 // Global contact variables for mobile sticky CTA & brand identity
-const mainPhone = "011 827 782";
-const telegramLink = "https://t.me/CKMSam06";
 const cleanPhone = `+855${mainPhone.replace(/\s/g, "").substring(1)}`;
 
 // Dynamic brand representation (CKM Catering vs Tang Huot Bakery)
@@ -81,15 +79,24 @@ const activeCleanPhone = isMooncakePage ? "+85512677710" : cleanPhone;
 const activeTelegram = isMooncakePage ? "https://t.me/+85512677710" : telegramLink;
 
 const t = {
-    service: "ស្តង់ដារប្រតិបត្តិការ",
-    portfolio: "ម៉ឺនុយម្ហូបការ",
-    insights: "កំណត់ហេតុ",
     contact: "ទាក់ទងយើង",
     call: "ហៅទូរស័ព្ទ",
     telegram: "Telegram",
     mooncake: "នំលោកខែ",
     copyright: "រក្សាសិទ្ធិគ្រប់យ៉ាង",
 };
+
+const navLinks = isMooncakePage ? [
+    { href: `${activeHomeUrl}#products`, label: "នំប្រចាំហាង" },
+    { href: `${activeHomeUrl}#contact`, label: t.contact, mobileOnly: true },
+    { href: homeUrl, label: "សេវាកម្មម្ហូបការ CKM", alternate: true },
+] : [
+    { href: `${homeUrl}#gallery`, label: "ម៉ឺនុយម្ហូបការ" },
+    { href: `${homeUrl}#services`, label: "សេវាកម្ម" },
+    { href: `${homeUrl}#process`, label: "ពីការទាក់ទង ដល់ថ្ងៃកម្មវិធី", mobileOnly: true },
+    { href: `${homeUrl}#blog`, label: "អត្ថបទ និងចំណេះដឹង" },
+    { href: `${homeUrl}tanghuot/`, label: t.mooncake, alternate: true },
+];
 
 // getLocalizedPath() was removed with the dictionaries — it built /zh/… and /en/…
 // URLs and was never called from anywhere.
@@ -389,15 +396,13 @@ const breadcrumbSchemaData = generateBreadcrumbs();
              page and the article, so a keyboard or switch user tabbed through the whole
              navigation on every single page before reaching the content. -->
         <a href="#main-content" class="skip-link">រំលងទៅមាតិកាមេ</a>
-        <nav
-            class="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-md z-50 border-b border-slate-100 shadow-sm"
-        >
+        <nav class="fixed top-0 left-0 w-full bg-pearl z-50 border-b border-champagne/30">
             <div
-                class="max-w-7xl mx-auto px-4 md:px-6 py-2 md:py-4 flex items-center justify-between h-16 md:h-20"
+                class="max-w-7xl mx-auto px-4 lg:px-6 py-2 lg:py-4 flex items-center justify-between h-16 lg:h-20"
             >
                 <a
                     href={activeHomeUrl}
-                    class="flex items-center gap-2 md:gap-3 relative z-50 shrink-0"
+                    class="flex items-center gap-2 lg:gap-3 shrink-0"
                 >
                     <Image
                         src={activeLogo}
@@ -408,146 +413,80 @@ const breadcrumbSchemaData = generateBreadcrumbs();
                         quality={80}
                         decoding="async"
                         fetchpriority="high"
-                        class={`w-10 h-10 md:w-12 md:h-12 rounded-full border border-champagne/40 shadow-sm ${isMooncakePage ? 'object-cover' : ''}`}
+                        class={`w-10 h-10 lg:w-12 lg:h-12 rounded-full ${isMooncakePage ? 'object-cover' : 'bg-onyx object-contain'}`}
                     />
                     <div class="flex flex-col">
                         <span
-                            class="text-onyx font-serif font-semibold tracking-wide text-lg md:text-xl"
+                            class="text-onyx font-serif font-semibold text-lg lg:text-xl"
                             >{activeTitle}</span
                         >
                         <span
-                            class="text-slate-500 text-[9px] md:text-xs font-sans tracking-widest uppercase mt-[1px]"
+                            class="text-onyx/70 text-[11px] lg:text-xs font-sans mt-[1px]"
                             >{activeSubtitle}</span
                         >
                     </div>
                 </a>
 
-                <div class="flex items-center gap-3 md:gap-6">
-                    <div
-                        class="hidden md:flex items-center gap-8 text-onyx font-bold text-sm tracking-wide"
-                    >
-                        {isMooncakePage ? (
-                            <>
-                                <a
-                                    href={`${homeUrl}tanghuot/#products`}
-                                    class="hover:text-champagne-dark transition-colors"
-                                    >នំប្រចាំហាង</a
-                                >
-                                <a
-                                    href={`${homeUrl}tanghuot/#contact`}
-                                    class="hover:text-champagne-dark transition-colors"
-                                    >{t.contact}</a
-                                >
-                                <a
-                                    href={homeUrl}
-                                    class="text-champagne-dark hover:text-onyx font-bold border border-champagne/30 px-4 py-1.5 rounded-full bg-champagne/5 hover:bg-champagne/10 transition-all shadow-glow"
-                                    >សេវាកម្មម្ហូបការ CKM</a
-                                >
-                            </>
-                        ) : (
-                            <>
-                                <a
-                                    href={`${homeUrl}#services`}
-                                    class="hover:text-champagne-dark transition-colors"
-                                    >{t.service}</a
-                                >
-                                <a
-                                    href={`${homeUrl}#gallery`}
-                                    class="hover:text-champagne-dark transition-colors"
-                                    >{t.portfolio}</a
-                                >
-                                <a
-                                    href={`${homeUrl}#blog`}
-                                    class="hover:text-champagne-dark transition-colors"
-                                    >{t.insights}</a
-                                >
-                                <a
-                                    href={`${homeUrl}tanghuot/`}
-                                    class="text-champagne-dark hover:text-onyx font-bold border border-champagne/30 px-4 py-1.5 rounded-full bg-champagne/5 hover:bg-champagne/10 transition-all shadow-glow"
-                                    >{t.mooncake}</a
-                                >
-                            </>
-                        )}
-                    </div>
-
+                <div class="hidden lg:flex items-center gap-8 text-onyx font-bold text-sm">
+                    {navLinks.filter(link => !link.mobileOnly).map(link => (
+                        <a
+                            href={link.href}
+                            class={link.alternate ? "text-champagne-dark hover:text-onyx font-normal" : "hover:text-champagne-dark"}
+                        >{link.label}</a>
+                    ))}
                     <a
-                        href={isMooncakePage ? `${homeUrl}tanghuot/#contact` : `${homeUrl}#contact`}
-                        aria-label={isMooncakePage ? "ទំនាក់ទំនង ហាងនំ តាំង ហួត" : t.contact}
-                        class="hidden md:inline-flex relative z-50 items-center gap-2 bg-onyx hover:bg-slate-800 text-white px-6 min-h-[44px] rounded-sm font-sans font-medium text-sm transition-all shadow-lg hover:shadow-xl"
+                        href={`${activeHomeUrl}#contact`}
+                        class="inline-flex items-center gap-2 bg-onyx hover:bg-onyx/90 text-white px-5 min-h-[44px] rounded-sm font-sans font-medium transition-colors"
                     >
                         <Phone class="w-4 h-4 text-champagne" stroke-width={1.5} />
+                        {t.contact}
                     </a>
-                    <button
-                        id="mobile-menu-toggle"
-                        class="md:hidden p-2 rounded-lg text-onyx hover:bg-slate-100 hover:text-champagne-dark transition-colors focus:outline-none focus:ring-2 focus:ring-champagne focus:ring-offset-2"
-                        aria-label="Toggle Navigation Menu"
-                        aria-expanded="false"
-                    >
-                        <span id="icon-bars" class="block"><Menu class="w-6 h-6" stroke-width={1.5} /></span>
-                        <span id="icon-close" class="hidden"><X class="w-6 h-6" stroke-width={1.5} /></span>
-                    </button>
                 </div>
+                <button
+                    id="mobile-menu-toggle"
+                    type="button"
+                    class="group lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-sm text-onyx hover:text-champagne-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-dark"
+                    aria-label="ម៉ឺនុយរុករក"
+                    aria-controls="mobile-menu-overlay"
+                    aria-expanded="false"
+                >
+                    <Menu class="w-6 h-6 group-aria-expanded:hidden" stroke-width={1.5} />
+                    <X class="w-6 h-6 hidden group-aria-expanded:block" stroke-width={1.5} />
+                </button>
             </div>
 
+            <!-- Keep the panel below its toggle. A backdrop filter on the parent
+                 traps fixed descendants inside the height of the navigation bar. -->
             <div
                 id="mobile-menu-overlay"
-                class="fixed inset-0 bg-white z-[90] hidden flex-col items-center justify-start opacity-0 transition-opacity duration-300 pt-28 overflow-y-auto pb-24 border-b border-slate-100 shadow-2xl"
+                class="fixed inset-x-0 top-16 bottom-0 lg:hidden overflow-y-auto overscroll-contain bg-pearl pt-6 px-6 pb-[calc(5rem+env(safe-area-inset-bottom,0px))]"
+                hidden
             >
-                <div
-                    class="flex flex-col items-center gap-8 text-onyx font-serif text-2xl w-full px-6"
-                >
-                    {isMooncakePage ? (
-                        <>
-                            <a
-                                href={`${homeUrl}tanghuot/#products`}
-                                class="mobile-link hover:text-champagne-dark transition-colors"
-                                >នំប្រចាំហាង</a
-                            >
-                            <a
-                                href={`${homeUrl}tanghuot/#contact`}
-                                class="mobile-link hover:text-champagne-dark transition-colors"
-                                >{t.contact}</a
-                            >
-                            <a
-                                href={homeUrl}
-                                class="mobile-link text-champagne-dark hover:text-onyx font-bold border border-champagne/40 px-8 py-2.5 rounded-full bg-champagne/10 hover:bg-champagne/20 transition-all shadow-md"
-                                >សេវាកម្មម្ហូបការ CKM</a
-                            >
-                        </>
-                    ) : (
-                        <>
-                            <a
-                                href={`${homeUrl}#services`}
-                                class="mobile-link hover:text-champagne-dark transition-colors"
-                                >{t.service}</a
-                            >
-                            <a
-                                href={`${homeUrl}#gallery`}
-                                class="mobile-link hover:text-champagne-dark transition-colors"
-                                >{t.portfolio}</a
-                            >
-                            <a
-                                href={`${homeUrl}#blog`}
-                                class="mobile-link hover:text-champagne-dark transition-colors"
-                                >{t.insights}</a
-                            >
-                            <a
-                                href={`${homeUrl}tanghuot/`}
-                                class="mobile-link text-champagne-dark hover:text-onyx font-bold border border-champagne/40 px-8 py-2.5 rounded-full bg-champagne/10 hover:bg-champagne/20 transition-all shadow-md"
-                                >{t.mooncake}</a
-                            >
-                        </>
-                    )}
-                </div>
+                <p class="flex items-center gap-2.5 mb-4 text-champagne-dark text-[13px] font-semibold">
+                    <span class="w-6 h-px bg-champagne"></span>
+                    {isMooncakePage ? activeTitle : "ភ្នំពេញ · បទពិសោធន៍ ៦០ ឆ្នាំ"}
+                </p>
+                {navLinks.map(link => (
+                    <a
+                        href={link.href}
+                        class:list={[
+                            "flex items-center justify-between gap-3 border-b border-champagne/40 py-[18px] leading-relaxed",
+                            link.alternate ? "text-champagne-dark hover:text-onyx" : "font-bold text-onyx hover:text-champagne-dark text-[19px]",
+                        ]}
+                    >
+                        {link.label}
+                        <ChevronRight class="w-5 h-5 text-champagne-dark shrink-0" stroke-width={1.75} />
+                    </a>
+                ))}
             </div>
         </nav>
 
-        <main id="main-content" tabindex="-1" class="pt-16 md:pt-20 pb-0">
+        <main id="main-content" tabindex="-1" class="pt-16 lg:pt-20 pb-0">
             <slot />
         </main>
 
         <footer
-            class="bg-onyx py-10 border-t border-slate-800 text-center font-sans hidden md:block"
+            class="bg-onyx py-10 border-t border-slate-800 text-center font-sans hidden lg:block"
         >
             <div class="flex flex-wrap justify-center gap-x-6 gap-y-3 mb-6 px-6">
                 <a
@@ -584,7 +523,7 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         </footer>
 
         <footer
-            class="bg-onyx pt-8 pb-[calc(3.5rem+env(safe-area-inset-bottom)+2rem)] border-t border-slate-800 text-center font-sans md:hidden"
+            class="bg-onyx pt-8 pb-[calc(3.5rem+env(safe-area-inset-bottom)+2rem)] border-t border-slate-800 text-center font-sans lg:hidden"
         >
             <div class="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-5 px-6">
                 <a
@@ -621,7 +560,7 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         </footer>
 
         <div
-            class="fixed bottom-0 left-0 w-full z-50 md:hidden bg-white border-t border-slate-200 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]"
+            class="fixed bottom-0 left-0 w-full z-50 lg:hidden bg-onyx border-t border-champagne"
         >
             <div class="flex h-14 pb-[env(safe-area-inset-bottom)] box-content">
                 <!-- WCAG 2.5.3 Label in Name (Level A). The visible label is the phone
@@ -632,18 +571,18 @@ const breadcrumbSchemaData = generateBreadcrumbs();
                 <a
                     href={`tel:${activeCleanPhone}`}
                     aria-label={`${t.call} ${activePhone}`}
-                    class="flex-1 flex items-center justify-center gap-2 bg-onyx text-white font-sans font-medium text-sm transition-colors active:bg-slate-800"
+                    class="flex-1 flex items-center justify-center gap-2 bg-champagne text-onyx font-sans font-semibold text-[15px] transition-colors active:bg-[#d6b76c]"
                 >
-                    <Phone class="w-4 h-4 text-champagne" stroke-width={1.5} />
-                    <span class="font-medium tracking-wider">{activePhone}</span>
+                    <Phone class="w-4 h-4" stroke-width={1.75} />
+                    <span>{activePhone}</span>
                 </a>
                 <a
                     href={activeTelegram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-medium py-3 px-4 rounded-xl shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all duration-300 text-sm"
+                    class="flex-1 flex items-center justify-center gap-2 bg-onyx text-white font-medium text-[15px] transition-colors active:bg-white/10"
                 >
-                    <Send class="w-4 h-4" stroke-width={1.5} />
+                    <Send class="w-4 h-4 text-champagne" stroke-width={1.75} />
                     {t.telegram}
                 </a>
             </div>
@@ -652,7 +591,8 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         <!-- Scroll to Top Button (RWD: positioned above mobile CTA bar on mobile, and cleanly anchored at bottom-right on desktop) -->
         <button
             id="scroll-to-top"
-            class="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] right-4 md:bottom-6 md:right-6 lg:bottom-8 lg:right-8 z-40 w-11 h-11 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-onyx/90 backdrop-blur-sm border border-champagne/50 text-champagne hover:bg-onyx hover:text-white hover:border-champagne hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-glow opacity-0 pointer-events-none translate-y-3 focus:outline-none focus:ring-2 focus:ring-champagne"
+            tabindex="-1"
+            class="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] right-4 lg:bottom-8 lg:right-8 z-40 w-11 h-11 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-onyx/90 backdrop-blur-sm border border-champagne/50 text-champagne hover:bg-onyx hover:text-white hover:border-champagne hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-glow opacity-0 pointer-events-none translate-y-3 focus:outline-none focus:ring-2 focus:ring-champagne"
             aria-label="ត្រឡប់ទៅខាងលើ (Scroll to Top)"
         >
             <ChevronUp class="w-5 h-5 md:w-6 md:h-6" stroke-width={2} />
@@ -661,55 +601,34 @@ const breadcrumbSchemaData = generateBreadcrumbs();
 </html>
 
 <script>
+    const wideNav = window.matchMedia("(min-width: 1024px)");
     const initMobileMenu = () => {
         const btn = document.getElementById("mobile-menu-toggle");
-        const overlay = document.getElementById("mobile-menu-overlay");
-        const iconBars = document.getElementById("icon-bars");
-        const iconClose = document.getElementById("icon-close");
-        const links = document.querySelectorAll(".mobile-link");
+        const panel = document.getElementById("mobile-menu-overlay");
+        const nav = btn?.closest("nav");
+        if (!btn || !panel || !nav) return;
 
-        if (btn && overlay && iconBars && iconClose) {
-            btn.addEventListener("click", () => {
-                const isHidden = overlay.classList.contains("hidden");
-                btn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+        const setOpen = (open: boolean) => {
+            btn.setAttribute("aria-expanded", String(open));
+            panel.hidden = !open;
+            if (open) panel.scrollTop = 0;
+        };
 
-                if (isHidden) {
-                    overlay.classList.remove("hidden");
-                    overlay.classList.add("flex");
-                    setTimeout(() => overlay.classList.remove("opacity-0"), 10);
-
-                    iconBars.classList.replace("block", "hidden");
-                    iconClose.classList.replace("hidden", "block");
-                    document.body.style.overflow = "hidden";
-                } else {
-                    overlay.classList.add("opacity-0");
-
-                    iconClose.classList.replace("block", "hidden");
-                    iconBars.classList.replace("hidden", "block");
-                    document.body.style.overflow = "";
-
-                    setTimeout(() => {
-                        overlay.classList.add("hidden");
-                        overlay.classList.remove("flex");
-                    }, 300);
-                }
-            });
-
-            links.forEach((link) => {
-                link.addEventListener("click", () => {
-                    overlay.classList.add("opacity-0");
-                    btn.setAttribute("aria-expanded", "false");
-                    iconClose.classList.replace("block", "hidden");
-                    iconBars.classList.replace("hidden", "block");
-                    document.body.style.overflow = "";
-                    setTimeout(() => {
-                        overlay.classList.add("hidden");
-                        overlay.classList.remove("flex");
-                    }, 300);
-                });
-            });
-        }
-
+        btn.addEventListener("click", () => setOpen(panel.hasAttribute("hidden")));
+        nav.addEventListener("click", (event) => {
+            if ((event.target as Element).closest("a")) setOpen(false);
+        });
+        nav.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !panel.hidden) {
+                setOpen(false);
+                btn.focus();
+            }
+        });
+        nav.addEventListener("focusout", (event) => {
+            if (event.relatedTarget instanceof Node && !nav.contains(event.relatedTarget)) {
+                setOpen(false);
+            }
+        });
     };
 
     // Scroll-to-top: bound ONCE at module scope. It attaches to window, which ClientRouter
@@ -726,7 +645,10 @@ const breadcrumbSchemaData = generateBreadcrumbs();
             window.requestAnimationFrame(() => {
                 const btn = document.getElementById("scroll-to-top");
                 if (btn) {
-                    const show = window.scrollY > 350;
+                    // On phones this button would cover the lower-right dish and its caption.
+                    const gallery = wideNav.matches ? null : document.getElementById("gallery");
+                    const show = window.scrollY > 350 && (!gallery || gallery.getBoundingClientRect().bottom < window.innerHeight - 120);
+                    btn.tabIndex = show ? 0 : -1;
                     btn.classList.toggle("opacity-0", !show);
                     btn.classList.toggle("pointer-events-none", !show);
                     btn.classList.toggle("translate-y-3", !show);
@@ -741,7 +663,7 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         document.addEventListener("click", (e) => {
             const target = e.target as Element | null;
             if (target?.closest?.("#scroll-to-top")) {
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                window.scrollTo({ top: 0 });
             }
         });
     };
@@ -751,7 +673,16 @@ const breadcrumbSchemaData = generateBreadcrumbs();
     // twice on every page: two click listeners, one opening the menu and the next closing
     // it within the same click. The marker lives on the button, which ClientRouter replaces
     // on swap, so navigation re-binds correctly but never double-binds on one DOM.
+    let navResizeBound = false;
     const bindMobileMenu = () => {
+        if (!navResizeBound) {
+            navResizeBound = true;
+            wideNav.addEventListener("change", () => {
+                if (wideNav.matches) {
+                    document.querySelector<HTMLButtonElement>('#mobile-menu-toggle[aria-expanded="true"]')?.click();
+                }
+            });
+        }
         const btn = document.getElementById("mobile-menu-toggle") as HTMLElement | null;
         if (!btn || btn.dataset.ckmBound === "1") return;
         btn.dataset.ckmBound = "1";
@@ -775,6 +706,12 @@ const breadcrumbSchemaData = generateBreadcrumbs();
            short page than on a long one, so every navigation between the two shifts the
            whole layout sideways. */
         scrollbar-gutter: stable;
+    }
+    body:has(#mobile-menu-toggle[aria-expanded="true"]) {
+        overflow: hidden;
+    }
+    #mobile-menu-overlay a {
+        font-family: 'Hanuman', serif;
     }
     /* Off-screen until focused, then visible. Never display:none — that would take it
        out of the tab order and defeat the purpose. */

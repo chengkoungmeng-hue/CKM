@@ -1,5 +1,13 @@
 # Work Log
 
+## 2026-12-23 (Homepage and shared navigation)
+
+- The owner approved a second release during the maintenance freeze, limited to the homepage and shared navigation. Keep the existing articles, metadata, menu entries, contact destinations and image formats.
+- Reproduced in Chrome at 375×812. The filtered nav clipped the panel to 209 px for 454 px of content, covered the close button and left two links out of view. At 320×568 the sticky bar covered 12 px of the second hero action. The new panel starts below the toggle, opens without timers and closes on Escape, navigation or a switch to wide layout.
+- The gallery follows the banquet photograph. Dish names sit below the images, with a link to the existing eight-course menu guide. The first six dishes remain visible and the other ten use native disclosure. The prototype loaded 188 KB of dish photos at 375×812 and DPR 2, compared with 322 KB before and 519 KB with all 16 exposed. These are local image file sizes.
+- Pre-release verification passed. The production build emitted 23 pages with zero Astro errors. The content, llms, internal link and article order checks passed. A comparison with the previous build found unchanged titles, descriptions, canonical URLs, share images and phone and Telegram destinations on all 23 pages. All 16 dish names match their WebP sources, captions and Menu schema. Chrome showed six photos at 187,604 bytes and the first at y=555 on 375×812. The native disclosure also opened with JavaScript disabled.
+- Tested phone, tablet and desktop widths from 320 to 1440 px, including the menu, resize, FAQ, the eight-course article and return via ClientRouter. Checked skip links and shared navigation on six routes. The only Markdown lint finding was the existing MD026 on the section 15 heading in the project rules.
+
 ## 2026-12-23 (GSC check after two core updates: pulse section removed, homepage dish photographs, image search report)
 
 - **Occasion**: the owner asked for a look at Search Console in the middle of the maintenance-free period, then approved acting on the recommendations and one deployment. Numbers and reading: `Docs/SEO_MONTHLY_CHECKUP.md` section 4c. In short, after Google's November core update `ម្ហូបការ` on the homepage went from position 4.51 to 7.31 in Cambodia (35 days each side) and articles other than 01 lost 80% of their impressions, with no content commit since 2026-10-08.

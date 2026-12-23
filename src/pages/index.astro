@@ -5,8 +5,8 @@
 //  - The page used to be six interchangeable slabs: py-20, centred heading, grid.
 //    Section rhythm now varies, and only some headers are centred, so the eye has
 //    somewhere to go.
-//  - The dish photography moved from fifth position to second. For a caterer the
-//    food IS the pitch; it was buried under three text sections.
+//  - Put the dishes immediately after the hero. The service summary follows
+//    the gallery so the first two plates can be seen on a phone at 375x812.
 //  - `tracking-widest` has been stripped from every Khmer string. Khmer is a
 //    clustered script — letter-spacing separates a base consonant from its
 //    subscript and diacritics and makes the text harder to read, not airier.
@@ -14,7 +14,7 @@
 //    never matched anything here, and no observer ever added `.active`.
 import Layout from '../layouts/Layout.astro';
 import { Image, Picture } from 'astro:assets';
-import { Phone, Send, Utensils, Building2, Zap, Award, Clock, Sparkles, ChevronRight, ArrowDown } from '@lucide/astro';
+import { Send, Utensils, Building2, Zap, Award, Clock, Sparkles, ChevronRight, ArrowDown } from '@lucide/astro';
 
 import { getCollection } from 'astro:content';
 
@@ -22,17 +22,23 @@ import {
   telegramLink,
   facebookLink,
   heroImageRelative,
-  logo,
-  mainPhone,
   phoneNumbers,
   menuItems,
   siteDomain
 } from '../data/homeData';
 
 const menuImagesGlob = import.meta.glob<{ default: ImageMetadata }>('../assets/processed_images_ai/menu-*.png', { eager: true });
-const menuImages = Object.values(menuImagesGlob).map(m => m.default);
-
-const dishTitles = menuItems.km.map(item => item.title);
+// Pair photos with names before moving the roast next to the gold platter.
+// Resolve by number so one missing file cannot shift every subsequent caption.
+const dishes = menuItems.km.map((item, index) => {
+  const number = String(index + 1).padStart(2, '0');
+  const photo = menuImagesGlob[`../assets/processed_images_ai/menu-${number}.png`];
+  if (!photo) throw new Error(`Missing photo for menu-${number}`);
+  return { ...item, image: photo.default };
+});
+const [roast] = dishes.splice(4, 1);
+dishes.splice(1, 0, roast);
+const dishGroups = [dishes.slice(0, 6), dishes.slice(6)];
 
 const allPostsRaw = await getCollection('blog', ({ id }) => !id.includes('/'));
 const allPosts = [...allPostsRaw].sort((a, b) => b.id.localeCompare(a.id));
@@ -40,8 +46,6 @@ const allPosts = [...allPostsRaw].sort((a, b) => b.id.localeCompare(a.id));
 const featuredPosts = allPosts.filter(post => post.data.featured);
 const otherPosts = allPosts.filter(post => !post.data.featured);
 const recentPosts = [...featuredPosts, ...otherPosts].slice(0, 3);
-
-const telHref = `tel:+855${mainPhone.replace(/\s/g, '').substring(1)}`;
 
 // The 16 signature dishes as a schema.org Menu.
 //
@@ -70,7 +74,7 @@ const menuSchema = JSON.stringify({
   hasMenuSection: [{
     "@type": "MenuSection",
     name: "មុខម្ហូបប្រចាំតុ",
-    hasMenuItem: menuItems.km.map((item) => ({
+    hasMenuItem: dishes.map((item) => ({
       "@type": "MenuItem",
       name: item.title,
       ...(item.desc ? { description: item.desc } : {}),
@@ -137,8 +141,6 @@ const faqSchema = JSON.stringify({
        phantom name changes nothing a visitor sees and stops the declaration from
        claiming a font the site does not ship. */
     .font-km-sans { font-family: sans-serif; }
-    .scrollbar-hide::-webkit-scrollbar { display: none; }
-    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* A hairline in champagne reads as deliberate; a slate-200 border reads as a
        default. Used to open every section instead of a full-width divider. */
@@ -161,60 +163,100 @@ const faqSchema = JSON.stringify({
     @media (min-width: 768px) {
       .eyebrow { font-size: 0.75rem; }
     }
-    @media (min-width: 768px) {
-      .dish-feature { grid-column: span 2; grid-row: span 2; }
-      /* The closing tile spans two columns but must stay ONE row tall, so its height
-         has to come from the grid row rather than from an aspect ratio. Tailwind's
-         md:aspect-auto lost to aspect-square here, which stretched the tile to
-         608x608 and doubled the height of the final row — hence !important. */
-      .dish-last { grid-column: span 2; aspect-ratio: auto !important; }
+    /* Keep the canopy lit above the copy on phones, and the tables lit on the right
+       on desktop. The text sits on the dark portion at either width. */
+    .hero-shade {
+      background: linear-gradient(transparent 3%, rgb(23 23 23 / 6%) 15%, rgb(23 23 23 / 86%) 40%, #171717 74%);
+    }
+    @media (min-width: 1024px) {
+      .hero-shade {
+        background: linear-gradient(90deg, #171717 22%, rgb(23 23 23 / 95%) 29%, rgb(23 23 23 / 77%) 42%, rgb(23 23 23 / 5%) 66%);
+      }
     }
   </style>
 
   <article class="w-full">
 
-    <!-- ── Hero ─────────────────────────────────────────────────────────────
-         Tightened from the previous full-screen version: the logo was 176px and
-         the h1 sat 344px down, which pushed the call button behind the fixed
-         mobile CTA bar. Everything above the fold now fits on a 375x812 screen. -->
-    <!-- svh, not vh: on a real phone the browser chrome expands and collapses, and
-         100vh is the *largest* height, so a vh-sized hero is taller than the visible
-         area on first paint. svh is the smallest, which is what should fit.
-         Content sits above centre on mobile (justify-start + padding) — centring it
-         left 214px of dead space above the logo before anything readable appeared. -->
-    <header class="relative min-h-[calc(100svh-4rem)] md:min-h-[calc(100svh-5rem)] flex flex-col items-center justify-start md:justify-center overflow-hidden pt-10 pb-14 md:py-20">
-      <Image src={heroImageRelative} format="avif" quality={68} alt="ទិដ្ឋភាពរៀបចំម្ហូបការដោយក្រុមចុងភៅ CKM" width={1920} height={1080} widths={[400, 768, 1200, 1920]} sizes="100vw" class="absolute inset-0 w-full h-full object-cover object-center" fetchpriority="high" loading="eager" decoding="sync" />
-      <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-onyx"></div>
+    <!-- On phones the contact bar is always visible. Use the hero for the two
+         questions people can answer before calling: dishes and process. -->
+    <header class="relative overflow-hidden bg-onyx text-pearl">
+      <Image src={heroImageRelative} format="avif" quality={68} alt="ទិដ្ឋភាពរៀបចំម្ហូបការដោយក្រុមចុងភៅ CKM" width={1920} height={1080} widths={[400, 768, 1200, 1920]} sizes="(min-width: 1024px) 78vw, 100vw" class="absolute top-0 right-0 w-full h-[74%] lg:w-[78%] lg:h-full object-cover object-[50%_40%] lg:object-[50%_54%]" fetchpriority="high" loading="eager" decoding="sync" />
+      <div class="hero-shade absolute inset-0"></div>
 
-      <div class="relative z-10 text-center px-5 max-w-3xl mx-auto">
-        <Image src={logo} format="avif" quality={85} alt="និមិត្តសញ្ញាក្រុមចុងភៅ ចេង គួងម៉េង" width={128} height={128} widths={[80, 96, 128]} sizes="(max-width: 768px) 80px, 96px" class="w-16 h-16 md:w-20 md:h-20 object-contain mx-auto mb-4 md:mb-6 drop-shadow-[0_4px_20px_rgba(197,160,89,0.35)]" fetchpriority="high" loading="eager" decoding="sync" />
-
-        <p class="eyebrow text-[#E5C378] font-km-sans font-medium tracking-wide mb-3 md:mb-4 text-xs md:text-sm uppercase">ភ្នំពេញ · បទពិសោធន៍ ៦០ ឆ្នាំ</p>
-
-        <h1 class="text-[1.75rem] leading-[1.5] md:text-5xl md:leading-[1.35] font-km-serif font-bold text-white mb-5">
-          ក្រុមចុងភៅ <span class="text-champagne">ចេង គួងម៉េង</span>
+      <div class="relative max-w-7xl mx-auto px-5 pt-[clamp(118px,34vw,235px)] pb-[23px] lg:px-6 lg:py-[clamp(70px,7.7vw,130px)]">
+        <p class="flex items-center gap-2.5 font-km-sans font-semibold text-[#E5C378] text-[13px] lg:text-[15px] leading-[1.7]">
+          <span class="w-6 h-px bg-champagne"></span>ភ្នំពេញ · បទពិសោធន៍ ៦០ ឆ្នាំ
+        </p>
+        <h1 class="text-[clamp(26px,7.7vw,32px)] lg:text-[clamp(38px,3.7vw,55px)] leading-[1.52] font-km-serif font-bold text-white mt-1.5 mb-2.5 lg:mt-3 lg:mb-3.5">
+          ក្រុមចុងភៅ ចេង គួងម៉េង
         </h1>
-
-        <p class="text-base md:text-xl font-km-sans text-slate-200 lead-km mb-8 md:mb-10 max-w-xl mx-auto">
+        <p class="max-w-xl lg:max-w-[min(39vw,520px)] font-km-sans text-[15px] leading-[1.85] lg:text-lg lg:leading-[1.95]">
           រៀបចំម្ហូបការប្រពៃណីខ្មែរ-ចិន សម្រាប់ពិធីមង្គលការ ពិធីឡើងផ្ទះថ្មី និងកម្មវិធីក្រុមហ៊ុន ទាំងក្នុងភ្នំពេញ និងតាមខេត្ត។
         </p>
-
-        <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-sm sm:max-w-none mx-auto">
-          <a href={telHref} class="bg-champagne hover:bg-[#d6b76c] text-onyx px-7 py-4 rounded-sm font-km-sans font-bold text-base transition-colors flex items-center justify-center gap-2.5 shadow-lg">
-            <Phone class="w-[18px] h-[18px]" stroke-width={2} />
-            <span>{mainPhone}</span>
+        <div class="flex flex-wrap items-center gap-4 min-[356px]:gap-6 lg:gap-3.5 mt-4 lg:mt-8 font-km-sans text-[15px] lg:text-base">
+          <a href="#gallery" class="inline-flex items-center justify-center gap-2.5 bg-champagne hover:bg-[#d6b76c] text-onyx px-[19px] lg:px-6 min-h-[46px] lg:min-h-[54px] rounded-sm font-bold transition-colors">
+            មើលមុខម្ហូប <ArrowDown class="w-[18px] h-[18px]" stroke-width={2} />
           </a>
-          <a href={telegramLink} target="_blank" rel="noopener noreferrer" class="border border-champagne/50 hover:border-champagne text-champagne hover:text-white px-7 py-4 rounded-sm font-km-sans font-medium text-base transition-colors flex items-center justify-center gap-2.5">
-            <Send class="w-[18px] h-[18px]" stroke-width={1.75} />
-            <span>ផ្ញើសារតាមតេឡេក្រាម</span>
+          <a href="#process" class="inline-flex lg:hidden items-center justify-center gap-2 min-h-[46px]">
+            ដំណើរការ <ChevronRight class="w-4 h-4 text-champagne" stroke-width={2} />
+          </a>
+          <a href={telegramLink} target="_blank" rel="noopener noreferrer" class="hidden lg:inline-flex items-center justify-center gap-2.5 border border-champagne hover:bg-white/10 text-white px-6 min-h-[54px] rounded-sm transition-colors">
+            <Send class="w-[18px] h-[18px] text-champagne" stroke-width={1.75} />
+            ផ្ញើសារតាមតេឡេក្រាម
           </a>
         </div>
       </div>
-
-      <a href="#gallery" aria-hidden="true" tabindex="-1" class="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-champagne/60 hover:text-champagne transition-colors">
-        <ArrowDown class="w-5 h-5" stroke-width={1.5} />
-      </a>
     </header>
+
+    <section id="gallery" class="scroll-mt-16 lg:scroll-mt-20 pt-6 pb-10 lg:pt-12 lg:pb-20 bg-pearl">
+      <div class="max-w-7xl mx-auto px-5 lg:px-6">
+        <div class="lg:flex lg:items-center lg:justify-between lg:gap-6 mb-2.5 lg:mb-7">
+          <h2 class="text-[22px] lg:text-[32px] font-km-serif font-bold text-onyx leading-relaxed">មុខម្ហូបការប្រចាំតុរបស់យើងខ្ញុំ</h2>
+          <a href="/blog/01-traditional-8-course-wedding-menu/" class="inline-flex items-center gap-2 min-h-11 text-champagne-dark hover:text-onyx transition-colors font-km-sans font-semibold text-sm lg:text-base">
+            ម៉ឺនុយម្ហូបការ ៨ មុខប្រពៃណីខ្មែរ <ChevronRight class="w-4 h-4 shrink-0" stroke-width={2} />
+          </a>
+        </div>
+
+        {/* Native disclosure keeps the other ten dishes in the HTML, available
+            without JavaScript, without fetching all 16 as the gallery moves up. */}
+        {dishGroups.map((dishes, group) => {
+          const Container = group === 0 ? 'div' : 'details';
+          return (
+            <Container class={group === 0 ? '' : 'group/dishes mt-5 lg:mt-8'}>
+              {group === 1 && (
+                <summary class="flex items-center justify-center gap-2 px-4 py-3 mx-auto w-fit cursor-pointer list-none rounded-sm border border-champagne-dark text-champagne-dark hover:text-onyx text-sm lg:text-base font-km-sans font-bold [&::-webkit-details-marker]:hidden">
+                  <span class="group-open/dishes:hidden">មើលមុខម្ហូបបន្ថែម</span>
+                  <span class="hidden group-open/dishes:inline">បង្ហាញតិច</span>
+                  <ChevronRight class="w-4 h-4 rotate-90 group-open/dishes:-rotate-90" stroke-width={2} />
+                </summary>
+              )}
+              <div class:list={['grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-3.5 lg:gap-6', group === 1 && 'mt-5 lg:mt-8']}>
+                {dishes.map(({ image, title }, i) => {
+                  const feature = group === 0 && i === 0;
+                  const wide = group === 0 && i === dishes.length - 1;
+                  return (
+                    <figure class:list={['group flex flex-col', feature && 'lg:col-span-2 lg:row-span-2', wide && 'lg:col-span-2']}>
+                      <div class:list={['relative overflow-hidden rounded-sm aspect-square', (feature || wide) && 'lg:aspect-auto lg:flex-1']}>
+                        {/* [REGRESSION] Keep AVIF with a WebP img fallback for crawlers,
+                            the exact dish name as alt and lazy loading. See §6. */}
+                        <Picture src={image} alt={title} formats={['avif']} fallbackFormat="webp" quality={80}
+                          widths={feature || wide ? [400, 800] : [200, 400]}
+                          sizes={feature || wide ? '(min-width: 1024px) 40vw, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw'}
+                          class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
+                      </div>
+                      <figcaption class:list={['pt-2 font-km-sans font-semibold text-onyx text-sm leading-[1.8]', feature ? 'lg:text-xl' : 'lg:text-base']}>{title}</figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            </Container>
+          );
+        })}
+        <p class="max-w-3xl mt-5 text-slate-600 font-km-sans lead-km text-[15px] md:text-base">
+          មុខម្ហូបដែលយើងខ្ញុំរៀបចំជាប្រចាំក្នុងពិធីមង្គលការ និងកម្មវិធីជប់លៀង។ ម៉ឺនុយអាចកែសម្រួលតាមចំនួនតុ និងចំណូលចិត្តរបស់លោកអ្នក។
+        </p>
+      </div>
+    </section>
 
     <!-- ── Proof strip ──────────────────────────────────────────────────────
          The previous version formatted two adjectives (ឆ្ងាញ់ "tasty",
@@ -240,53 +282,6 @@ const faqSchema = JSON.stringify({
             <dd class="text-slate-400 text-[13px] md:text-sm font-km-sans">ផ្ទះបាយដល់ទីតាំង</dd>
           </div>
         </dl>
-      </div>
-    </section>
-
-    <!-- ── Dishes ───────────────────────────────────────────────────────────
-         Moved up from fifth position. The first tile spans 2x2 on desktop so the
-         grid has a focal point instead of sixteen equal squares. -->
-    <section id="gallery" class="py-16 md:py-28 bg-pearl">
-      <div class="max-w-7xl mx-auto px-5 md:px-6">
-        <div class="max-w-2xl mb-10 md:mb-14">
-          <div class="rule-gold mb-5"></div>
-          <p class="eyebrow text-champagne-dark font-km-sans mb-3">ម៉ឺនុយម្ហូបការ</p>
-          <h2 class="text-2xl md:text-4xl font-km-serif font-bold text-onyx leading-[1.45] mb-4">មុខម្ហូបការប្រចាំតុរបស់យើងខ្ញុំ</h2>
-          <p class="text-slate-600 font-km-sans lead-km text-[15px] md:text-base">
-            មុខម្ហូបដែលយើងខ្ញុំរៀបចំជាប្រចាំក្នុងពិធីមង្គលការ និងកម្មវិធីជប់លៀង។ ម៉ឺនុយអាចកែសម្រួលតាមចំនួនតុ និងចំណូលចិត្តរបស់លោកអ្នក។
-          </p>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4">
-          {/* Cell arithmetic, 4 columns on desktop: the feature tile takes 2x2 = 4 cells,
-              the 14 middle tiles take 1 each, which leaves 18 — three short of a clean
-              five rows and one empty cell in the bottom-right corner. Letting the LAST
-              tile span two columns brings it to 20 and closes the gap without needing a
-              seventeenth photograph. It also gives the grid a deliberate close: wide at
-              the end, mirroring the large tile at the start.
-              Mobile is untouched — two columns and sixteen squares divide evenly. */}
-          {menuImages.map((img, i) => (
-            <figure class={`group relative overflow-hidden rounded-sm bg-slate-100 ${i === 0 ? 'dish-feature' : ''} ${i === menuImages.length - 1 ? 'dish-last aspect-square' : 'aspect-square'}`}>
-              <Picture src={img} alt={dishTitles[i]} formats={['avif']} fallbackFormat="webp" quality={80} widths={i === 0 || i === menuImages.length - 1 ? [400, 800] : [200, 400]} sizes={i === 0 ? '(max-width: 768px) 50vw, 50vw' : i === menuImages.length - 1 ? '(max-width: 768px) 50vw, 50vw' : '(max-width: 768px) 50vw, 25vw'} class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
-              {/* AVIF for browsers, WebP in <img src> for Google Images, and an alt that is
-                  only the dish name. Measured 2026-12-23: these 16 were AVIF-only, a Google
-                  Images site: search listed 12 WebP files from this site and no AVIF, and
-                  the homepage had one image impression in Cambodia in 90 days. The alts
-                  opened with sales phrases, which Google's image guide calls keyword
-                  stuffing. AGENTS.md section 6. */}
-              {/* [REGRESSION] Gallery images stay lazy. The first four were `eager`, and
-                  measured 2026-08-15 on a 375x812 viewport they sit at y=1133 and y=1306 —
-                  entirely below the fold — while putting 68.7 KB on the critical path
-                  against an 11.6 KB LCP hero: 5.9x the weight of the image that actually
-                  decides LCP, on the 3G/4G connections this audience uses. Same failure as
-                  the CateringPulse backdrop in AGENTS.md §6. The gallery begins below the
-                  fold at every viewport tested, so there is nothing here worth preloading. */}
-              <figcaption class="absolute inset-x-0 bottom-0 p-3 md:p-4 bg-gradient-to-t from-onyx/90 via-onyx/40 to-transparent">
-                <span class={`font-km-sans text-white leading-snug block ${i === 0 ? 'text-sm md:text-lg font-bold' : 'text-[11px] md:text-[13px]'}`}>{dishTitles[i]}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
       </div>
     </section>
 
