@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-08-22",
-  "note": "Curated banquet topics for the 5:2 pulse rotation. Read devops/fetch_catering_pulse.py (load_pulse_seeds) for the schema, the validation gate and the rotation. category_km must be one of PULSE_CATEGORIES. topic_km and angle_km are Khmer-only and are gated on that; slug is a Latin URL path segment, exactly like every existing pulse and blog slug, and is the one field that is deliberately not Khmer.",
+  "note": "Curated banquet topics. Written for the website's pulse rotation, which was removed on 2026-12-23; the only reader now is devops/make_fb_posts.py. The schema and validation gate were in load_pulse_seeds(), git show 8ed28cf:devops/fetch_catering_pulse.py. category_km must be one of PULSE_CATEGORIES. topic_km and angle_km are Khmer-only and are gated on that; slug is a Latin URL path segment, exactly like every existing pulse and blog slug, and is the one field that is deliberately not Khmer.",
   "seeds": [
     {
       "id": "seed-001",

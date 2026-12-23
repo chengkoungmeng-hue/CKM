@@ -12,10 +12,6 @@ const {
     description,
     image = "/open-graph.png",
     lang = "km",
-    // Pages reachable at more than one path pass the one true URL here. /pulse/
-    // serves every article at both /pulse/{slug}/ and /pulse/pulse-NN/, and without
-    // this each of the 24 articles self-canonicalised to two different URLs.
-    canonical,
 } = Astro.props;
 
 // The site is Khmer-only, so the site root is always "/". baseLang used to be a
@@ -60,7 +56,7 @@ const ensureSlash = (path: string) => {
 };
 
 const safePathname = ensureSlash(Astro.url.pathname);
-const canonicalURL = new URL(canonical ?? safePathname, Astro.site || siteDomain);
+const canonicalURL = new URL(safePathname, Astro.site || siteDomain);
 const ogImageAbsolute = image.startsWith("http")
     ? image
     : `${siteDomain}${image}`;

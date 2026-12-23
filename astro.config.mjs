@@ -13,13 +13,7 @@ export default defineConfig({
   // 整合矩陣：維持最高純淨度，僅保留 Tailwind 渲染引擎
   integrations: [
     tailwind(), 
-    sitemap({
-      // /pulse/pulse-NN/ is the legacy id route for an article that also lives at
-      // /pulse/{slug}/. Both resolve, both canonicalise to the slug, and only the
-      // slug belongs in the sitemap — otherwise 24 of 72 submitted URLs are
-      // duplicates of the other 24.
-      filter: (page) => !/\/pulse\/pulse-\d+\/$/.test(page),
-    })
+    sitemap()
   ],
 
   // 強制統一目錄斜線結尾，避免 Cloudflare 301 重定向迴圈 (GSC Redirect error)

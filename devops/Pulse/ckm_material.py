@@ -1,6 +1,7 @@
 r"""CKM 的 hub 端材料採集。
 
-這一支和 `C:\Projects\CKM\devops\fetch_catering_pulse.py`(已凍結)是**兩件不同的事**,不要合併:
+這一支和網站的 pulse 生成器 `devops/fetch_catering_pulse.py` 是**兩件不同的事**
+(後者已於 2026-12-23 隨網站的 /pulse/ 一起移除,最後版本在 commit 8ed28cf):
 
 * 專案 repo 的生成器 → 產出**網站內容**,去重帳本在 repo
 * 這一支            → 產出**站外行銷的材料**,帳本在 Marketing/CKM/<平台>/
@@ -26,9 +27,9 @@ from collect import fetch_rss, score_relevance, build_payload, write_json, write
 TZ = timezone(timedelta(hours=7))
 PROJECT = "CKM"
 
-# 與 fetch_catering_pulse.py 的 FEEDS 相同,各自一份。
+# 原本與網站生成器的 FEEDS 相同,各自一份。
 #
-# 注意:CKM 網站的 pulse 生成已於 2026-08-23 凍結(見該 repo 的 AGENTS.md §15),
+# 注意:CKM 網站的 pulse 已於 2026-12-23 移除(見 AGENTS.md §15),
 # 但這一支不受影響——它產出的是 Facebook 的材料,不是網站文章。兩件事本來就分開。
 FEEDS = {
     "https://auntieemily.com/feed/": "Auntie Emily's Kitchen",

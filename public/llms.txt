@@ -18,7 +18,6 @@ with the owner, not published. Please do not infer them from this file.
 
 - [Home](https://ckmkh.com/)
 - [Articles](https://ckmkh.com/blog/)
-- [Daily culinary notes](https://ckmkh.com/pulse/)
 - [Tang Huot bakery sub-brand](https://ckmkh.com/tanghuot/)
 - [Full index](https://ckmkh.com/llms-full.txt)
 
@@ -54,32 +53,6 @@ with the owner, not published. Please do not infer them from this file.
   របៀបជ្រើសរើសក្រុមចុងភៅដែលមានបទពិសោធន៍នៅភ្នំពេញ ដើម្បីធានារសជាតិអាហារប្រណីត និងសេវាកម្មរលូនសម្រាប់ពិធីមង្គលការ និងជប់លៀង។
 - [អាថ៌កំបាំងស៊ុបប៉ាវហឺប្រណីត ក្នុងពិធីមង្គលការខ្មែរ-ចិន៖ គុណតម្លៃ និងសិល្បៈនៃការចម្អិន](https://ckmkh.com/blog/15-luxury-abalone-banquet-soup/)
   ការវិភាគជម្រៅអំពីស៊ុបប៉ាវហឺប្រណីតក្នុងពិធីមង្គលការខ្មែរ-ចិន គុណតម្លៃសិរីមង្គល និងបច្ចេកទេសរំងាស់ទឹកស៊ុបដ៏មានឱជារសសម្រាប់ទទួលភ្ញៀវកិត្តិយស។
-
-## Daily culinary notes (37)
-
-Short Khmer pieces on cooking technique, published daily and indexed at https://ckmkh.com/pulse/.
-
-- [បច្ចេកទេសគ្រប់គ្រងសំណើមក្នុងម្សៅចំហុយសម្រាប់ជប់លៀង](https://ckmkh.com/pulse/nepalese-dumplings/)
-- [ចង្វាក់ភ្លើងក្នុងខ្ទះតៅ និងការគ្រប់គ្រងសំណើមគ្រឿងផ្សំ](https://ckmkh.com/pulse/summer-farm-update-our-new-barn-kitchen/)
-- [បច្ចេកទេសចំហុយទាបកម្ដៅរក្សាភាពទន់រលោងនៃបង្អែម](https://ckmkh.com/pulse/milk-pudding/)
-- [ការគ្រប់គ្រងកម្ដៅស្ងួតលើផ្កាខាត់ណាដើម្បីរក្សារសជាតិ](https://ckmkh.com/pulse/chinese-spiced-air-fryer-cauliflower/)
-- [បច្ចេកទេសឆាក្តៅរក្សាភាពស្រួយនៃគ្រាប់ស្វាយចន្ទី](https://ckmkh.com/pulse/cashew-chicken-stir-fry-video/)
-- [គន្លឹះគ្រប់គ្រងកម្ដៅបំពងខ្ទឹមសឱ្យក្រអូបជ្រាបចូលសាច់ប្រេង](https://ckmkh.com/pulse/garlic-oil-suan-tou-you/)
-- [បច្ចេកទេសឆាគ្រឿងផ្អាប់តៅស៊ីជាមួយបង្គាស្រស់](https://ckmkh.com/pulse/cantonese-shrimp-with-black-bean-sauce/)
-- [គន្លឹះរក្សាសំណើមស៊ុតដោយប្រើកម្តៅបន្ទាប់បន្សំ](https://ckmkh.com/pulse/scrambled-eggs-with-shiso/)
-- [ការទាញជាតិសំណើមពីផ្លែម្នាស់សម្រាប់ស្នូលនំដុត](https://ckmkh.com/pulse/taiwanese-pineapple-cake/)
-- [បច្ចេកទេសណែនសាច់ក្នុងតាវហ៊ូប៉ោងឱ្យជ្រាបទឹកស៊ុប](https://ckmkh.com/pulse/hakka-style-stuffed-tofu-puffs/)
-- [បច្ចេកទេសថែរក្សាភាពថ្លានិងក្លិនជូរប្រម៉ាត់ក្នុងស៊ុបមាន់](https://ckmkh.com/pulse/easy-cambodian-chicken-lemon-soup/)
-- [បាយក្តុបបែបប្រពៃណី និងរសជាតិអាស៊ី](https://ckmkh.com/pulse/umeboshi-onigiri-plum-rice-ball-midnight-diner/)
-- [ម្ហូបខ្មែរនិងចិនប្រពៃណីក្នុងតុពិធីជប់លៀង](https://ckmkh.com/pulse/palm-springs-date-shake-pulse-01/)
-- [បាយឆាខ្ចប់ពងទា៖ បច្ចេកទេសឆាឱ្យគ្រាប់បាយរាយ](https://ckmkh.com/pulse/omurice-japanese-omelette-rice-video-pulse-02/)
-- [ស៊ុបវ៉ាន់តុងបង្គា៖ ការញាត់សាច់និងការរម្ងាស់ទឹកស៊ុប](https://ckmkh.com/pulse/shrimp-and-pork-wonton-soup-pulse-03/)
-- [មីតាន់តាន់ល្ងខ្មៅ៖ ការគ្រប់គ្រងរសជាតិហិរ](https://ckmkh.com/pulse/black-sesame-dan-dan-noodles-pulse-04/)
-- [ម្ហូបចិនទាវជីវក្នុងពិធីជប់លៀងខ្មែរ](https://ckmkh.com/pulse/artichoke-beurre-pulse-05/)
-- [ត្រសក់ស្រូវឆាទឹកសូសខ្ទឹមស៖ តុល្យភាពរសជាតិធម្មជាតិ](https://ckmkh.com/pulse/zucchini-with-garlic-sauce-pulse-06/)
-- [តៅហ៊ូត្រជាក់បែបជប៉ុន និងការផ្គូផ្គងគ្រឿងផ្សំ](https://ckmkh.com/pulse/japanese-cold-tofu-hiyayakko-pulse-07/)
-- [ទឹកជ្រលក់មីសូបែបជប៉ុន និងការប្រើក្នុងពិធីការ](https://ckmkh.com/pulse/all-purpose-miso-sauce-pulse-08/)
-- …and 17 more at https://ckmkh.com/pulse/
 
 ## Contact
 

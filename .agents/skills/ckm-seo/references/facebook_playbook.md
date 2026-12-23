@@ -1,11 +1,11 @@
 # CKM — Facebook 粉絲專頁與在地社團營運手冊 (高棉文)
 
 > **核心目標**：累積柬埔寨在地新人與家庭關注，激發婚宴外燴私訊諮詢；100% 零貼文內外鏈。
-> **素材源頭**：`c:/Projects/CKM/src/data/pulseData.json`（Pulse 每日高檔菜色數據庫）。
+> **素材源頭**：`devops/make_fb_posts.py` 由本站菜色、FAQ 與 `devops/pulse_seeds.json`（66 個宴席題目）組稿；`devops/Pulse/archive/pulseData.json` 另有 37 篇已停止更新的菜色短評可參考。
 
 ---
 
-## 1. 每日 Pulse 貼文三件套 (交付格式)
+## 1. 每日貼文三件套 (交付格式)
 
 Agent 每次產出 CKM Facebook 貼文，必須包含以下三項交付內容：
 

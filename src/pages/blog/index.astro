@@ -3,7 +3,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import InsightCard from '../../components/InsightCard.astro';
-import { ChevronRight, ChevronLeft, Globe, ArrowRight } from '@lucide/astro';
+import { ChevronRight, ChevronLeft } from '@lucide/astro';
 
 // Fetch and sort dynamic blog posts
 const rawPosts = await getCollection('blog', ({ id, data }) => {
@@ -76,32 +76,6 @@ const breadcrumbSchema = JSON.stringify({
           <h1 class="text-4xl md:text-5xl font-km-serif font-bold text-onyx mb-4">{t.title}</h1>
           <p class="text-slate-500 font-km-sans text-lg max-w-3xl mx-auto">{t.desc}</p>
         </header>
-
-        <!-- Navigation Banner to Pulse Section -->
-        <section class="mb-12">
-          <div class="bg-white border border-slate-200/90 rounded-sm p-6 md:p-8 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6 hover:border-champagne/40 transition-colors">
-            <div class="flex items-center gap-4">
-              <div class="p-3 bg-champagne/10 text-champagne-dark rounded-sm shrink-0 border border-champagne/20">
-                <Globe class="w-6 h-6" />
-              </div>
-              <div>
-                <h2 class="font-km-serif font-bold text-onyx text-lg md:text-xl mb-1">
-                  បច្ចុប្បន្នភាព និងនិន្នាការម្ហូបការអន្តរជាតិ
-                </h2>
-                <p class="text-slate-500 font-km-sans text-xs md:text-sm">
-                  តាមដានព័ត៌មាន ស្តង់ដារបដិសណ្ឋារកិច្ច និងនិន្នាការធ្វើម្ហូបការអន្តរជាតិប្រចាំថ្ងៃ
-                </p>
-              </div>
-            </div>
-            <a 
-              href="/pulse/" 
-              class="inline-flex items-center gap-2 bg-onyx text-white hover:bg-slate-800 px-6 py-3 rounded-sm font-km-sans text-xs md:text-sm font-bold transition-all shadow-md shrink-0 group"
-            >
-              <span>មើលបច្ចុប្បន្នភាពទាំងអស់</span>
-              <ArrowRight class="w-4 h-4 text-champagne group-hover:translate-x-1 transition-transform" />
-            </a>
-          </div>
-        </section>
 
         <!-- Deep-dive Blog Posts Section (12 items per page) -->
         <section class="">

@@ -1,13 +1,13 @@
 name: Publish
 
-# One publish path for every way content reaches main: the daily pulse, a
-# hand-written article, or an edit to an existing post. Whatever produced the
-# change, this waits for it to be live, then purges the edge and tells the
-# search engines.
+# One publish path for every way content reaches main: a new article or an edit to an
+# existing page. It waits for the build, then purges the edge and tells the search
+# engines.
 #
-# Previously only the pulse job did this, inline. A hand-written article was
-# therefore never submitted -- it sat unindexed until the next pulse run
-# happened to resubmit the whole URL list.
+# Until 2026-12-23 the daily pulse chained into this through a `workflow_run` trigger,
+# with its own slug detection and a poll of the new URL. Both went with the pulse section
+# (AGENTS.md section 15). If anything ever publishes new URLs unattended again, copy that
+# poll rather than the fixed wait below: git show 8ed28cf:.github/workflows/publish.yml
 on:
   push:
     branches: [main]
@@ -17,13 +17,6 @@ on:
       - 'src/pages/**'
       - 'src/components/**'
       - 'public/**'
-  # The pulse commits with GITHUB_TOKEN, and GitHub does not let a
-  # GITHUB_TOKEN push start another workflow -- the guard against a workflow
-  # retriggering itself. So the push trigger above never fires for the daily
-  # run and the chain has to be explicit.
-  workflow_run:
-    workflows: ["Daily Catering Pulse & Auto-Indexing Pipeline"]
-    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -36,104 +29,26 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
-    # A failed pulse produced nothing to publish, and workflow_run fires on any
-    # completion regardless of outcome.
-    if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # main, not the triggering SHA: on a workflow_run the SHA is the one
-          # the pulse started from, which predates the commit it just made.
           ref: main
+          # --changed below diffs HEAD~1..HEAD, so one commit is not enough.
           fetch-depth: 5
 
-      - name: Find the new article, if there is one
-        id: article
-        run: |
-          set -euo pipefail
-          # The pulse commits as "chore(pulse): add <slug>", so the slug that was
-          # just published is recoverable from the log. This is a better liveness
-          # signal than a timer or a sitemap count: it polls the exact page that
-          # was added and can tell a slow build from a broken one.
-          slug=$(git log -1 --pretty=%s | sed -n 's/^chore(pulse): add \(.*\)$/\1/p' | tr -d ' ')
-          head_age=$(( $(date +%s) - $(git log -1 --pretty=%ct) ))
-          echo "Newest commit: $(git log -1 --pretty=%s)"
-          echo "HEAD age: ${head_age}s"
-
-          # [REGRESSION] A pulse run that published NOTHING still finishes successfully,
-          # and the only workflow_run gate on this job is conclusion == 'success'. HEAD is
-          # then still YESTERDAY's "chore(pulse): add <slug>" commit, so the slug above is
-          # a stale one whose page has been live for 24 hours. It polls HTTP 200 on the
-          # first attempt, and the job goes on to purge the entire zone and resubmit every
-          # URL to IndexNow and Search Console. That is the "index only when something
-          # actually changed" regression in AGENTS.md 15 coming back through another door.
-          #
-          # A pulse commit older than an hour cannot have been made by the run that just
-          # triggered this one.
-          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "$head_age" -gt 3600 ]; then
-            echo "HEAD predates the triggering pulse run — it published nothing. Skipping."
-            slug=""
-          fi
-          echo "slug=$slug" >> "$GITHUB_OUTPUT"
-          echo "Pulse slug: ${slug:-<none>}"
-
-      - name: Wait for the page to be live on the edge
-        id: wait
-        run: |
-          set -euo pipefail
-          slug="${{ steps.article.outputs.slug }}"
-
-          if [ -z "$slug" ]; then
-            # On a workflow_run with no slug the pulse published nothing, so there is
-            # no new content to make live and nothing to purge or submit. The old code
-            # fell through to the sleep below and set live=true UNCONDITIONALLY, with no
-            # HTTP check at all — the weakest possible evidence of liveness, followed by
-            # a full-zone purge and 75 URL submissions, every single dry day.
-            if [ "${{ github.event_name }}" = "workflow_run" ]; then
-              echo "Nothing was published by the pulse run — no purge, no indexing."
-              echo "live=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            # A hand-written edit to existing content adds no new URL, so there is
-            # nothing specific to poll for. Deliberately generous: purging early is worse
-            # than purging late, because it refills the edge with the build on
-            # its way out.
-            echo "No new pulse slug; waiting a fixed interval for the build."
-            sleep 240
-            echo "live=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          url="https://ckmkh.com/pulse/$slug/"
-          echo "Polling $url"
-          for i in $(seq 1 40); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url?cb=$i" || echo 000)
-            if [ "$code" = "200" ]; then
-              echo "Live after $((i * 15))s"
-              echo "live=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "  attempt $i: HTTP $code"
-            sleep 15
-          done
-          # Submitting a URL that 404s teaches the search engines the wrong
-          # thing, so stop rather than index a page that never built.
-          echo "::error::$url did not go live within 10 minutes -- skipping purge and indexing."
-          echo "live=false" >> "$GITHUB_OUTPUT"
-          exit 1
+      # An edit to existing content adds no new URL, so there is nothing specific to poll
+      # for. Deliberately generous: purging early is worse than purging late, because it
+      # refills the edge with the build on its way out.
+      - name: Wait for the Cloudflare Pages build
+        run: sleep 240
 
       - name: Set up Python
-        if: steps.wait.outputs.live == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Purge edge cache & submit to IndexNow + Google Search Console
-        if: steps.wait.outputs.live == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           SEARCH_CONSOLE_SA_JSON: ${{ secrets.SEARCH_CONSOLE_SA_JSON }}
@@ -153,28 +68,10 @@ jobs:
           fi
           printf '%s' "$SEARCH_CONSOLE_SA_JSON" > google_service_account.json
 
-          # Submit what actually changed, not the whole site.
-          #
-          # This used to resubmit the entire inventory on every publish -- 77 URLs, of
-          # which 24 were /pulse/pulse-NN/ id aliases that carry a canonical pointing
-          # elsewhere and that the sitemap deliberately omits. Telling the search engines
-          # daily that 53 unchanged pages had changed is wasted IndexNow quota and a
-          # steadily less trustworthy signal; at twice-daily publishing it is twice as
-          # wasteful. AGENTS.md 15 already required "index only when something actually
-          # changed" -- this applies the same rule to WHICH urls, not just whether.
-          slug="${{ steps.article.outputs.slug }}"
-          if [ -n "$slug" ]; then
-            # A pulse publish: the new page, the listing it appears on, and the homepage
-            # which shows the latest three.
-            python devops/notify_indexing.py --urls \
-              "https://ckmkh.com/pulse/$slug/" \
-              "https://ckmkh.com/pulse/" \
-              "https://ckmkh.com/"
-          else
-            # A hand-written edit: derive the affected URLs from the commit itself,
-            # falling back to the full inventory if the diff yields nothing recognisable.
-            python devops/notify_indexing.py --changed
-          fi
+          # Submit what actually changed, not the whole site: derive the affected URLs from
+          # the commit itself, falling back to the full inventory if the diff yields nothing
+          # recognisable. AGENTS.md 15: index only when something actually changed.
+          python devops/notify_indexing.py --changed
 
       - name: Remove credential file
         if: always()

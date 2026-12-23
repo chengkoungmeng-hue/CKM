@@ -6,10 +6,20 @@
 
 | 檔案 | 角色 | 排程 |
 | :--- | :--- | :--- |
-| `collect.py` | 撈原始資料 | CKM 有 `daily_catering_pulse.yml` |
-| `ckm_material.py` | 整理成當日素材 JSON | 同上 |
+| `collect.py` | 撈原始資料 | 不排程 |
+| `ckm_material.py` | 整理成當日素材 JSON | 不排程 |
 | `ckm_pdf_generator.py` | 把素材排版成給人讀的 PDF | **刻意不排程** |
 | `report_paths.py` | 共用輸出路徑 → `Downloads/CKM-report/` | — |
+
+## `archive/`:網站 `/pulse/` 留下的東西(2026-12-23)
+
+網站的 `/pulse/` 已移除,原因與規則見 `.agents/AGENTS.md` §15。**本目錄是內部簡報工具,與網站無關。**
+
+| 內容 | 誰在讀 |
+| :--- | :--- |
+| `archive/pulseData.json`(37 筆,停在 2026-08-23) | `ckm_pdf_generator.py` |
+| `archive/cards/`(37 張文字圖卡) | `ckm_pdf_generator.py`,依 `image_url` 的檔名對應 |
+| `archive/illustrations/`(11 張 AI 示意圖) | 沒有程式讀它;`git mv` 之前也沒有任何頁面引用 |
 
 ## PDF 產生器為什麼留著卻不排程(2026-08-30 決定)
 

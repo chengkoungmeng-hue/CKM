@@ -52,12 +52,12 @@ CI 使用的憑證另存於 GitHub Actions secrets,寫入後無法讀回。憑�
 
 | 目錄 | 職責 |
 | :--- | :--- |
-| `src/` | 網站本體:`pages/`(路由,含 `blog/` 與 `pulse/`)、`layouts/`、`components/`、`content/blog/`(15 篇 Markdown 文章)、`data/`(`pulseData.json`、`internalLinks.json` 等資料檔)、`assets/`(建置期處理的圖片) |
+| `src/` | 網站本體:`pages/`(路由,含 `blog/`)、`layouts/`、`components/`、`content/blog/`(15 篇 Markdown 文章)、`data/`(`homeData.ts`、`internalLinks.json` 等資料檔)、`assets/`(建置期處理的圖片) |
 | `public/` | 原樣輸出的靜態檔:`robots.txt`、`llms.txt` / `llms-full.txt`、favicon 與 icon、`images/`、`fonts/`,以及 Cloudflare Pages 讀取的 `_headers` 與 `_redirects` |
-| `devops/` | 維運與資料管道工具(以 Python 為主):內容閘門、每日 pulse 抓取、Search Console 報表、Cloudflare 設定、圖片壓縮。逐支說明見 `devops/README.md` |
+| `devops/` | 維運工具(以 Python 為主):內容閘門、Search Console 報表、Facebook 貼文素材、Cloudflare 設定、圖片壓縮。逐支說明見 `devops/README.md` |
 | `Docs/` | 專案文件:Cloudflare 最佳實務、安全基準、最佳化簡報、`Architecture/Worklogs/` |
 | `.agents/` | AI agent 的專案規則(`AGENTS.md`);根目錄 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` 指向它 |
-| `.github/workflows/` | CI:內容閘門、每日 pulse 管道、發布與索引通知、GSC 報表、憑證驗證 |
+| `.github/workflows/` | CI:內容閘門、發布與索引通知、GSC 報表、憑證驗證 |
 
 ## Documentation
 

@@ -55,10 +55,12 @@
 - Canonical domain is exactly `https://ckmkh.com`. Never `www.`, never bare `http://`.
 - `trailingSlash: 'always'`. Every internal link must end in `/` or Cloudflare issues a
   301 and the link equity is spent on a redirect.
-- **[REGRESSION] Canonical pulse pages use descriptive slug paths only.** Emitting both
-  `/pulse/[slug]/` and `/pulse/[id]/` as 200 OK HTML pages causes Google Search Console to flag
-  "Duplicate, Google chose different canonical than user". Static generation in `pulse/[id].astro`
-  emits only `/pulse/[slug]/`, and `public/_redirects` 301-redirects `/pulse/pulse-NN/` to `/pulse/:slug/`.
+- **[REGRESSION] One page is served at one URL.** Emitting both `/pulse/[slug]/` and
+  `/pulse/[id]/` as 200 OK pages made Search Console flag "Duplicate, Google chose different
+  canonical than user", and until 2026-10-08 `/blog/page/1/` sat in Google's index as a
+  second copy of `/blog/`. The pulse section is gone (§15);
+  `src/pages/blog/page/[page].astro` still drops page 1 from `paginate()`, and any route
+  added later follows the same rule.
 - **[REGRESSION] Dynamic rules go at the end of `public/_redirects`, and a change to that
   file is verified on the live site, never against `dist/`.** Cloudflare's parser
   (`cloudflare/workers-sdk`, `packages/workers-shared/utils/configuration/parseRedirects.ts`,
@@ -81,9 +83,9 @@
     dynamic one, more than 2,000 static or 100 dynamic rules, a line over 1,000
     characters (the documented limit; the source constant is 2,000), a token count
     other than 2 or 3, a status outside 200/301/302/303/307/308, or a duplicate source.
-    `devops/takedown.py` inserts above the dynamic block instead of appending. After any
-    deploy that touches the file, run `python devops/verify_redirects_live.py`; that,
-    not a build, is the verification.
+    After any deploy that touches the file, run `python devops/verify_redirects_live.py`;
+    that, not a build, is the verification. The file has held 10 rules since 2026-12-23,
+    when the 200 pulse rules went with the section (§15).
 
 ## 4. Client-side scripts
 
@@ -142,8 +144,9 @@
 
 ## 6. Images
 
-- Use Astro's `<Image />` / `getImage()` for anything under `src/assets/`. It emits AVIF
-  and correctly sized variants automatically.
+- Use Astro's `<Image />` / `getImage()` for anything under `src/assets/`. It emits
+  correctly sized variants, as WebP unless `format` says otherwise
+  (`DEFAULT_OUTPUT_FORMAT` in `node_modules/astro/dist/assets/consts.js`).
 - **[REGRESSION] `og:image` must resolve.** Blog posts pointed at `/blog/og/{slug}.png`,
   a route that never existed, so all 15 articles shipped a 404 preview to Facebook and
   Telegram — the two channels this business actually runs on. Derive share cards from the
@@ -153,70 +156,24 @@
   `CateringPulse.astro` had no `loading` attribute, so it eagerly fetched the same URL as
   the lazy foreground image. That put 122 KB of below-the-fold pulse imagery on the
   homepage critical path — 66% of the initial payload, each image larger than the LCP hero.
-- **[REGRESSION] A rehosted photograph carries a credit on EVERY surface that displays
-  it, not only on the article page.** Until the morning of 2026-08-22 the pulse pipeline
-  downloaded the source blog's photograph and served it from `ckmkh.com`: **35 files in
-  `public/images/pulse/` taken from seven third-party blogs, with no credit anywhere on
-  the page.** Those files were deleted and the fetch was removed. The owner restored
-  quotation the same day, with the four things that had actually been missing — a local
-  copy, a credit, a rights notice carrying a takedown route, and `rel="nofollow"` on the
-  outbound link. Re-encoding to WebP and renaming the file still changes nothing about
-  who owns the photograph; the credit is what changes the position, not the encoding.
-  - The credit is `src/components/PhotoCredit.astro`, and it renders on **all four**
-    surfaces that show pulse imagery: the article page (`pulse/[id].astro`, `full`
-    variant, which carries the rights notice and the takedown route) and the three card
-    surfaces (`CateringPulse.astro` on the homepage, `pulse/index.astro`,
-    `pulse/[page].astro`, `compact` variant, publication host only — a card is already
-    wrapped in an `<a>` and a nested anchor is invalid HTML).
-  - **The sister project shipped the credit on the article page only.** Sunder's
-    `news/[slug].astro` carried the full block while its news listing, the paginated
-    pages and the homepage displayed the same third-party photographs bare. A credit that
-    is absent from the surface a reader actually lands on does not credit anyone. Check
-    every surface that renders the image, not the one that renders the article.
-  - `check_pulse_image()` in `check_content.py` is the gate, and all four findings are
-    errors: `pulse-image-missing`, `pulse-image-external` (an `image_url` that is not a
-    local path — the previous check read `startswith("/")` and let an external URL pass
-    silently into `og:image` and the JSON-LD, which is hotlinking a third party's server
-    from every share), `pulse-photo-without-credit` (a rehosted photograph with no
-    `image_source_link`), and `pulse-credit-without-photo`.
-  - A generated share card (`devops/render_pulse_card.py`, `<slug>-card.png`, drawn from
-    the entry's **own Khmer text**) carries no credit and must not carry one: a credit
-    line under it would be a false statement about the picture. A rehosted photograph is
-    `<slug>.webp`. The filename is the discriminator the gate uses; if that convention
-    changes, change it in `check_content.py` in the same commit.
-  - **The takedown route has to work in five minutes, and it is `devops/takedown.py`.**
-    A rights holder's email gives a slug or a hostname; the script removes the entries
-    from `pulseData.json`, deletes the image files, adds the 301 to `/pulse/` in
-    `public/_redirects` above the dynamic rules at the end of the file (§3), retargeting
-    the `/pulse/pulse-NN/` aliases so they do not redirect into a 404, and prints a reply the owner can paste. It changes nothing
-    without confirmation, never commits or deploys, and refuses to submit a removed URL
-    to IndexNow while that URL still returns 200.
-- **The card renderer needs Pillow built against raqm, and a local render is not
-  evidence.** Khmer requires complex shaping: a COENG subscript stacks below its base
-  consonant, and without shaping it lands beside it as a separate glyph. Pillow only
-  shapes when built against raqm. Measured 2026-08-22 — `ubuntu-latest` reports Pillow
-  12.3.0 with raqm 0.10.5 and a shaped-to-naive advance ratio of `0.556`, i.e. shaping is
-  active; **Windows wheels report `raqm=False`**, so anything rendered on the owner's
-  machine proves nothing about the artefact CI will publish. Verify card output from a CI
-  run. FreeType cannot read woff2, so `devops/fonts/` holds a ttf converted from the same
-  Hanuman the site self-hosts; it is a build input, not a site asset, and does not belong
-  in `public/`.
-- **[REGRESSION] The pulse cover block renders ONE `<img>`.** It was removed on the
-  morning of 2026-08-22 for two independent reasons and restored the same day with the
-  first of them fixed and the second still worth watching:
-  - The block rendered the same file **twice**, once blurred as a backdrop behind
-    itself — the duplicate-fetch defect the bullet above records for
-    `CateringPulse.astro`, shipped again on every pulse page and on the LCP path rather
-    than below the fold. **The backdrop is not coming back.** The single image is
-    deliberately not `loading="lazy"`: it is the LCP element.
-  - A share card whose text is one of the entry's own key points, sitting directly above
-    the article that prints that key point, tells the reader nothing twice. That still
-    applies on a seed day, when the illustration is the card rather than a photograph.
-    It is a content-quality judgement, not a defect, and it is the reason the photograph
-    is the better illustration where one exists.
-  - `itemImage` is the single variable behind that `<img>`, `og:image` and the JSON-LD
-    `image`. Do not fork it: §6 already records what a share image pointing somewhere the
-    page does not cost this business.
+  The pulse article cover later shipped the same duplicate on the LCP path itself. Both
+  components are gone (§15); the rule is not: render an image once.
+- **[REGRESSION] A third party's photograph needs a credit on every surface that shows it,
+  and is never hotlinked.** Until 2026-08-22 the pulse pipeline served 35 photographs
+  downloaded from seven third-party blogs with no credit anywhere on the page. Re-encoding
+  and renaming a file changes nothing about who owns it. The files were deleted that day,
+  and the pipeline and its credit component went with the section (§15), so nothing in this
+  repository downloads third-party photographs any more. If one is ever used again, check
+  every surface that renders the image: the sister project credited its article pages while
+  the listing pages and the homepage showed the same pictures bare. Section 6 of
+  `src/pages/disclaimer.astro` still tells a rights holder how to ask for a removal; keep
+  that route working.
+- **Khmer text drawn into an image needs complex shaping, and a local render is not
+  evidence.** A COENG subscript stacks below its base consonant; without shaping it lands
+  beside it as a separate glyph. Pillow only shapes when built against raqm: measured
+  2026-08-22, `ubuntu-latest` has it and Windows wheels report `raqm=False`. Nothing here
+  draws Khmer onto images since the card renderer was removed (§15). Anything that does so
+  later is verified from a CI run, not from the owner's machine.
 - Blog inline images are `1600×900` (16:9) WebP in `public/images/`, named
   `blog_NN_inline_khmer.webp`. Article `NN` references image `NN` — nothing else.
   `check_content.py` enforces this.
@@ -355,24 +312,24 @@ a meta description that renders in the Google result.
 
 - Khmer copy contains Khmer, Latin and Khmer numerals only.
 - `devops/check_content.py` fails the build on any Thai / Devanagari / CJK / Kana
-  codepoint in an article or in a Khmer pulse field.
-- The pulse generator rejects a Gemini response containing foreign script rather than
-  publishing it. Do not downgrade that to silent stripping — removing a Chinese word from
-  the middle of a sentence leaves broken Khmer grammar.
+  codepoint in an article, and `make_fb_posts.py` applies the same check to Facebook posts.
+- Anything that generates Khmer text rejects output containing foreign script; it never
+  strips the characters. Removing a Chinese word from the middle of a sentence leaves broken
+  Khmer grammar.
 - Watch for doubled words (`លោកលោកអ្នក` shipped five times, once in an H2).
 
 ## 14. Frontmatter & schema
 
 - `src/content.config.ts` is the source of truth. Zod **strips unknown keys**, so a key
   that is not declared there cannot be read through the collection API — but it can
-  still be read off the raw entry, and one is.
-  - **[REGRESSION] This rule used to say `target_keyword` "is read by nothing" and to
-    invite deleting it. It is load-bearing.** `pulse/[id].astro` matches it against pulse
-    text to choose which blog articles a pulse page links to (line ~98, and the comments
-    at ~58 explain why category matching was replaced by it). Deleting the field on that
-    rule's authority would have silently degraded every pulse page's internal links to
-    the rotation fallback. `slug` is still inert. `schemaType` is declared but `blog/[slug].astro` hardcodes `"@type": "Article"`.
-  Either wire them up or delete them — do not add more inert fields.
+  still be read off the raw entry.
+  - `slug` and `target_keyword` are inert: nothing reads them. `schemaType` is declared but
+    `blog/[slug].astro` hardcodes `"@type": "Article"`. Do not add more inert fields.
+  - **[REGRESSION] Before deleting a field on this file's authority, search the code for its
+    readers.** While this rule said `target_keyword` "is read by nothing",
+    `pulse/[id].astro` was using it to choose which articles each pulse page linked to. It
+    became inert again when that page was removed (§15) and stays as the record of which term
+    each article was written for.
 - **[REGRESSION] `date:` is required.** When it was missing, `blog/[slug].astro` fell back
   to `new Date()`, so every deploy re-stamped 14 evergreen articles as published today —
   a textbook date-manipulation signal. The fallback now omits `datePublished` entirely;
@@ -401,26 +358,20 @@ a meta description that renders in the Google result.
   in every article.
   **When fixing a batch, choose the opening per article, not per batch.** Sunder fixed this
   exact defect with a batched rewrite and produced nine new templates of five articles each.
-- **The 60/155 budget applies to pulse and to page templates too, not just articles.**
-  `check_content.py` scans `src/content` and `pulseData.json`; it does **not** read
-  `.astro` page titles, which is how `- CKM Premium Catering` stayed live on the blog
-  listing pages. Verify budgets against rendered `dist/` HTML, not frontmatter.
-  - **[REGRESSION] Do not append a brand suffix to a pulse title.** `" - CKM"` cost 7.4
-    units and pushed six entries past the budget by itself; Google cut the headline, not
-    the suffix. Removed 2026-08-16.
+- **The 60/155 budget applies to page templates too, not just articles.**
+  `check_content.py` reads article frontmatter and, in `src/pages/**/*.astro`, a
+  `const title` or `const description` holding a plain string. A title computed at render
+  time is skipped, which is how `- CKM Premium Catering` stayed live on the blog listing
+  pages. Verify budgets against rendered `dist/` HTML, not frontmatter.
+  - **[REGRESSION] Do not append a brand suffix to a generated title.** `" - CKM"` cost 7.4
+    units and pushed six pulse entries past the budget by itself; Google cut the headline,
+    not the suffix. Removed 2026-08-16.
   - **[REGRESSION] `truncateKhmer` in Layout.astro is a cluster-safety net, NOT the budget.**
     It counts codepoints, and a 153-codepoint Khmer summary measures 172 units — sixteen
     pages passed the net and still shipped truncated by Google. Enforce length at source,
     in units. Never cite "the 155-char slice" as the budget.
-  - Pulse rules (`pulse-title-too-long`, `pulse-summary-too-long`, `pulse-english-word`,
-    `repeated-opener`) are **blocking**, and `fetch_catering_pulse.py` rejects and retries
-    on all four so new entries cannot reintroduce them. It **imports** `display_width` from
+  - `make_fb_posts.py` **imports** `display_width` and the text checks from
     `check_content.py` — one measured table, two consumers. Do not copy the table.
-  - **[REGRESSION] A retry must tell the model what actually failed.** The retry prompt was
-    hardcoded to say "it contained non-Khmer characters" for every rejection reason, so the
-    2026-08-16 run was rejected three times for missing subheadings and told three times to
-    fix characters that were correct. Every `reject_reason` now needs a `RETRY_GUIDANCE`
-    entry; add one whenever you add a reason.
 - **`revision:` is optional, hand-set, and drives `dateModified`.** Set it only when an
   article's substance changes, to the date that actually happened. **Never stamp it on
   deploy** — that is the same date-manipulation signal the `date:` fallback caused above.
@@ -472,261 +423,58 @@ Every item below came out of an audit of the 15 live articles.
   `(Borey)` ×2 and a bare `Vs` and `VIP` were live, each sitting beside the Khmer that
   already said it. A gloss in brackets is still an English word.
 
-## 15. Pulse pipeline
+## 15. Pulse — removed from the site on 2026-12-23. Do not rebuild it.
 
-- **Pulse is COMMENTARY. It is not a translation, a summary or a restatement of the
-  source (owner directive 2026-08-22), and it is gated as such.** Two independent
-  reasons, either one sufficient on its own:
-  1. **Search.** Google's scaled content abuse policy gives as its own example of low
-     value produced at scale the practice of taking feeds and generating pages from
-     them "through synonymizing, translating or other obfuscation techniques".
-     **Translating is named there; commentary is not.** A Khmer rendering of somebody's
-     recipe is precisely the thing described. A piece that identifies why a technique
-     works and what it means for a Khmer-Chinese banquet is not.
-  2. **The photograph.** The basis for displaying a rights holder's photograph is that
-     the page comments on the subject — not that reproducing it saved us taking our own.
-     §6's credit block states that in its own words, so the commentary has to be real
-     for the sentence under the picture to be true.
-  The output must therefore contain what the source does not: our own reading of the
-  technique, local conditions, an operable judgement, a comparison. Banned outright:
-  restating the source step by step, producing an ingredient list or a numbered method,
-  and rewording.
-  - **This is a gate, because §15's own rule is that a prompt is only a request.**
-    `MIN_CONTENT_SECTIONS` rejects a flat wall of text, and `recipe_form_hits()` rejects
-    output that takes a recipe's SHAPE — numbered step lines, or quantity-plus-unit
-    lines, at or above `RECIPE_FORM_MIN_LINES`, rejected as `recipe-form-in-output`.
-    Both live in `devops/fetch_catering_pulse.py`, and every rejection must name what
-    was actually wrong (see the `RETRY_GUIDANCE` rule further down; a retry told the
-    wrong reason fixes the wrong thing).
-  - The shape gate was calibrated against real data, not guessed: all 36 live entries
-    pass at either threshold, four synthetic recipe-shaped controls are rejected, and
-    the near-miss controls that §14 *requires* — numbered `### ១.` subheadings and a
-    markdown comparison table — pass. The step pattern is anchored to the start of the
-    line for exactly that reason.
-- **[REGRESSION] URLs are permanent.** `id` and `slug` used to be reassigned from list
-  position on every run, so adding one article rewrote all 20 URLs; the previous day's
-  pages 404'd while `notify_indexing.py` submitted the new ones to Google and Bing.
-  `id` is now monotonic (`next_pulse_id`) and `slug` never encodes position. Assign both
-  once at insert; never recompute.
-- **The archive is the reserve, and it is reached lazily.** A feed's default URL returns
-  only its most recent page — 99 items across all eight sources. Both platforms expose
-  their archives (`?paged=N` on WordPress, `?start-index=N&max-results=M` on Blogspot),
-  and walking 12 pages of each reaches **1,124 items surviving `EXCLUDE_REGEX`**: about
-  three years of daily publishing from the back catalogue alone, measured 2026-08-15 and
-  truncated at 12 pages, so the real depth is greater. Page 0 is fetched first and is
-  enough on an ordinary day; `fetch_verified_gourmet_rss_items` only goes deeper when a
-  shallower pass turned up nothing unseen, so a healthy run still costs one request per
-  feed. This is why losing a source is survivable rather than fatal.
-- **`verify_live_url` runs on the SELECTED item only.** It, and the image extractor that
-  used to sit beside it, once ran for every candidate during the fetch — up to two extra
-  HTTP requests each, ~188 per run to publish one article — while only ever being needed
-  for the one item that gets published. Moving that work to selection time is what makes
-  walking the archives affordable. Selection walks down the sorted queue until a URL
-  resolves, so one dead link costs the next-best article rather than the whole day.
-  The image extractor runs there too, on the selected candidate only, for the same
-  reason; see the bullet below and §6.
-- **[HISTORICAL, since 2026-08-22] The pipeline no longer rehosts anything.** The
-  call site sets `cand["image_url"] = ""` unconditionally, `rehost_source_image()`
-  therefore only ever receives an empty string, and `extract_image_multitier()` has
-  no live caller. Verified 2026-08-23 against the data: 37 of 37 entries point at a
-  generated `-card.png`, zero `.webp` files remain in `public/images/pulse/`, and
-  zero entries carry `image_source_link`, so `PhotoCredit` renders nothing on any of
-  the four surfaces that mount it. Generation itself was frozen the same day (see
-  above). Everything in the rest of this bullet describes the machinery accurately
-  for the day it is switched back on, and is kept for that reason -- but it is not
-  what the code does now, and §0 is explicit that a rule in the present tense about
-  behaviour that has stopped is worse than no rule.
-- **How it worked, and would work again.** This
-  bullet said the opposite for a few hours on 2026-08-22 — see §6 for the incident, the
-  four conditions and the gate. Here the pipeline's own half:
-  `extract_image_multitier()` finds a candidate (media:content or enclosure, then an
-  `<img>` in the description, then the page's `og:image` — only the third costs a
-  request, and it runs at selection time on the selected candidates only);
-  `rehost_source_image()` downloads it, rejects a wide short banner, centre-crops
-  portrait to 16:9, re-encodes to `<slug>.webp` under 48 KB, and returns `None` on
-  anything unusable so the day's article costs an illustration rather than the run. It
-  stores a local copy on purpose: **nothing hotlinks**, which is what makes a takedown a
-  file deletion under our own control. The caller records `image_source_link`, and
-  `check_content.py` fails the build on a photograph stored without one, so the
-  uncredited state is unreachable rather than merely undone. No photograph means the
-  entry's own share card (`devops/render_pulse_card.py`), never an unrelated CKM dish
-  photo presented as the subject.
-- **The outbound link to the source is attribution, and it carries `rel="nofollow"`.**
-  It was removed on the morning of 2026-08-22, on the reasoning that the Khmer text is
-  written from a dish name and a short feed description and is never a translation, so
-  nothing was owed. That reasoning holds for the TEXT and does not reach the
-  PHOTOGRAPH: once the page displays a photograph somebody else owns, a credit is owed
-  regardless of how the prose was written. The link came back the same day inside
-  `PhotoCredit.astro` — `nofollow` because it is attribution, not an endorsement we want
-  counted, which also answers the original objection about sending what little authority
-  these pages carry to a competitor's recipe site. The generation prompt still forbids
-  the model from mentioning the source blog **in the prose**; the credit block is the
-  one place the source is named. Keep the wording elsewhere on the site consistent:
-  `src/pages/terms.astro` must not claim that everything under `/pulse/` is CKM's, and
-  `src/pages/disclaimer.astro` must carry the takedown route.
-- **Subjects come from a seed list five days a week, from the feeds two (owner directive
-  2026-08-22).** Measured that day over 90 days in Search Console, filtered to Cambodia: the
-  36 pulse pages had earned **2 impressions and 0 clicks**, against 282 impressions for the 15
-  blog articles and 1,069 for the homepage. The bodies were fine — the prompt already forced a
-  link to Khmer-Chinese banquet practice — but the **seed decided the title**, and a title
-  about wok technique or a Hong Kong pastry is a string nobody in Cambodia searches. Only two
-  Khmer queries carry volume: `ម្ហូបការ` (254 impressions, 11 clicks, position 3.8) and
-  `មុខម្ហូបការ` (59, 1, 5.2).
-  - `devops/pulse_seeds.json` holds 66 Cambodian banquet topics — dishes, occasions, planning
-    questions. Dish names are copied verbatim from `src/data/homeData.ts`; §12 records one that
-    shipped misspelled. Rotation is Monday–Friday seed, Saturday–Sunday feed, derived from the
-    **Phnom Penh** date, not UTC: the cron fires at 20:47 UTC, which is 03:47 ICT the next day,
-    so a UTC-based rotation would sit one day out of step. Measured over a simulated year: 5
-    banquet days every week, 66 seeds consumed with no repeat inside 91 days.
-  - On a seed day nothing is fetched to choose the subject, so `verify_live_url` is never
-    reached and the run makes zero network calls for selection. The feed machinery below is
-    untouched and still runs on the two food days.
-  - **[REGRESSION] A title that carries no demand term cannot be found however well it is
-    written.** `title_carries_demand()` rejects and retries a seed-day title unless it carries
-    `ម្ហូបការ` or `មុខម្ហូប`, or `ពិធី` **together with** `ម្ហូប`. An occasion word alone is
-    not enough — 28 of the 66 seeds are occasion topics whose natural title carries only
-    `ពិធី`, which measured 1 impression, so accepting it alone would have passed titles with
-    no catering term at all. Food-slot days are exempt: forcing the term onto a braise piece
-    produces a title that misdescribes its own page, which is the intent mismatch §18 records
-    for `/blog/01-…` (exact keyword match, 48 impressions, 0 clicks).
-- **[REGRESSION] §11 was enforced on the pulse path as prompt prose only.** Proved 2026-08-22:
-  a pulse entry reading `យើងខ្ញុំធានា១០០% … ៥០ គីឡូវ៉ាត់ … ៦០ អង្សាសេ` passed
-  `check_content.py` with **zero findings**, because `check_absolutes` and `check_hard_specs`
-  were called only inside the article loop. `check_pulse()` now calls both over `title_km`,
-  `summary_km`, `content_km` and every `key_points_km` entry. Same probe after the fix: 2
-  errors, 2 warnings. This is the §15 rule in its own words — an instruction in the prompt is
-  a request, only a gate is a standard — and the seed list makes it matter more, because every
-  article now points at the business instead of at someone else's recipe.
-- **[REGRESSION] The daily item is the NEWEST unseen one, not the first in `FEEDS` order.**
-  Selection used to take the first unseen item while walking `FEEDS` in order, so the queue
-  followed the source list rather than the calendar. Measured 2026-08-15 with 88 unseen
-  items queued: the next 14 days would have published content 182 to 1,399 days old, and
-  `omnivorescookbook.com` — the most active source at ~18 posts/month — would not have been
-  reached until day 48, by which point ~28 of its posts would have scrolled out of its
-  10-item window unread. The reason to prefer fresh is **shelf life, not recency**: an
-  active feed's items are perishable, a dormant feed's back catalogue is not. Spend the
-  perishable supply first; the dormant catalogue is the reserve that covers a lean day.
-  Adding a feed to `FEEDS` therefore no longer changes *when* it is reached — only what is
-  in the pool.
-- **Banquet fit re-ranks the queue; it does not filter it (owner directive 2026-08-22).**
-  Freshness alone kept selecting home-cooking posts under a banquet brand — the mismatch the
-  bullet below already notes about the feed sources. `BANQUET_REGEX` now adds a bounded
-  `BANQUET_FIT_BONUS_DAYS = 21` to the sort key of an item whose title carries a banquet
-  marker, so it ranks as if published 21 days later than it was. It is a bonus, never a
-  filter: nothing is excluded, and an item cannot overtake anything more than 21 days fresher.
-  21 days sits inside the ~17-day shelf life this file records for `omnivorescookbook.com`'s
-  10-item window, so no perishable item is held back long enough to scroll out unread and
-  nothing from the dormant archive can jump a fresh item. Items that fail date parsing
-  (`datetime.min`) are excluded from the bonus so "undated sorts last" stays exact.
-  Calibrated against real data, not guessed: over the 36 `source_title_en` values in
-  `pulseData.json` the first draft matched 3 and missed four Cambodian dishes; the shipped
-  pattern matches 9 of 36.
-- **[REGRESSION] Feed dates come in two formats and only one parser was applied.**
-  WordPress feeds emit RFC 2822; Blogspot emits ISO 8601, and the extraction loop keeps the
-  *last* matching element, which on Blogspot is the Atom `<updated>` field — so even a feed
-  carrying a valid RFC 2822 `<pubDate>` arrives as ISO. `parsedate_to_datetime` rejects ISO,
-  which silently collapsed 47 of 88 queued items to `datetime.min`. Parse every feed
-  timestamp through `parse_any_date()`, which accepts both, always returns a
-  timezone-aware datetime, and sorts unrecognised input last rather than raising —
-  `sorted()` raises mid-sort and takes the whole run down.
-- Order of operations, and it is not negotiable: generate → validate → commit → **wait for
-  the page to actually be live** → purge Cloudflare cache → IndexNow → GSC. The workflow
-  polls the real URL; it does not sleep and hope. Never announce a URL before it resolves.
-- Index only when something actually changed. `if: always()` on the indexing step meant
-  daily submissions of unchanged URLs.
-- **[REGRESSION] That rule came back through `publish.yml`'s `workflow_run` trigger.** The
-  gate was `conclusion == 'success'`, and a pulse run that publishes *nothing* still
-  succeeds — so on every dry day `publish.yml` ran anyway. Worse, both of its no-slug
-  routes ended in a purge: if `HEAD` was still yesterday's `chore(pulse): add …` commit it
-  polled that stale URL, got 200 immediately and purged; if `HEAD` was any other commit it
-  took the `sleep 240` branch, which set `live=true` with **no HTTP check at all**. Either
-  way the zone was purged and ~75 URLs resubmitted, daily, for nothing. `publish.yml` now
-  requires, on `workflow_run` only, that `HEAD` be a pulse commit less than an hour old.
-- **A failure that cannot turn a run red will not be noticed.** Verified 2026-08-15 by
-  audit: fourteen distinct paths ended with a green run and nothing published. Two rules
-  follow, and both are load-bearing:
-  1. `fetch_catering_pulse.py` exits **non-zero** whenever it publishes nothing. There is
-     no longer such a thing as a legitimate empty day — selection walks every archive page
-     of every feed first, so "nothing to publish" means the sources are spent
-     (`archive-exhausted`), the network is broken (`all-feeds-failed`), every candidate URL
-     is dead (`all-candidates-dead`), or Gemini failed (`generation-*`). Each needs a
-     person. Keep the reason strings distinct; they are the whole diagnosis.
-  2. `notify_indexing.py` returns a status from each of its three steps and exits non-zero
-     if any failed. Every one of them used to catch its own exception, print a warning and
-     return `None`, which is how the Cloudflare purge "had been failing silently on every
-     run" behind a green workflow.
-- **`check_pulse_health.py` is the backstop, and it is deliberately outcome-based.** It
-  ignores *why* a run failed and asks only how long since anything reached
-  `pulseData.json`, failing the job past a threshold. That single test covers all fourteen
-  paths at once, including ones nobody has thought of. Run last, `if: always()`, so it can
-  never block a publish that did succeed.
-- **The retry loop must walk DOWN the model ladder.** `call_gemini_api_robust` takes a
-  `start` index and the quality-retry passes the attempt number. Every rejection used to
-  restart at `MODEL_LADDER[0]`, and since `gemini-3.6-flash` reliably returns *something*,
-  all three attempts hit the same model — a Khmer-quality regression in that one model was
-  therefore permanent, arriving with no warning on a provider-side update.
-- Nothing in the workflow runs JavaScript. Do not reintroduce `setup-node` / `npm ci`.
-- Feed sources currently produce Western and Japanese home recipes, which sit oddly under
-  a Khmer-Chinese banquet brand. Prefer sources matching the brand's actual cuisine.
-- **The prompt and the category taxonomy live in `devops/fetch_catering_pulse.py`, not in
-  documentation.** The retired `ckm_pulse_writer` skill restated both, which meant two
-  descriptions of one thing that could drift apart with nothing to catch it. Read the
-  script. The four Khmer categories are defined around lines 35–48; the generation prompt
-  and `MODEL_LADDER` sit near line 363.
-- Pulse copy obeys §10–§13 exactly as articles do. The generator rejects a response
-  containing foreign script rather than publishing it (§13).
-- **[REGRESSION] `EXCLUDE_REGEX` terms must match their inflections.** The list mixes
-  singular and plural entries and compiles as `\b(term|term|…)\b`, so any other form
-  slipped past: `summer roll` is on the list and "Mango Chicken **Summer Rolls**"
-  published anyway — Vietnamese, which §15 excludes on explicit geopolitical grounds.
-  Seven of nine probe titles evaded this way, in both directions (`taco` missing "Tacos",
-  `waffles` missing "Waffle"). `_with_inflections()` now stems each term and matches an
-  optional -s/-es. When adding a term, add the base form; do not hand-write both.
-  Verified after the change: 0 of 15 on-brand titles wrongly blocked, and across 109 live
-  feed titles only 3 newly filtered — two Japanese okonomiyaki, correctly, and one
-  Chinese corn pancake, which was added to `ALLOW_REGEX`.
-- **[REGRESSION] An instruction in the prompt is a request; only a gate is a standard.**
-  The prompt asks for "exactly 4 sections, each with its own descriptive Khmer
-  subheading". Nothing checked it, and measured 2026-08-15 across the six entries
-  generated since the prompt was rewritten, only ONE carried four subheadings — the other
-  five were flat walls of text that passed every check and published. Length and script
-  purity were gated and are honoured; structure was not gated and was not. `MIN_CONTENT_SECTIONS`
-  now rejects and retries, feeding the specific reason back to the model. Anything the
-  output MUST have needs a gate, or it holds only when the model feels like it.
-- **[FROZEN 2026-08-23, owner decision.] Generation is stopped; the 37 published pages
-  stay live.** The cron in `daily_catering_pulse.yml` is commented out, not deleted, and
-  `workflow_dispatch` still works, so this is one line to reverse. The reason is a
-  ceiling, not a defect in the pipeline: measured over 90 days inside Cambodia the pulse
-  pages took 2 impressions and 0 clicks, and the whole addressable Khmer commercial
-  demand is roughly 78 impressions a month (`ម្ហូបការ` plus `មុខម្ហូបការ`, §18). No number
-  of pages raises a ceiling set by how many people search. The same mechanism earns
-  3,833 impressions on the sister project because that market has the demand; this one
-  does not. `/pulse/` was also removed from the homepage the same day — it was putting
-  generated cards on the only page with real Cambodian impressions. Everything below
-  still describes the pipeline accurately for the day it is switched back on.
-  **Unfreezing has a precondition that does not hold today: `GEMINI_API_KEY` must be
-  able to generate.** Measured by the scheduled `Verify Credentials` runs of 2026-10-25,
-  11-01 and 11-08: the key authenticates (50 models visible), and both ladder models
-  return 403 "The Gemini API free tier is not available for this project". Uncommenting
-  the cron alone would give a red run that publishes nothing (`generation-*`). Run
-  `Verify Credentials` by hand and see its `gemini` job pass first; the workflow has had
-  no schedule since 2026-11-14 (§24). The owner reported deleting the key that day, so a
-  new key comes first.
-- **Pulse quality is now the site's quality.** The blog is frozen at 15 articles; pulse
-  grows by one a day (`47 20 * * *`, a single daily run since 2026-08-22 — the second run
-  published a second article rather than retrying the first, which would have given 14 a week
-  against a directive of 7 and skewed the 5:2 rotation inside every week), so it passes 90% of the site's pages within a year. Judge a change
-  to the generator by what 400 entries of it will look like, not by the next one.
-- Every pulse page already links to three blog articles, chosen by real term overlap with
-  two slots and a rotating third (`pulse/[id].astro`). Measured: all 15 blog articles are
-  reached, 4 inbound links minimum, 168 total. Do not "fix" this by adding in-body links —
-  the distribution is deliberate, and the rotating slot exists because pure relevance
-  ranking gave one article 14 inbound links and another none.
-- **[REGRESSION] Candidate fallback loop prevents pipeline stalls.** If Gemini fails all
-  attempts on a single candidate dish (e.g. non-culinary anomaly, edge-case term collision),
-  `fetch_catering_pulse.py` buffers up to 3 live candidates and tries the next dish instead
-  of immediately failing the GitHub Actions workflow run. Dormant feeds must be pruned if
-  they are hijacked with non-culinary spam.
+`/pulse/` was a section of short Khmer commentaries written by a Gemini pipeline from
+2026-08-08, frozen on 2026-08-23 with 37 entries. The owner approved removing it on
+2026-12-23. The rules it ran under are in git:
+`git show 8ed28cf:.agents/AGENTS.md`, section 15.
+
+- **Why.** From 2026-07-01 to 2026-12-21, all countries, the section took 7 clicks from 667
+  impressions, on queries such as pickled daikon, amok and roast pork png; none was about
+  catering. It was still 41 of the 63 URLs in the sitemap. Google's core update
+  documentation says that removing sections made for search engines first can help the rest
+  of a site. It promises nothing, and neither does this file.
+- **Every `/pulse/` URL returns 404, on purpose.** Do not redirect them: Google's site-move
+  documentation warns that many old URLs pointing at one irrelevant page might be treated as
+  soft 404s. Do not block them in `robots.txt` either: Google has to fetch a URL to see the
+  404. Search Console will list them under "Not found (404)" for months; that is not a
+  finding.
+- **What was kept, and who reads it.** `devops/Pulse/archive/` holds `pulseData.json` (37
+  entries) and the 37 share cards, both read by `devops/Pulse/ckm_pdf_generator.py` for the
+  owner's internal briefing, plus 11 AI illustrations that nothing referenced.
+  `devops/pulse_seeds.json` (66 banquet topics) is read by `devops/make_fb_posts.py`.
+  `devops/Pulse/` is that briefing tool; it was never part of the website.
+- **What went.** The routes, `CateringPulse.astro`, `PhotoCredit.astro`, `khmerDate.ts`, the
+  daily workflow, `fetch_catering_pulse.py`, `render_pulse_card.py` with `devops/fonts/`,
+  `takedown.py`, `check_pulse_health.py`, `check_pulse_indexation.py`, the pulse rules in
+  `check_content.py` and 200 redirect rules. `8ed28cf` is the last commit that has them.
+
+Lessons that outlive the section, each from a defect that shipped:
+
+- **Demand sets the ceiling, so measure it before building a content stream.** §18 puts the
+  relevant Khmer searches at roughly 100 a month; no number of pages raises that. The same
+  mechanism earned 3,833 impressions on the sister project, whose market has the demand.
+- **[REGRESSION] Index only what changed, and only once it is live.** The order is commit,
+  live page, Cloudflare purge, IndexNow, Search Console. Resubmitting unchanged URLs every day
+  shipped twice: once through `if: always()` on the indexing step, once through a
+  `workflow_run` trigger that fires on any successful run, including one that published
+  nothing. `publish.yml` now runs on a content push or by hand, waits 240 seconds for the
+  build, and calls `notify_indexing.py --changed`, which derives the URLs from the last
+  commit only.
+- **[REGRESSION] A failure that cannot turn a run red will not be noticed.** Fourteen
+  distinct paths once ended in a green run with nothing published, and the Cloudflare purge
+  failed silently on every run. `notify_indexing.py` returns a status from each of its three
+  steps and exits non-zero if any failed; keep it that way.
+- **[REGRESSION] URLs are permanent.** Ids and slugs were once derived from list position, so
+  adding one entry rewrote 20 URLs and the previous day's pages returned 404 while the new
+  ones were being submitted.
+- **An instruction in a prompt is a request; only a gate is a standard.** The generator was
+  asked for four subheadings and, unchecked, delivered them in one entry of six. A retry must
+  also name what actually failed: one run was rejected three times for missing subheadings
+  and told three times to fix characters that were correct.
+- **Do not publish reworded or translated feeds at scale.** Google's scaled content abuse
+  policy names "synonymizing, translating or other obfuscation techniques".
 
 ## 16. Secrets
 
@@ -807,7 +555,7 @@ Audited 2026-08-14:
 | Credential | Read by | Home |
 | :--- | :--- | :--- |
 | `CLOUDFLARE_API_TOKEN` | CI: `notify_indexing.py` (purge only). Local: `apply_cf_settings.py`, `cloudflare_audit.js` | CI + local `devops/.env` (key verified present 2026-08-30). The CI copy is scoped to **Cache Purge**; establish what the local copy can do with the token-verify call below before using it |
-| `GEMINI_API_KEY` | `fetch_catering_pulse.py`, whose cron is commented out since the 2026-08-23 freeze, and the `gemini` job of `verify_credentials.yml`, a workflow with no schedule since 2026-11-14 (§24). **Nothing scheduled reads it.** Last measured 2026-11-08: authenticated but could not generate (403, free tier not available for this project) | On 2026-11-14 the owner reported deleting the key. The same day `gh secret list` still listed a repository secret named `GEMINI_API_KEY`, updated 2026-08-14. Both are recorded as observed; neither establishes the other, so do not read this as "the secret is deleted" |
+| `GEMINI_API_KEY` | **nothing** since 2026-12-23. Its readers, the pulse generator and the `gemini` job of `verify_credentials.yml`, were removed (§15) | **Delete.** On 2026-11-14 the owner reported deleting the key itself. `gh secret list` still showed a repository secret of that name on 2026-12-23, last updated 2026-08-14 |
 | `GSC_SERVICE_ACCOUNT_JSON` | CI, written transiently to `google_service_account.json` and deleted in the same step | GitHub Actions secrets |
 | `google_service_account.json` | Local: `gsc_query_report.py` | Local only. Should be a **read-only** (`webmasters.readonly`) service account, separate from the CI one that can submit indexing |
 | `GSC_GA4_SERVICE_ACCOUNT_EMAIL` | **nothing** — re-audited 2026-08-17. Both readers (`generate_analytics_report.py`, `gsc_ga4_audit.js`) were deleted in `6292696`; `git grep` outside `*.md` returns zero hits | **Delete.** Not a secret — an email address — but a variable nothing reads is a variable nobody maintains |
@@ -816,8 +564,9 @@ Audited 2026-08-14:
 
 ### Google Cloud project surface
 
-The project `just-turbine-503117-k9` exists for one purpose. The whole repository calls
-exactly two Google endpoints — verified 2026-08-14:
+The project `just-turbine-503117-k9` exists for one purpose. The tracked code calls one
+Google API, Search Console — verified 2026-12-23 with the command below. The Gemini API was
+the second until the pulse section was removed (§15).
 
 **[REGRESSION] The account this paragraph used to name — `gsc-and-ga4@just-turbine-…` —
 no longer exists.** It was deleted on 2026-08-15 over a leak concern and replaced by two,
@@ -834,9 +583,9 @@ submit indexing. Verified 2026-08-16 — the local key resubmitting a sitemap re
 while `gsc_query_report.py` returns live data.
 
 ```bash
-grep -rhoE "https://[a-z0-9.-]*googleapis\.com/[a-zA-Z0-9/._-]*" --include=*.py --include=*.js devops/ | sort -u
+git grep -hoE "https://[a-z0-9.-]*googleapis\.com/[a-zA-Z0-9/._-]*" -- devops | sort -u
 #   https://www.googleapis.com/webmasters/v3/…          -> Search Console
-#   https://generativelanguage.googleapis.com/…         -> Gemini (AI Studio key, different project)
+#   https://www.googleapis.com/auth/webmasters…         -> its two OAuth scopes
 ```
 
 **Grade by damage, not by usage.** "Nothing calls it" is a weak reason on its own — the
@@ -1197,16 +946,18 @@ them, so this project has to run for about six months with nobody looking after 
   The checkup cadence is now every six months; the next one is due in May 2027.
 - **No pushes for six months** once the 2026-11-14 redirect fix has been verified on the
   live site (§3). A push rebuilds and redeploys the site, and the deployed site is the
-  thing that has to keep working untended.
-- **Nothing runs on a schedule.** The pulse cron has been commented out since the
-  2026-08-23 freeze (§15). On 2026-11-14 `search_report.yml` and `verify_credentials.yml`
-  had their `schedule:` blocks commented out too, not deleted; both keep
+  thing that has to keep working untended. The owner approved one exception, on 2026-12-23:
+  the removal of the pulse section (§15) and the homepage dish photographs (§6). The rule
+  applies again after it.
+- **Nothing runs on a schedule.** The pulse workflow, whose cron had been commented out since
+  2026-08-23, was removed with the section (§15). On 2026-11-14 `search_report.yml` and
+  `verify_credentials.yml` had their `schedule:` blocks commented out, not deleted; both keep
   `workflow_dispatch` and are run by hand at each checkup. The reasons are written above
   each commented-out block:
   - `Verify Credentials` failed on schedule on 2026-10-25, 11-01 and 11-08, and nobody
     acted until the 2026-11-14 checkup. A scheduled alert here reaches no one.
-  - Nothing depends on either scheduled run: `publish.yml` chains only from the pulse
-    workflow, and nothing downloads the `search-report` artifact.
+  - Nothing depends on either scheduled run: `publish.yml` runs on a content push or by
+    hand, and nothing downloads the `search-report` artifact.
   - GitHub's documentation, read 2026-11-14: "In a public repository, scheduled
     workflows are automatically disabled when no repository activity has occurred in 60
     days." It does not define "activity", so a schedule left on through six months

@@ -37,7 +37,8 @@ const blogCollection = defineCollection({
 
     // 目標關鍵字。過去 14 篇文章的 frontmatter 都寫了這個欄位，但 schema 沒定義它，
     // 而 z.object() 預設剝除未知鍵 —— 所以它從來沒有被任何程式讀到過。
-    // 現在 pulse 詳情頁用它來挑選真正主題相關的內部連結。
+    // 2026-08 至 2026-12 由 pulse 詳情頁讀取(挑選主題相關的內部連結);pulse 移除後
+    // 又沒有任何程式讀它,留著只作為每篇文章的目標詞紀錄。
     target_keyword: z.string().optional(),
     
     // 首頁精選文章標記 (前鋒文章)

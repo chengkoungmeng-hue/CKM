@@ -23,17 +23,12 @@
 3. **fail-closed**:任何一項失敗就以非零碼結束並印出缺什麼。缺設定一律當失敗,
    絕不把「沒設定」讀成「通過」。
 
-刻意不做的兩件事:
+刻意不做的一件事:
 
 * **不寫入。** CI 版本會提交 sitemap、清空 Cloudflare 快取來證明寫入權限;
   本機版只讀,因為開發者一天可能跑它十次,而清快取是真的會清。
   寫入權限的證明留給 verify_credentials.yml(自 2026-11-14 起只能手動觸發,
   體檢時執行;見 .agents/AGENTS.md §24)。
-* **不檢查 pulse 資料新鮮度。** devops/check_pulse_health.py 量的是內容有多舊,
-  而 pulse 已於 2026-08-23 由擁有者決定凍結(daily_catering_pulse.yml 的 cron
-  已註解),資料集不可能再變新,那支檢查因此永遠是紅的。把它併進來會得到一個
-  永遠不會綠的閘門,而永遠紅的閘門會訓練人忽略紅燈。
-  環境健康與內容新鮮度不共用一個結束碼。
 """
 
 import json
@@ -53,9 +48,8 @@ TIMEOUT = 20
 SITE = "sc-domain:ckmkh.com"
 GSC_SITES_URL = "https://www.googleapis.com/webmasters/v3/sites"
 CF_API = "https://api.cloudflare.com/client/v4"
-GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
 
-PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
+PASS, FAIL = "PASS", "FAIL"
 
 #: 缺了就無法建置或無法跑內容閘門的檔案。憑證檔不列在這裡——憑證在 CI 是環境變數、
 #: 根本沒有 .env,「檔案在不在」也從來不是憑證能不能用的判準,由下面的實打檢查回答。
@@ -63,7 +57,6 @@ REQUIRED_PATHS = [
     ("package.json", "npm scripts 進入點"),
     ("astro.config.mjs", "Astro 建置設定"),
     ("node_modules", "npm install 尚未執行"),
-    ("src/data/pulseData.json", "src/pages/pulse/ 直接 import,缺了建置會失敗"),
     ("devops/sa_credentials.py", "所有 Search Console 路徑的單一憑證取得點"),
 ]
 
@@ -185,32 +178,6 @@ def check_cloudflare(env):
     return results
 
 
-def check_gemini(env):
-    """本機沒有這把 key 是已知且刻意的狀態,但不能因此報成綠燈。
-
-    GEMINI_API_KEY 只存在於 GitHub secret,devops/.env 裡沒有——因為唯一的用途
-    devops/fetch_catering_pulse.py 已於 2026-08-23 凍結。所以:有 key 就實打驗證,
-    沒有 key 就明確標成 SKIP 並說出理由,不混進 PASS 裡當作「檢查過了」。
-    """
-    key = env.get("GEMINI_API_KEY")
-    if not key:
-        return [(SKIP, "Gemini 憑證",
-                 "GEMINI_API_KEY 本機未設定。它只在 GitHub secret,"
-                 "唯一用途 fetch_catering_pulse.py 已於 2026-08-23 凍結,"
-                 "本機不需要。要在本機跑 pulse 就把它加進 devops/.env,"
-                 "這一項會自動改為實打驗證")]
-
-    # header 帶 key,絕不用 ?key= — query string 會進 proxy log,
-    # 而 urllib 的例外訊息會把整條 URL 印出來。
-    status, body = _get(f"{GEMINI_API}/models",
-                        {"Content-Type": "application/json", "x-goog-api-key": key})
-    if status != 200:
-        message = (body.get("error") or {}).get("message") or json.dumps(body, ensure_ascii=False)
-        return [(FAIL, "Gemini 憑證", f"key 被拒({status}):{str(message)[:200]}")]
-    models = body.get("models", [])
-    return [(PASS, "Gemini 憑證", f"key 有效,可見 {len(models)} 個模型")]
-
-
 def main():
     env = load_env()
 
@@ -223,17 +190,15 @@ def main():
     results += check_modules()
     results += check_search_console()
     results += check_cloudflare(env)
-    results += check_gemini(env)
 
     for status, label, detail in results:
         print(f"[{status}] {label}: {detail}")
 
     failed = [r for r in results if r[0] == FAIL]
-    skipped = [r for r in results if r[0] == SKIP]
     passed = [r for r in results if r[0] == PASS]
 
     print("-" * 66)
-    print(f"通過 {len(passed)} 項,跳過 {len(skipped)} 項,失敗 {len(failed)} 項")
+    print(f"通過 {len(passed)} 項,失敗 {len(failed)} 項")
 
     if failed:
         print("\n環境不健康。以下項目要先修好:")

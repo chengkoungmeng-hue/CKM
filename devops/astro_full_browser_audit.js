@@ -11,8 +11,6 @@ const ROUTES_TO_AUDIT = [
   { name: 'Article 14 - Master Chef (ក្រុមចុងភៅនៅភ្នំពេញ)', path: '/blog/14-phnom-penh-master-chef-team/' },
   { name: 'Article 13 - Catering Secrets (អាថ៌កំបាំងចុងភៅ)', path: '/blog/13-master-chef-catering-secrets/' },
   { name: 'Article 01 - 8-Course Menu (ម៉ឺនុយ ៨ មុខ)', path: '/blog/01-traditional-8-course-wedding-menu/' },
-  { name: 'Catering Pulse (បច្ចុប្បន្នភាពអន្តរជាតិ)', path: '/pulse/' },
-  { name: 'Pulse Detail (អត្ថបទដើមអន្តរជាតិ)', path: '/pulse/pulse-11/' },
   { name: 'Tang Huot Sub-brand (តាំង ហួត)', path: '/tanghuot/' },
   { name: 'Privacy Policy (គោលការណ៍ឯកជនភាព)', path: '/privacy/' }
 ];

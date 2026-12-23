@@ -14,12 +14,12 @@ Astro 靜態站 + Cloudflare Pages。SEO 規則的唯一真本在 `.agents/AGENT
 | `gsc_query_report.py` | 拉 GSC 搜尋分析。**API 失敗即非零退出,不產生合成資料** |
 | `apply_internal_links.py` | 依 `src/data/internalLinks.json` **宣告表**注入內鏈 |
 | `scan_seo_issues.py` | 掃 `src/` 的 alt text 缺失與 meta description 問題 |
-| `check_pulse_health.py` | pulse 資料集停滯偵測(內建於每日 pulse workflow;該 cron 自 2026-08-23 凍結起已註解) |
 
 ## 動工前先讀的規則(本體皆在 AGENTS.md,此處僅路由)
 
 - 語言範圍(高棉文 only、`/zh/` 與 `/en/` 301):規則本體見 AGENTS.md §2。
-- canonical、trailingSlash 與 [REGRESSION] pulse slug 路由:規則本體見 AGENTS.md §3。
+- canonical、trailingSlash 與 [REGRESSION] `_redirects` 的動態規則上限:規則本體見 AGENTS.md §3。
+- `/pulse/` 已移除、其網址刻意回 404,不要重建也不要加轉址:規則本體見 AGENTS.md §15。
 - 內鏈宣告表與 [REGRESSION] 內鏈規則(嚴禁關鍵字 regex):規則本體見 AGENTS.md §14。
 - 外鏈計畫已停,不要重啟:規則本體見 AGENTS.md §19。
 

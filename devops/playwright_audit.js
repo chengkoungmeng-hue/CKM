@@ -22,7 +22,6 @@ const ROUTES = [
   '/blog/13-master-chef-catering-secrets/',
   '/blog/14-phnom-penh-master-chef-team/',
   '/blog/15-luxury-abalone-banquet-soup/',
-  '/pulse/',
   '/tanghuot/',
   '/privacy/'
 ];

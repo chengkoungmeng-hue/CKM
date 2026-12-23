@@ -15,7 +15,6 @@ Facts are derived from the source of truth rather than retyped:
   phones / telegram   src/data/homeData.ts
   address / geo       src/layouts/Layout.astro JSON-LD
   article index       src/content/blog/*.md frontmatter (already validated by check_content)
-  pulse index         src/data/pulseData.json
 If any of those cannot be parsed the script exits non-zero rather than emitting a file
 that looks fine and is quietly wrong.
 
@@ -23,7 +22,6 @@ that looks fine and is quietly wrong.
     python devops/generate_llms_txt.py --check   # exit 1 if the files are out of date
 """
 import glob
-import json
 import os
 import re
 import sys
@@ -106,13 +104,6 @@ def load_articles():
     return out
 
 
-def load_pulse():
-    path = os.path.join(ROOT, "src", "data", "pulseData.json")
-    if not os.path.exists(path):
-        return []
-    return json.load(open(path, encoding="utf-8"))
-
-
 PREAMBLE = """# CKM Catering (ចេង គួងម៉េង) — Sino-Khmer Banquet Catering in Phnom Penh
 
 > CKM (Cheng Koung Meng / ចេង គួងម៉េង) is a family Sino-Khmer catering and banquet
@@ -144,11 +135,10 @@ def contact_block(f):
     return "\n".join(lines)
 
 
-def build_short(facts, articles, pulse):
+def build_short(facts, articles):
     p = [PREAMBLE, "## Key pages", "",
          f"- [Home]({SITE}/)",
          f"- [Articles]({SITE}/blog/)",
-         f"- [Daily culinary notes]({SITE}/pulse/)",
          f"- [Tang Huot bakery sub-brand]({SITE}/tanghuot/)",
          f"- [Full index]({SITE}/llms-full.txt)",
          "", f"## Articles ({len(articles)})", ""]
@@ -156,19 +146,11 @@ def build_short(facts, articles, pulse):
         p.append(f"- [{a['title']}]({SITE}/blog/{a['slug']}/)")
         if a["description"]:
             p.append(f"  {a['description']}")
-    p += ["", f"## Daily culinary notes ({len(pulse)})", "",
-          f"Short Khmer pieces on cooking technique, published daily and indexed at "
-          f"{SITE}/pulse/.", ""]
-    for e in pulse[:20]:
-        if e.get("slug") and e.get("title_km"):
-            p.append(f"- [{e['title_km']}]({SITE}/pulse/{e['slug']}/)")
-    if len(pulse) > 20:
-        p.append(f"- …and {len(pulse) - 20} more at {SITE}/pulse/")
     p += ["", contact_block(facts), ""]
     return "\n".join(p)
 
 
-def build_full(facts, articles, pulse):
+def build_full(facts, articles):
     p = [PREAMBLE, f"## Articles ({len(articles)}) — with the question each one answers", ""]
     for a in articles:
         p.append(f"### {a['title']}")
@@ -178,13 +160,7 @@ def build_full(facts, articles, pulse):
         if a["quick"]:
             p.append(f"\nQuick answer: {a['quick']}")
         p.append("")
-    p += [f"## Daily culinary notes ({len(pulse)})", ""]
-    for e in pulse:
-        if e.get("slug") and e.get("title_km"):
-            p.append(f"- [{e['title_km']}]({SITE}/pulse/{e['slug']}/)")
-            if e.get("summary_km"):
-                p.append(f"  {e['summary_km']}")
-    p += ["", contact_block(facts), ""]
+    p += [contact_block(facts), ""]
     return "\n".join(p)
 
 
@@ -192,10 +168,9 @@ def main(argv):
     check_only = "--check" in argv
     facts = extract_facts()
     articles = load_articles()
-    pulse = load_pulse()
 
-    targets = [(OUT_SHORT, build_short(facts, articles, pulse)),
-               (OUT_FULL, build_full(facts, articles, pulse))]
+    targets = [(OUT_SHORT, build_short(facts, articles)),
+               (OUT_FULL, build_full(facts, articles))]
 
     stale = False
     for path, content in targets:
@@ -210,7 +185,7 @@ def main(argv):
             with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(content)
             print(f"  [written] {os.path.relpath(path, ROOT)} "
-                  f"({len(content):,} bytes, {len(articles)} articles, {len(pulse)} notes)")
+                  f"({len(content):,} bytes, {len(articles)} articles)")
 
     if check_only and stale:
         print("::error::llms.txt files are out of date — run devops/generate_llms_txt.py")

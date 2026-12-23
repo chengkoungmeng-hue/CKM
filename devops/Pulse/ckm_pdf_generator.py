@@ -88,8 +88,10 @@ def generate_ckm_branded_pdf(json_file_path=None, output_dir=None):
     # .webp 第三方照片,而那些照片同日已從兩個 repo 刪除。用它產出的簡報是拿 33 筆
     # 之前的資料配 4 個不存在的圖檔。
     #
-    # DevOps 管站外,專案 repo 管站內(AGENTS.md §8-2)。hub 讀 repo,不持有副本。
-    CKM_PULSE = os.path.join(r"C:\Projects\CKM", "src", "data", "pulseData.json")
+    # 2026-12-23:網站的 /pulse/ 已移除,資料與圖卡原樣搬到 devops/Pulse/archive/,
+    # 內容停在 2026-08-23 凍結時的 37 筆,不會再增加。
+    archive_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "archive")
+    CKM_PULSE = os.path.join(archive_dir, "pulseData.json")
     json_path = json_file_path or CKM_PULSE
     if not os.path.exists(json_path):
         print(f"[WARN] No pulseData.json found at {json_path}")
@@ -189,13 +191,12 @@ def generate_ckm_branded_pdf(json_file_path=None, output_dir=None):
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor(COLOR_GOLD), spaceAfter=8))
     
     # 2026-08-30:原本是 os.path.join(reports_ckm, "images"),而 reports_ckm 指向
-    # 已刪除的 DevOps hub。圖片實際住在本 repo 的 public/images/pulse/
-    # (pulseData.json 的 image_url 是 /images/pulse/xxx-card.png,37 筆對 37 個檔)。
+    # 已刪除的 DevOps hub。圖片現在住在 devops/Pulse/archive/cards/
+    # (pulseData.json 的 image_url 仍寫 /images/pulse/xxx-card.png,下面只取檔名,37 筆對 37 個檔)。
     #
     # 找不到圖的後果不是報錯,是每張菜色卡靜默少掉圖片,產出一份看起來正常的無圖 PDF
     # ——那比報錯更難察覺。所以目錄不存在時直接非零離開,不產出半成品。
-    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    images_dir = os.path.join(repo_root, "public", "images", "pulse")
+    images_dir = os.path.join(archive_dir, "cards")
     if not os.path.isdir(images_dir):
         print(f"[ERROR] 找不到圖片目錄:{images_dir}", file=sys.stderr)
         return None

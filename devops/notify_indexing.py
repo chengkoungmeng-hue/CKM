@@ -137,7 +137,7 @@ def urls_from_git_diff():
     """URLs touched by the most recent commit, for a hand-written edit.
 
     A content edit changes specific pages; submitting the whole inventory because one
-    article was reworded is the same waste as doing it for a pulse post.
+    article was reworded wastes IndexNow quota and dilutes the signal.
     """
     try:
         out = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"],
@@ -153,24 +153,15 @@ def urls_from_git_diff():
             urls.append(f"{BASE_URL}/blog/{m.group(1)}/")
         elif path == "src/pages/index.astro":
             urls.append(f"{BASE_URL}/")
-        elif path.startswith("src/data/pulseData.json"):
-            urls.append(f"{BASE_URL}/pulse/")
     return urls or None
 
 
 def full_inventory():
-    """Every canonical URL on the site.
-
-    Deliberately EXCLUDES the /pulse/pulse-NN/ id aliases. They exist so an indexed URL
-    never breaks (AGENTS.md 15) and every one of them carries a canonical pointing at the
-    slug URL, which is why @astrojs/sitemap leaves them out: the sitemap holds 53 URLs and
-    none of them is an alias. Submitting them to IndexNow asked the search engines to
-    crawl 24 pages we had already told them point somewhere else.
-    """
+    """Every canonical URL worth submitting: the homepage, the listing, the sub-brand page
+    and the articles."""
     target_urls = [
         f"{BASE_URL}/",
         f"{BASE_URL}/blog/",
-        f"{BASE_URL}/pulse/",
         f"{BASE_URL}/tanghuot/"
     ]
 
@@ -181,26 +172,6 @@ def full_inventory():
         slug = os.path.splitext(b_name)[0]
         target_urls.append(f"{BASE_URL}/blog/{slug}/")
 
-    # Dynamically scan pulse data items
-    pulse_file = "src/data/pulseData.json"
-    if os.path.exists(pulse_file):
-        try:
-            with open(pulse_file, "r", encoding="utf-8") as f:
-                pulse_items = json.load(f)
-                for item in pulse_items:
-                    slug = item.get("slug")
-                    if slug:
-                        target_urls.append(f"{BASE_URL}/pulse/{slug}/")
-                    # the id alias is intentionally omitted -- see the docstring
-                
-                # Check pagination pages for pulse
-                page_size = 12
-                total_pages = (len(pulse_items) + page_size - 1) // page_size
-                for p in range(2, total_pages + 1):
-                    target_urls.append(f"{BASE_URL}/pulse/{p}/")
-        except Exception as e:
-            print(f"Warning reading pulseData.json for indexing: {e}")
-    
     return list(dict.fromkeys(target_urls))
 
 
