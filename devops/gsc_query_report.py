@@ -31,9 +31,7 @@ SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly"]
 # check_pulse_indexation.py、notify_indexing.py 三支一起靜默失效——GSC 回不了資料,
 # 看起來卻像「這段期間沒有曝光」。新的載入器環境變數優先於檔案,而且回傳前會真的
 # 換一次 token,死憑證在那裡就會停下來。
-#
-# KEY_CANDIDATES 保留為 re-export,因為 check_pulse_indexation.py 從本模組 import 它。
-from sa_credentials import KEY_CANDIDATES, get_access_token  # noqa: E402
+from sa_credentials import get_access_token  # noqa: E402
 
 
 #: 最近一次 get_token() 實際用到的憑證來源,供摘要行顯示。
@@ -77,8 +75,11 @@ def rows_to_records(rows, dim_names):
     return out
 
 
-def fetch(token, start, end, dimensions=None, filters=None, row_limit=1000):
+def fetch(token, start, end, dimensions=None, filters=None, row_limit=1000, search_type=None):
+    """One Search Analytics query. Without `search_type` the API answers for web search only."""
     body = {"startDate": start, "endDate": end, "rowLimit": row_limit, "dataState": "all"}
+    if search_type:
+        body["type"] = search_type
     if dimensions:
         body["dimensions"] = dimensions
     if filters:
@@ -180,9 +181,15 @@ def main():
         "pages_cambodia": fetch(token, s, e, ["page"], kh_filter, 1000),
         "query_page_cambodia": fetch(token, s, e, ["query", "page"], kh_filter, 1000),
         "by_month": fetch(token, s, e, ["date"], None, 500),
+        # Google Images is a separate report: nothing above includes it. It had never been
+        # measured on this project before 2026-12-23.
+        "image_totals_cambodia": fetch(token, s, e, None, kh_filter, 1, "image"),
+        "image_queries_cambodia": fetch(token, s, e, ["query"], kh_filter, 1000, "image"),
+        "image_pages_cambodia": fetch(token, s, e, ["page"], kh_filter, 1000, "image"),
     }
 
-    for rec in data["pages_all"] + data["pages_cambodia"] + data["query_page_cambodia"]:
+    for rec in (data["pages_all"] + data["pages_cambodia"] + data["query_page_cambodia"]
+                + data["image_pages_cambodia"]):
         if "page" in rec:
             rec["path"] = rec["page"].replace("https://ckmkh.com", "") or "/"
 
@@ -245,6 +252,21 @@ def main():
             "fit for per-page judgement. Use TOP PAGES — ALL COUNTRIES instead and state "
             f"Cambodia's share of all impressions ({share} in this window)."
         )
+    print()
+
+    img = data["image_totals_cambodia"][0] if data["image_totals_cambodia"] else {}
+    print("GOOGLE IMAGES — CAMBODIA ONLY (a separate report; no table above includes it)")
+    print(
+        f"  clicks={img.get('clicks', 0)}  impressions={img.get('impressions', 0)}  "
+        f"avg_position={img.get('position', 0)}"
+    )
+    for key, col, width in (("image_queries_cambodia", "query", 44),
+                            ("image_pages_cambodia", "path", 52)):
+        # The API orders by clicks, and nearly every row here has none, so the first rows it
+        # returns are alphabetical. Sort by impressions or the table shows noise.
+        rows = sorted(data[key], key=lambda r: -r["impressions"])
+        print(table(rows, [col, "clicks", "impressions", "position"], [width, 7, 12, 9], 12))
+        print(coverage_line(coverage(data[key], img)))
     print()
 
     print(f"\nSaved raw data to {out_path}")

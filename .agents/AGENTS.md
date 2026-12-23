@@ -786,12 +786,30 @@ weigh it against the cookieless, banner-free position just gained.
   a third of Cambodia's impressions (bullet above). Neither table gives the Cambodian
   article total: the khm-filtered table shows 250 / 2 and undercounts, the all-countries
   table includes other countries and overcounts, so it lies between the two.
-- **Rankings are not the constraint either.** `ម្ហូបការ` sits at position 2.66 over the
-  last 28 days. The ceiling on this channel is total demand — roughly 300 commercial
-  impressions per 90 days — not placement.
+- **Rankings are a smaller constraint than demand.** `ម្ហូបការ` sat at position 2.66 over the
+  28 days to 2026-08-12 and at 5.99 over the 90 days to 2026-12-21 (see December below). The
+  ceiling on this channel is still total demand — roughly 300 commercial impressions per 90
+  days — not placement.
 - **[REGRESSION] Non-Cambodian clicks are not signal.** A prior report highlighted
   `/blog/07-housewarming-catering-setup/` at "20% CTR". Filtered to Cambodia that page is
   1 impression and 0 clicks; the clicks came from Taiwan, i.e. the team itself.
+
+### December 2026 — two core updates, and Google Images measured for the first time
+
+Measured 2026-12-23. The full tables are in `Docs/SEO_MONTHLY_CHECKUP.md` §4c.
+
+- **`ម្ហូបការ` slipped from 4.51 to 7.31** on the homepage in Cambodia, comparing the 35 days
+  before and after 2026-11-16; clicks went from 3 to 0. Google's core updates ran from 11-10
+  to 11-24 and from 12-02 to 12-18. `src/content` had no commit after 2026-10-08, and the
+  articles other than 01 still lost 80% of their impressions, so a change of ours is the
+  unlikely explanation. The timing fits a core update; nothing proves it.
+- **A position is not the number of sites ahead.** Search Console gives image packs, AI
+  Overviews and maps positions of their own. Looked at from a Phnom Penh address on the same
+  day, the homepage was the second website in the desktop results for `ម្ហូបការ`.
+- **[REGRESSION] Google Images is a separate report, and it had never been pulled.** The API
+  answers for web search unless the request says `"type": "image"`. Cambodia, 90 days to
+  2026-12-21: 1,987 impressions, 2 clicks, average position 52, beside 2,342 impressions in
+  web search. `gsc_query_report.py` prints it since 2026-12-23. Never add the two together.
 
 ### Homepage title and description
 
@@ -826,8 +844,9 @@ live URL, so nothing was sunk. The reasoning is recorded here so it is not re-de
 
 Four independent reasons, any one of which is sufficient:
 
-1. **There is no ranking gap for a link to close.** `ម្ហូបការ` sits at position 2.66 over
-   the last 28 days (§18). Links push rankings; the ranking is already there.
+1. **There was no ranking gap for a link to close.** `ម្ហូបការ` sat at position 2.66 over the
+   28 days before this decision. It has slipped since (§18, December 2026), so this reason
+   is weaker than it was; the other three stand on their own.
 2. **Demand caps the channel, not placement.** Roughly 300 commercial impressions per 90
    days in Khmer search. Perfect rankings across every term is on the order of 50 clicks a
    quarter. No amount of link building creates searches that nobody performs.

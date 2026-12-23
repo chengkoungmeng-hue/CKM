@@ -19,7 +19,7 @@ CI 一律從 repo 根目錄(`$GITHUB_WORKSPACE`)呼叫這些工具,沒有任何 
 | `check_content.py` | 內容閘門:高棉文字元完整性、`seoTitle` / `description` 渲染寬度預算、內鏈下限、開頭語重複上限、密鑰樣式掃描,以及 `public/_redirects` 依 Cloudflare 解析器規則的檢查(動態規則必須在檔尾、靜態 / 動態條數上限、行長、token 數、狀態碼、重複來源)。無外部相依,全樹掃描一秒內完成 | workflow `Content gate`(push / PR 觸及 `src/content/**`、`src/data/**`、`src/pages/**`、`public/llms*.txt`、`public/_redirects`、`devops/check_content.py` 時):`python devops/check_content.py --strict` |
 | `generate_llms_txt.py` | 由站內既有內容產生 `public/llms.txt` 與 `public/llms-full.txt`;`--check` 於檔案過期時非零退出 | workflow `Content gate` 只跑 `--check`(過期即紅燈);改了文章後要自己在本機重生:`python devops/generate_llms_txt.py` |
 | `notify_indexing.py` | Cloudflare 邊緣快取清除、IndexNow 提交、Search Console sitemap 重送;可由 git diff 推導受影響 URL | workflow `Publish`(push / 手動):`python devops/notify_indexing.py --changed`(只看最後一個 commit);手動指定用 `--urls …` |
-| `gsc_query_report.py` | 拉取 Search Console 即時搜尋數據。無任何 fallback 值,API 失敗即非零退出;原始輸出寫入 `devops/reports/gsc_search_queries.json` | workflow `Search Report`(手動觸發;原每週一 cron `0 6 * * 1` 自 2026-11-14 起已註解):`python devops/gsc_query_report.py --days "$days"` |
+| `gsc_query_report.py` | 拉取 Search Console 即時搜尋數據,網頁搜尋與 Google 圖片分開列(圖片自 2026-12-23 起)。無任何 fallback 值,API 失敗即非零退出;原始輸出寫入 `devops/reports/gsc_search_queries.json` | workflow `Search Report`(手動觸發;原每週一 cron `0 6 * * 1` 自 2026-11-14 起已註解):`python devops/gsc_query_report.py --days "$days"` |
 
 `Verify Credentials`(手動觸發;原每週日 cron `0 19 * * 0` 自 2026-11-14 起已註解)以 inline 指令驗證 Search Console 與 Cloudflare 兩組憑證,不呼叫本目錄任何檔案。
 
