@@ -13,7 +13,7 @@
 //  - The dead `.reveal` classes are gone. They were scoped to Layout.astro and
 //    never matched anything here, and no observer ever added `.active`.
 import Layout from '../layouts/Layout.astro';
-import { Image } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 import { Phone, Send, Utensils, Building2, Zap, Award, Clock, Sparkles, ChevronRight, ArrowDown } from '@lucide/astro';
 
 import { getCollection } from 'astro:content';
@@ -32,7 +32,6 @@ import {
 const menuImagesGlob = import.meta.glob<{ default: ImageMetadata }>('../assets/processed_images_ai/menu-*.png', { eager: true });
 const menuImages = Object.values(menuImagesGlob).map(m => m.default);
 
-const altTexts = menuItems.km.map(item => item.alt || item.title);
 const dishTitles = menuItems.km.map(item => item.title);
 
 const allPostsRaw = await getCollection('blog', ({ id }) => !id.includes('/'));
@@ -47,8 +46,8 @@ const telHref = `tel:+855${mainPhone.replace(/\s/g, '').substring(1)}`;
 // The 16 signature dishes as a schema.org Menu.
 //
 // homeData.ts has carried a written Khmer description for every dish since the data
-// file was created, and none of them was ever rendered: index.astro reads `title` for
-// the tile caption and `alt` for the image, and nothing reads `desc`. Measured against
+// file was created, and none of them was ever rendered: index.astro read `title` for
+// the tile caption and `alt` for the image, and nothing read `desc`. Measured against
 // the built dist/index.html on 2026-08-23: 0 of 16 present anywhere on the page.
 //
 // They are not being added to the tiles. The grid is squares, two-across on mobile, and
@@ -268,7 +267,13 @@ const faqSchema = JSON.stringify({
               Mobile is untouched — two columns and sixteen squares divide evenly. */}
           {menuImages.map((img, i) => (
             <figure class={`group relative overflow-hidden rounded-sm bg-slate-100 ${i === 0 ? 'dish-feature' : ''} ${i === menuImages.length - 1 ? 'dish-last aspect-square' : 'aspect-square'}`}>
-              <Image src={img} alt={altTexts[i] || `រូបភាពម្ហូបការ CKM ទី ${i + 1}`} format="avif" quality={80} widths={i === 0 || i === menuImages.length - 1 ? [400, 800] : [200, 400]} sizes={i === 0 ? '(max-width: 768px) 50vw, 50vw' : i === menuImages.length - 1 ? '(max-width: 768px) 50vw, 50vw' : '(max-width: 768px) 50vw, 25vw'} class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
+              <Picture src={img} alt={dishTitles[i]} formats={['avif']} fallbackFormat="webp" quality={80} widths={i === 0 || i === menuImages.length - 1 ? [400, 800] : [200, 400]} sizes={i === 0 ? '(max-width: 768px) 50vw, 50vw' : i === menuImages.length - 1 ? '(max-width: 768px) 50vw, 50vw' : '(max-width: 768px) 50vw, 25vw'} class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
+              {/* AVIF for browsers, WebP in <img src> for Google Images, and an alt that is
+                  only the dish name. Measured 2026-12-23: these 16 were AVIF-only, a Google
+                  Images site: search listed 12 WebP files from this site and no AVIF, and
+                  the homepage had one image impression in Cambodia in 90 days. The alts
+                  opened with sales phrases, which Google's image guide calls keyword
+                  stuffing. AGENTS.md section 6. */}
               {/* [REGRESSION] Gallery images stay lazy. The first four were `eager`, and
                   measured 2026-08-15 on a 375x812 viewport they sit at y=1133 and y=1306 —
                   entirely below the fold — while putting 68.7 KB on the critical path
@@ -374,13 +379,8 @@ const faqSchema = JSON.stringify({
       </div>
     </section>
 
-    <!-- The /pulse/ block was removed from the homepage on 2026-08-23. Generation is
-         frozen (see .github/workflows/daily_catering_pulse.yml) and the section was
-         showing three generated text cards on the one page that earns real Cambodian
-         impressions. /pulse/ itself stays live and reachable from the navigation. -->
-
     <!-- ── Process ──────────────────────────────────────────────────────────
-         Fills the slot the /pulse/ block vacated on 2026-08-23. Designed to stand
+         Added 2026-08-23 in place of a removed block. Designed to stand
          without photography: the owner has no usable real-event images and said
          weak ones would drag the page down, so the visual is typographic — large
          Khmer numerals in champagne against pearl, on a hairline grid.

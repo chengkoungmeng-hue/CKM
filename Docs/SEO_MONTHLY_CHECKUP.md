@@ -8,23 +8,36 @@
 **狀態:免維護期,2026-11-14 起,下次體檢 2027 年 5 月。** owner 經常在多個專案的視窗之間
 切換,視窗會遺失,所以現況寫在這裡,不留在任何對話裡。
 
-現況(2026-11-14 收尾時):
+**2026-12-23 臨時檢查過一次 GSC,並經 owner 同意部署了一次(§4c)。** 11 月與 12 月兩次 Google
+核心更新後,首頁與 blog 01 撐住,其餘文章與 pulse 的曝光少了八成。當天做了兩件事:把 `/pulse/`
+整個從網站移除,首頁 16 張菜色照片改成 Google 圖片比較讀得到的做法。
 
-- 內容凍結:15 篇文章、pulse 停產但 37 頁保留上線。沒有任何排程 workflow 在跑,
+現況(2026-12-23 收尾時):
+
+- 內容凍結:15 篇文章。網站剩 23 個頁面,sitemap 22 條。沒有任何排程 workflow 在跑,
   `Search Report` 與 `Verify Credentials` 都只能手動觸發。沒有東西會自己動,也就沒有東西會自己壞。
+- **`/pulse/` 底下的網址全部回 404,是刻意的。** Search Console 會有好幾個月把它們列在
+  「找不到 (404)」。不用處理,不要加轉址,也不要重建;理由在 AGENTS.md §15。
 - 套件:astro 6.4.8,`npm audit` 剩 5 項,全都要升 major 才能解。**刻意不升 Astro 7**:
   已部署的靜態站不執行 Astro,弱點都在建置工具鏈,不建置就不曝險。
-- `public/_redirects` 210 條,部署後對線上逐條驗證 210 / 210(§4b)。
+- `public/_redirects` 10 條(原本 210 條,其中 200 條是 pulse 的)。線上驗證結果見 §4c。
 
-這段期間的規則只有一條:**不要推送。** 任何 push 都是一次正式部署。真的要改東西,
-改完照 §2 驗證,而且 `_redirects` 的改動要在部署後跑 `python devops/verify_redirects_live.py`。
+這段期間的規則只有一條:**不要推送。** 任何 push 都是一次正式部署。12-23 那次是 owner 點頭的
+例外,規則沒有變。真的要改東西,改完照 §2 驗證,而且 `_redirects` 的改動要在部署後跑
+`python devops/verify_redirects_live.py`。
 
 下次開工:
 
 1. 對 Claude 說「做 CKM 半年體檢」,照 §2 的程序跑。
 2. 先手動觸發一次 `Verify Credentials` 與 `Search Report`,確認憑證還活著。
-3. 看這次唯一的內容改動有沒有效:首頁菜單標題加進 `មុខម្ហូបការ`,
-   基準是 khm 排名 6.39(90 天)/ 7.17(28 天)。那行高棉文沒有經過母語者審閱。
+3. 看 2026-12-23 的改動有沒有效。基準都在 §4c:
+   - `ម្ហូបការ`(khm):90 天平均 5.99;核心更新後 35 天,落在首頁的部分 7.31。
+   - 圖片搜尋(khm,90 天):1,987 曝光、2 點擊、位置 52,其中首頁只有 1 次曝光。看首頁那一列有沒有
+     長出來,再到 Google 圖片搜 `site:ckmkh.com`,看 16 張菜色照片有沒有出現。有的話,再考慮把文章
+     封面(目前只有 AVIF)比照辦理。
+   - 用 URL Inspection 抽 3 個 pulse 網址,看是否已移出索引。
+   - 文章曝光有沒有回來(全國家,核心更新後兩週:blog 01 是 159,其餘 blog 合計 40)。
+   - 沒有變好也不要急著補做別的:這類改善可能要等下一次核心更新才看得到,也可能不會來。
 4. 再決定要不要升 Astro 7。路徑記在 AGENTS.md:`@astrojs/tailwind` 已不支援 astro 6 以上,
    改用 PostCSS 直接接 Tailwind 3(姊妹專案 Sunder 的做法),不要順手升 Tailwind 4。
 
@@ -33,8 +46,10 @@
 - 沒有人在看,就沒有人會發現網站掛掉或被移出索引。Search Console 出現索引或安全問題時會寄信
   給資源擁有者,請確認那個信箱有人收。
 - 網域續約、Cloudflare 帳務。
-- GitHub 上名為 `GEMINI_API_KEY` 的 secret 在 2026-11-14 仍然存在(owner 表示金鑰本身已刪除),
+- GitHub 上名為 `GEMINI_API_KEY` 的 secret 在 2026-12-23 仍然存在,而且已經沒有任何程式使用,
   可以刪掉。
+- Facebook 專頁:分類從 `Advertising Agency` 改成餐飲或外燴;發婚宴照片時,第一句就寫 `ម្ហូបការ`。
+  在手機上搜 `ម្ហូបការ`,第一個畫面排的是社群照片,不是網站(§4c)。
 - Cloudflare 的 Bot Fight Mode 仍在每頁注入偵測腳本(§4b),關不關都可以。
 
 節奏沿革:每月(2026-10)→ 每季(2026-11-14 上午)→ 每半年(2026-11-14,免維護期)。
@@ -78,10 +93,12 @@ python devops/gsc_query_report.py --days 28
   38 點擊 / 2,473 曝光,但「頁面 × khm」只回傳 17 列共 8 / 820,三種查法結果相同
   (篩選、`["country","page"]` 雙維度、`aggregationType: byPage`),原因未查明。全國家頁面表
   83 列共 47 / 2,973 是完整的。逐頁數字看全國家表,並註明當期 khm 佔比(該期為曝光的 88%)。
+- 報表最後一段是 **Google 圖片**(2026-12-23 起)。它是獨立的報表,不要和網頁搜尋的數字相加。
+  記錄 khm 的曝光、點擊、位置,以及首頁 `/` 那一列的曝光。
 - 第二次執行會覆寫 `devops/reports/gsc_search_queries.json`;兩個窗口都要留就先複製一份。
 - 記錄到台帳:khm 點擊、khm 曝光、`ម្ហូបការ` 位置、`មុខម្ហូបការ` 位置、ឡើងផ្ទះ 叢集曝光與位置。
 - **什麼算發現**:`ម្ហូបការ` 掉出前 5;某頁某查詢 ≥ 15 次曝光且位置 7 到 12 且標題不含該詞;
-  `pages_all` 出現不該存在的 URL(見 2.2)。
+  `pages_all` 出現不該存在的 URL(見 2.2;`/pulse/` 底下的除外)。
 - **什麼不算發現**:`ចុងភៅ` 叢集的曝光再高也不追(§18);`ម៉ឺនុយ` 零點擊不追;英文查詢落在
   `www.` 不追(Google 已認 apex 為 canonical,見 2.2)。
 
@@ -96,8 +113,8 @@ python devops/gsc_query_report.py --days 28
 | `https://www.ckmkh.com/` | 301 → apex |
 | `http://ckmkh.com/` | 301 → https |
 | `/en/`、`/zh/`、`/en/tanghuot/` | 301 → `/` |
-| `/pulse/pulse-NN/`(抽 3 個) | 301 → 描述性 slug |
-| `/blog/page/1/`、`/pulse/1/` | 301 → `/blog/`、`/pulse/`(2026-10 批次修復後) |
+| `/pulse/`、`/pulse/pulse-12/`、`/pulse/khmer-red-chicken-curry/` | 404,刻意的(AGENTS.md §15) |
+| `/blog/page/1/` | 301 → `/blog/`(2026-10 批次修復後) |
 | `/blog/02-khmer-chinese-fusion/`、`/blog/04-temperature-flavor-consistency/` | 301(2026-10 批次修復後) |
 | `/sitemap-index.xml`、`/robots.txt`、`/llms.txt` | 200 |
 
@@ -112,18 +129,17 @@ python devops/verify_redirects_live.py
 每次部署動到 `_redirects` 之後都要跑。
 
 **(b) GSC 回報的每個頁面都還活著** —— 把 `devops/reports/gsc_search_queries.json` 的
-`pages_all` 逐一 `curl`,任何 404 都是發現(Google 仍在爬的死頁)。
+`pages_all` 逐一 `curl`,除了 `/pulse/` 底下的,任何 404 都是發現(Google 仍在爬的死頁)。
 
-**(c) Search Console URL Inspection API** —— 對 canonical 集合(首頁、/blog/、/pulse/、
+**(c) Search Console URL Inspection API** —— 對 canonical 集合(首頁、/blog/、
 /tanghuot/、blog 01、07、15,加上 (a) 裡每個 301 的來源)查 `coverageState` 與
 `googleCanonical`。預期:canonical 頁 `Submitted and indexed`,301 來源
 `Page with redirect` 且 `googleCanonical` 指向 apex 目標。唯讀 scope
 `webmasters.readonly` 就夠,本機金鑰可用。
 
 **sitemap API 的 `indexed: 0` 不是訊號**:Google 自 2020 年起不再填這個欄位,永遠是 0。
-看 `errors` / `warnings` 與 `lastDownloaded` 就好。另外 `lastSubmitted` 每週日都會被
-`verify_credentials.yml` 的寫入能力探測重送(2026-10-04 那次就是它),所以它也不代表
-「有東西改了」。
+看 `errors` / `warnings` 與 `lastDownloaded` 就好。另外手動觸發 `verify_credentials.yml` 也會重送
+sitemap 來證明寫入能力,所以 `lastSubmitted` 不代表「有東西改了」。
 
 ### 2.3 內容閘門與衍生檔
 
@@ -134,13 +150,14 @@ python devops/apply_internal_links.py --check
 python devops/fix_section_order.py --check
 ```
 
-全部要 0 errors。`llms.txt` 以前由每日 pulse workflow 重生,pulse 凍結後沒有人重生它,
-所以它會漂移——2026-10 已漂移(一個高棉字錯字修正沒跟上)。
+全部要 0 errors。沒有任何 workflow 會重生 `llms.txt`,改了文章要自己在本機跑
+`python devops/generate_llms_txt.py`;漏掉的話 `Content gate` 會紅燈(2026-10 就漂移過一次)。
 
 ### 2.4 渲染後的標題與描述預算
 
-`check_content.py` 只讀 frontmatter 與 `pulseData.json`,**不讀 `.astro` 頁面模板**。
-所以每月要從 live HTML 量一次列表頁與首頁:用 `check_content.display_width` 量
+`check_content.py` 讀文章 frontmatter,以及 `src/pages/` 裡寫成純字串的 `const title` /
+`const description`;**建置時才組出來的標題(例如分頁列表)它讀不到**。
+所以每次體檢要從 live HTML 量一次列表頁與首頁:用 `check_content.display_width` 量
 `<title>` 與 `meta description`,預算 60 / 155 單位。2026-10 量測 14 頁全部在預算內
 (首頁 52.7u,/tanghuot/ 59.0u 最接近上限)。
 
@@ -178,8 +195,7 @@ gh workflow run "Verify Credentials"
 gh workflow run "Search Report"
 ```
 
-紅燈即發現。`Verify Credentials` 的 `gemini` job 預期失敗(金鑰已由 owner 刪除),
-另外兩個 job 才是要看的。
+紅燈即發現。`Verify Credentials` 只剩 Search Console 與 Cloudflare 兩個 job,兩個都要綠。
 
 ### 2.7 Cloudflare Web Analytics(owner 手動)
 
@@ -197,8 +213,7 @@ npm audit
 
 - 只做 semver 範圍內的更新:`npm update` 加 `npm audit fix`,**不加 `--force`**,不升 major。
 - 判準是「更新前後 `dist/` 內容相同」:先在 HEAD 建置留一份基準,更新後再建置,比對頁數、
-  sitemap URL 清單,以及首頁、blog 07、`/tanghuot/`、一個 pulse 頁的 HTML(先把 `/_astro/`
-  雜湊檔名正規化)。
+  sitemap URL 清單,以及首頁、blog 07、`/tanghuot/` 的 HTML(先把 `/_astro/` 雜湊檔名正規化)。
 - 本站是純靜態輸出、沒有不受信任的輸入,建置工具鏈的弱點實際曝險低;這是衛生,不是緊急修補。
   剩餘弱點若只能靠 major 解,列出來交 owner 決定,不要順手升。
 
@@ -206,7 +221,7 @@ npm audit
 
 - 索引污染、404、漂移、紅燈:**一律修**,交給 worker。
 - 標題改寫:只在 2.1 的「發現」條件成立時做,一次最多一頁,改 metadata 不蓋 `revision:`(§14)。
-- 新文章、外鏈、pulse 解凍:**不做**。理由在 §15、§18、§19,不要重新推導。
+- 新文章、外鏈、重建 pulse:**不做**。理由在 §15、§18、§19,不要重新推導。
 
 ## 4. 2026-10 稽核結果(2026-10-08,窗口 2026-07-09 → 2026-10-06)
 
@@ -427,6 +442,93 @@ Worker 與主 session 的兩個檢查共用了同一個假設,正是 AGENTS.md �
 - 該 H2 上方的小標已是 `ម៉ឺនុយម្ហូបការ`,兩行都含 `ម្ហូបការ`,請一併看是否顯得重複。
   兩個 session 都不是母語者。
 
+## 4c. 2026-12 臨時檢查與部署(2026-12-23,窗口 2026-09-23 → 2026-12-21)
+
+owner 要求看 GSC,看完結果後同意照建議處理,並部署一次。
+
+### 數字
+
+| 指標 | 90 天 | 上次(11-14 拉,90 天) |
+| :--- | ---: | ---: |
+| khm 點擊 / 曝光 | 43 / 2,342 | 38 / 2,473 |
+| `ម្ហូបការ` 位置(khm) | 5.99 | 3.85 |
+| `មុខម្ហូបការ` 位置(khm) | 6.30 | 6.39 |
+
+90 天平均蓋掉了斷點。照 Google 建議的比法,拿 11 月更新開始前兩週對最近兩週(全國家):
+
+| 區塊 | 10-27 → 11-09 | 12-08 → 12-21 | 曝光變化 |
+| :--- | ---: | ---: | ---: |
+| 全站 | 13 點擊 / 526 | 7 / 383 | -27% |
+| `/` | 4 / 177 | 2 / 155 | -12% |
+| blog 01 | 3 / 122 | 5 / 159 | +30% |
+| 其餘 blog | 5 / 199 | 0 / 40 | -80% |
+| `/pulse/` | 1 / 64 | 0 / 10 | -84% |
+
+`ម្ហូបការ` 落在首頁的部分(khm,前後各 35 天):4.51 → 7.31,點擊 3 → 0,曝光 139 → 181。
+桌機與手機同時掉約 3 名,每日數字的斷點在 11-16。
+
+### 判讀
+
+- **時間點對上 Google 核心更新。** 官方 Search Status Dashboard:11 月核心更新 11-10 → 11-24,
+  12 月核心更新 12-02 → 12-18。12-16 又預告 2027 年 1 月還有一次,沒有給日期。
+- **不像 11-14 那次部署造成的。** `src/content` 自 10-08 後沒有任何 commit,那些文章照樣掉八成;
+  主要頁面都是 `Submitted and indexed`,`verify_redirects_live.py` 210 / 210,GSC 回報的 61 個 URL
+  是 57 個 200、4 個 301,沒有 404。時間只差兩天,所以這是推論,不是證明。
+- **「第 7 名」不等於輸給 6 個網站。** Search Console 說明文件:搜尋結果裡每個元素各佔一個名次,
+  照片區、AI 摘要都算。12-23 從金邊的 IP 實看一次:手機版 `ម្ហូបការ` 依序是社群照片、AI 摘要、
+  影片、YouTube、一個 Facebook 專頁,然後才是首頁(第 3 個網站結果,在第 3 個畫面),緊接著是地圖
+  與 3 家外燴同業。桌機版首頁是第 2 個網站結果。`មុខម្ហូបការ` 桌機版 blog 01 是第 1 個網站結果。
+  兩個查詢的 AI 摘要都引用 CKM。
+- 11-14 把 `មុខម្ហូបការ` 放進首頁菜單標題:看不出效果。最近 28 天首頁在這個詞是 0 曝光,
+  由 blog 01 接手(46 曝光、3 點擊、位置 6.09)。
+- blog 07 是受傷最重的文章(35 天曝光 211 → 48)。`កម្មវិធីឡើងផ្ទះ` 桌機版第一頁已看不到它。
+
+### 盲點:圖片搜尋從來沒量過
+
+`gsc_query_report.py` 只拉預設的網頁搜尋。加上 `"type": "image"` 之後,同一個 90 天窗口:
+khm 1,987 曝光、2 點擊、位置 52(前 90 天 900 曝光)。`ម្ហូបការ` 133 曝光、位置 59.6。
+`ម្ហូបការ` 與 `មុខម្ហូបការ` 的第一個畫面都是社群平台的照片,所以這個管道有意義。
+
+- 首頁放了 16 張菜色照片,圖片搜尋 90 天只有 1 次 khm 曝光。
+- Google 圖片 `site:ckmkh.com` 列出 15 張:WebP 12、PNG 2、JPG 1、**AVIF 0**。
+  全站 sitemap 頁面用了 45 張 AVIF、30 張 WebP。Google 文件說支援 AVIF,所以格式是相關,不是已證實的原因。
+- 16 張照片的 `alt` 都是「服務廣告詞 - 菜名」,例如 `ទទួលរៀបចំអាហារប៊ូហ្វេ - ស៊ុបប៉ាវហឺ១០មុខ គុណភាពខ្ពស់`。
+  Google 圖片文件把這種寫法點名為關鍵字堆砌;menu05 的「價格實惠」也違反 AGENTS.md §11。
+
+### 已執行的批次
+
+| 項 | 做了什麼 | 為什麼 |
+| :--- | :--- | :--- |
+| 1 移除 pulse | 頁面、元件、生成器、每日 workflow 與 200 條轉址全部移除,網址回 404。資料與圖卡搬到 `devops/Pulse/archive/`(內部簡報還在用) | 41 個 URL 佔 sitemap 63 條的 65%。2026-07-01 以來 7 點擊 / 667 曝光,查詢是醃蘿蔔、amok、燒肉 png 這類,沒有一個和外燴有關。Google 核心更新文件:若整個區塊是為搜尋引擎而做,拿掉它可能幫助其他內容 |
+| 2 首頁 16 張菜色照片 | 瀏覽器照舊下載 AVIF,`<img src>` 改成 WebP;`alt` 改成只寫菜名,直接用 `homeData.ts` 的 `title` | 見上面「盲點」 |
+| 3 圖片搜尋報表 | `gsc_query_report.py` 多印一段 Google 圖片 | 下次體檢看得到這個管道 |
+
+第 1 項原本的建議只是加 `noindex`、頁面保留。owner 說沒必要放就移除,而站內唯一的入口是文章列表頁
+的一塊橫幅,沒有任何文章連到它,所以整個拿掉。**不保證排名會回來。**
+
+### 驗收(2026-12-23,部署前)
+
+| 檢查 | 結果 |
+| :--- | :--- |
+| 改動前後各建置一次,逐頁比對 | 64 → 23 頁,少的 41 頁全在 `/pulse/`;18 頁相同,只有首頁、兩個文章列表頁、免責聲明、使用條款不同,都是預期的 |
+| `dist/` 站內連結與圖片 | 1,371 個,沒有新的斷鏈;每篇文章仍有至少 4 個頁面連過去 |
+| 精簡後的內容閘門還抓不抓得到錯 | 在兩份副本各埋同一組錯誤,新舊閘門回報完全相同(31 errors、1 warning) |
+| 首頁照片(瀏覽器實看,桌機與手機寬度) | 16 張都載入 AVIF、填滿格子、`alt` 等於圖說;沒有多下載任何 WebP |
+| 還在用 pulse 資料的站外工具 | 內部簡報 PDF 的頁數與內嵌圖片數不變;Facebook 貼文稿逐行相同 |
+
+**部署後的線上驗證:** 待補。要看的是 `verify_redirects_live.py` 10 / 10、`/pulse/` 回 404、
+主要頁面回 200、`Content gate` 與 `Publish` 綠燈。
+
+### 高棉文(兩個 session 都不是母語者)
+
+這次沒有寫新的高棉文句子,只有刪和縮:免責聲明刪掉講 `/pulse/` 圖片與自動生成文章的段落並重新編號,
+「要求撤下圖片」那句的範圍從 `/pulse/` 改成整個網站;使用條款刪掉三句。兩頁的更新日期改成 12-23。
+
+### 不動 repo 的部分
+
+Facebook 專頁 11-19、11-20 有老闆上傳的真實活動照片,但公開看得到的文字沒有 `ម្ហូបការ`;
+分類仍是 `Advertising Agency`,評論 5 則。Google Business Profile 由 owner 於 12-15 決定不做。
+
 ## 5. 台帳
 
 | 月份 | khm 點擊 / 曝光(90d) | `ម្ហូបការ` 位置 | ឡើងផ្ទះ 叢集 | 發現數 | 批次 |
@@ -434,3 +536,4 @@ Worker 與主 session 的兩個檢查共用了同一個假設,正是 AGENTS.md �
 | 2026-09 | 27 / 1,351 | 3.50 | 未分拆 | 3 | hreflang、字型快取、hero 體積 |
 | 2026-10 | 30 / 1,864 | 3.21 | 51 imp / pos 8.5 | 7 | 分頁複本、舊 slug 301、llms 重生、blog 07 標題、aria-label、對比度 |
 | 2026-11 | 38 / 2,473 | 3.85 | 64 imp / pos 7.7 至 14 | 6 | pulse 舊 slug 301(含 `_redirects` 100 條上限事故與閘門)、Verify Credentials 紅燈、依賴更新、GSC 覆蓋率警告、首頁菜單標題;收尾進入免維護期 |
+| 2026-12(臨時) | 43 / 2,342 | 5.99 | 26 imp / pos 8.2 | 3 | 移除 pulse、首頁菜色照片改 WebP 後備與純菜名 `alt`、GSC 報表加圖片搜尋 |

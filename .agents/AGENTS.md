@@ -147,6 +147,18 @@
 - Use Astro's `<Image />` / `getImage()` for anything under `src/assets/`. It emits
   correctly sized variants, as WebP unless `format` says otherwise
   (`DEFAULT_OUTPUT_FORMAT` in `node_modules/astro/dist/assets/consts.js`).
+- **[REGRESSION] A photograph meant to be found in Google Images ships AVIF to browsers and
+  WebP in `<img src>`, and its `alt` says what is in the picture.** Measured 2026-12-23: the
+  16 homepage dish photographs were AVIF only, Google Images listed 12 WebP, 2 PNG, 1 JPEG
+  and no AVIF for `site:ckmkh.com`, and the homepage had 1 image impression in Cambodia in 90
+  days. Every `alt` opened with a sales phrase before the dish name, which Google's image
+  guide calls keyword stuffing, and one advertised a low price against §11.
+  - `index.astro` now uses `<Picture formats={['avif']} fallbackFormat="webp">` with the dish
+    name from `homeData.ts` as `alt`. Browsers download the same AVIF files as before. The
+    WebP is for crawlers that read `<img src>` and for browsers without AVIF support, which
+    had no picture at all until then.
+  - Google's documentation lists AVIF as supported, so the format is a suspect and not a
+    proven cause. The image section of `gsc_query_report.py` is how to find out (§18).
 - **[REGRESSION] `og:image` must resolve.** Blog posts pointed at `/blog/og/{slug}.png`,
   a route that never existed, so all 15 articles shipped a 404 preview to Facebook and
   Telegram — the two channels this business actually runs on. Derive share cards from the
