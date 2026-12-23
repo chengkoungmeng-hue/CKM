@@ -16,7 +16,11 @@
   - In a real browser at 1280 and 375 px: 16 of 16 tiles load the AVIF, fill their cells and have an `alt` equal to the caption; no WebP is downloaded (measured at 375 px); no horizontal overflow; no console errors.
   - The briefing PDF has 6 embedded pictures and the same page count before and after the move; the 137 Facebook posts are identical line by line.
   - `astro check` 0 errors, 0 warnings, 30 hints; `check_content.py --strict`, `generate_llms_txt.py --check`, `apply_internal_links.py --check`, `fix_section_order.py --check` and `check_env.py` (11 of 11) all pass.
-- **After the deploy**: not recorded yet. Expected: `python devops/verify_redirects_live.py` 10 of 10, `/pulse/` URLs 404, main pages 200, `Content gate` and `Publish` green.
+- **After the deploy** (`56dfb31`, live within two minutes of the push):
+  - `python devops/verify_redirects_live.py`: 10 rules, 10 match, exit 0. The 22 sitemap URLs return 200 and their `<main>` equals the build checked beforehand. All 200 sources of the old pulse redirects and 5 sampled share cards return 404.
+  - The 41 pulse pages return 404 from test points in the United States, Europe and Japan and on the deployment's own `pages.dev` address. Through Singapore they still return 200 with `x-robots-tag: noindex` and an `Age` header: Cloudflare Pages retains files of earlier deployments per data centre for up to a week, and earlier checks from this machine had put them there. The zone purge in `publish.yml` succeeded and did not clear them. AGENTS.md section 3 records it.
+  - The 16 dish photographs serve real WebP files at `<img src>`, the 32 AVIF variants return 200, the alts equal the 16 dish names in order, and all 16 load in a real browser at phone width on `ckmkh.com`.
+  - `Content gate` and `Publish` are green; `Publish` submitted the homepage to IndexNow (200) and resubmitted the sitemap (204). Search Console fetched the sitemap index 22 seconds later with 0 errors; its URL count still read 63 a few minutes after that, while the live `sitemap-0.xml` holds 22.
 
 ## 2026-11-14 (Quarterly maintenance: in-range dependency update, pulse stale-slug sweep and the `_redirects` 100-rule regression, Gemini check off the schedule, GSC page-table coverage, homepage menu H2, six months without maintenance)
 

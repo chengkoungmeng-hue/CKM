@@ -86,6 +86,17 @@
     After any deploy that touches the file, run `python devops/verify_redirects_live.py`;
     that, not a build, is the verification. The file has held 10 rules since 2026-12-23,
     when the 200 pulse rules went with the section (§15).
+- **A removed page can keep answering 200 for up to a week. That is not a failed deploy.**
+  Cloudflare Pages keeps files of earlier deployments in the cache of each data centre
+  ("Asset retention", `developers.cloudflare.com/pages/configuration/serving-pages/`).
+  Measured 2026-12-23, after the pulse removal (§15): all 41 pages still returned 200 through
+  Singapore, where they had been requested minutes before the deploy, while the United
+  States, Europe and Japan returned 404. The leftover copies carry `x-robots-tag: noindex`
+  and an `Age` header, and the zone purge in `publish.yml` does not clear them.
+  - To see what is really deployed, add a query string (`/pulse/?v=1`) or open the
+    deployment's own `*.pages.dev` address.
+  - It matters for a takedown request: tell the rights holder that a removed file can
+    linger for up to a week, instead of saying it is gone everywhere.
 
 ## 4. Client-side scripts
 
