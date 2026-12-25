@@ -1,38 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- The caterer's mark: a banquet table seen from above, with eight dishes, as on his menus,
-       around a whole fish. Same edge and golds as the bakery's mark (../tanghuot/logo-tanghuot.svg). -->
+  <!-- The caterer's mark: the chef's hat of his own Facebook logo on a gold plate. Same moulded
+       edge and golds as the bakery's mark (../tanghuot/logo-tanghuot.svg), which is its pair. -->
   <circle cx="50" cy="50" r="50" fill="#8C161B"/>
   <path fill="#D8912E" d="M41.92 9.4A9.4 9.4 0 0 1 58.08 9.4A9.4 9.4 0 0 1 73 15.58A9.4 9.4 0 0 1 84.42 27A9.4 9.4 0 0 1 90.6 41.92A9.4 9.4 0 0 1 90.6 58.08A9.4 9.4 0 0 1 84.42 73A9.4 9.4 0 0 1 73 84.42A9.4 9.4 0 0 1 58.08 90.6A9.4 9.4 0 0 1 41.92 90.6A9.4 9.4 0 0 1 27 84.42A9.4 9.4 0 0 1 15.58 73A9.4 9.4 0 0 1 9.4 58.08A9.4 9.4 0 0 1 9.4 41.92A9.4 9.4 0 0 1 15.58 27A9.4 9.4 0 0 1 27 15.58A9.4 9.4 0 0 1 41.92 9.4Z"/>
   <path fill="#EDBB5C" d="M42.74 13.51A8.46 8.46 0 0 1 57.26 13.51A8.46 8.46 0 0 1 70.67 19.07A8.46 8.46 0 0 1 80.93 29.33A8.46 8.46 0 0 1 86.49 42.74A8.46 8.46 0 0 1 86.49 57.26A8.46 8.46 0 0 1 80.93 70.67A8.46 8.46 0 0 1 70.67 80.93A8.46 8.46 0 0 1 57.26 86.49A8.46 8.46 0 0 1 42.74 86.49A8.46 8.46 0 0 1 29.33 80.93A8.46 8.46 0 0 1 19.07 70.67A8.46 8.46 0 0 1 13.51 57.26A8.46 8.46 0 0 1 13.51 42.74A8.46 8.46 0 0 1 19.07 29.33A8.46 8.46 0 0 1 29.33 19.07A8.46 8.46 0 0 1 42.74 13.51Z"/>
-  <g fill="#5F0C11">
-    <circle cx="50" cy="19.2" r="6.5"/>
-    <circle cx="71.78" cy="28.22" r="6.5"/>
-    <circle cx="80.8" cy="50" r="6.5"/>
-    <circle cx="71.78" cy="71.78" r="6.5"/>
-    <circle cx="50" cy="80.8" r="6.5"/>
-    <circle cx="28.22" cy="71.78" r="6.5"/>
-    <circle cx="19.2" cy="50" r="6.5"/>
-    <circle cx="28.22" cy="28.22" r="6.5"/>
-    <circle cx="50" cy="50" r="20"/>
-  </g>
-  <g fill="#F9E4B3">
-    <circle cx="50" cy="19.2" r="4.1"/>
-    <circle cx="71.78" cy="28.22" r="4.1"/>
-    <circle cx="80.8" cy="50" r="4.1"/>
-    <circle cx="71.78" cy="71.78" r="4.1"/>
-    <circle cx="50" cy="80.8" r="4.1"/>
-    <circle cx="28.22" cy="71.78" r="4.1"/>
-    <circle cx="19.2" cy="50" r="4.1"/>
-    <circle cx="28.22" cy="28.22" r="4.1"/>
-    <circle cx="50" cy="50" r="17.2"/>
-  </g>
-  <g transform="translate(49.24 49.72) rotate(20) scale(.735)">
-    <g fill="#8C161B">
-      <path d="M-20 1.4C-17-5.4-9.6-9.4-1.6-9.4C5.4-9.4 10.6-6.4 13.4-2.6L20-9.6C18.2-3.6 18.2 3.8 20 9.8L13.4 3.4C10.2 7 4.6 9.6-2.6 9.6C-10.8 9.6-17.2 6.8-20 1.4Z"/>
-      <path d="M-8.6-8.2C-4.6-14.4 5.4-14.2 9.4-6.6Z"/>
-      <path d="M-5.4 9C-4.4 13-.4 14.2 3.4 12.8L4.4 8.2Z"/>
-    </g>
-    <circle cx="-13.6" cy="-1.6" r="1.7" fill="#F9E4B3"/>
-    <path fill="none" stroke="#F9E4B3" stroke-width="1.5" stroke-linecap="round" d="M-8.4-5.4C-6.2-1.8-6.2 2.6-8.4 6"/>
+  <defs><path id="groove" d="M50 12.8V8.6"/></defs>
+  <g stroke="#B9701F" stroke-width="1.2" stroke-linecap="round"><use href="#groove" transform="rotate(11.25 50 50)"/><use href="#groove" transform="rotate(33.75 50 50)"/><use href="#groove" transform="rotate(56.25 50 50)"/><use href="#groove" transform="rotate(78.75 50 50)"/><use href="#groove" transform="rotate(101.25 50 50)"/><use href="#groove" transform="rotate(123.75 50 50)"/><use href="#groove" transform="rotate(146.25 50 50)"/><use href="#groove" transform="rotate(168.75 50 50)"/><use href="#groove" transform="rotate(191.25 50 50)"/><use href="#groove" transform="rotate(213.75 50 50)"/><use href="#groove" transform="rotate(236.25 50 50)"/><use href="#groove" transform="rotate(258.75 50 50)"/><use href="#groove" transform="rotate(281.25 50 50)"/><use href="#groove" transform="rotate(303.75 50 50)"/><use href="#groove" transform="rotate(326.25 50 50)"/><use href="#groove" transform="rotate(348.75 50 50)"/></g>
+  <defs><circle id="dot" cx="50" cy="14.6" r="1.15"/></defs>
+  <g fill="#F9E4B3"><use href="#dot" transform="rotate(5.63 50 50)"/><use href="#dot" transform="rotate(16.88 50 50)"/><use href="#dot" transform="rotate(28.13 50 50)"/><use href="#dot" transform="rotate(39.38 50 50)"/><use href="#dot" transform="rotate(50.63 50 50)"/><use href="#dot" transform="rotate(61.88 50 50)"/><use href="#dot" transform="rotate(73.13 50 50)"/><use href="#dot" transform="rotate(84.38 50 50)"/><use href="#dot" transform="rotate(95.63 50 50)"/><use href="#dot" transform="rotate(106.88 50 50)"/><use href="#dot" transform="rotate(118.13 50 50)"/><use href="#dot" transform="rotate(129.38 50 50)"/><use href="#dot" transform="rotate(140.63 50 50)"/><use href="#dot" transform="rotate(151.88 50 50)"/><use href="#dot" transform="rotate(163.13 50 50)"/><use href="#dot" transform="rotate(174.38 50 50)"/><use href="#dot" transform="rotate(185.63 50 50)"/><use href="#dot" transform="rotate(196.88 50 50)"/><use href="#dot" transform="rotate(208.13 50 50)"/><use href="#dot" transform="rotate(219.38 50 50)"/><use href="#dot" transform="rotate(230.63 50 50)"/><use href="#dot" transform="rotate(241.88 50 50)"/><use href="#dot" transform="rotate(253.13 50 50)"/><use href="#dot" transform="rotate(264.38 50 50)"/><use href="#dot" transform="rotate(275.63 50 50)"/><use href="#dot" transform="rotate(286.88 50 50)"/><use href="#dot" transform="rotate(298.13 50 50)"/><use href="#dot" transform="rotate(309.38 50 50)"/><use href="#dot" transform="rotate(320.63 50 50)"/><use href="#dot" transform="rotate(331.88 50 50)"/><use href="#dot" transform="rotate(343.13 50 50)"/><use href="#dot" transform="rotate(354.38 50 50)"/></g>
+  <circle cx="50" cy="50" r="32.4" fill="#5F0C11"/>
+  <circle cx="50" cy="50" r="30.2" fill="#8C161B"/>
+  <g transform="translate(50 50) rotate(-20) scale(0.081) translate(-502 -436)" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#FFF" stroke="#EDBB5C" stroke-width="22" paint-order="stroke" d="M330 700C340 660 338 624 326 590C318 574 304 568 296 574C250 580 190 510 190 440C190 385 225 350 262 352C270 353 276 356 281 362C305 265 410 188 520 188C548 188 574 196 596 210C618 180 655 164 692 164C760 164 814 214 814 276C814 335 770 384 718 388C698 450 690 570 700 706C580 672 450 670 330 700Z"/>
+    <path fill="none" stroke="#D8912E" stroke-width="19" d="M706 326C700 420 610 490 508 450M274 462C256 540 310 574 372 572C450 570 510 530 540 474M352 642C452 616 576 614 678 640"/>
   </g>
 </svg>

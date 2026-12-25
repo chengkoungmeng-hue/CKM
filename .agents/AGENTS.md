@@ -330,14 +330,16 @@
 - **The marks of the two businesses are a pair, and neither has words in it.** The owner's
   representative asked for both on 2026-12-25: two large Chinese characters filled the bakery's
   old one, and the thin gold lines of the caterer's could not be made out at 40 px.
-  - Both have the scalloped edge of the bakery's own mould (`nom-sen-preah-khae-shop-name`, §6).
-    Inside it the bakery has the lotus of that mould, with a full moon, which is also the yolk,
-    where the name was. The caterer has a banquet table from above: eight dishes, as on his menus,
-    around a whole fish with its head up.
+  - Both have the grooved, scalloped edge of the bakery's own mould
+    (`nom-sen-preah-khae-shop-name`, §6). Inside it the bakery has the lotus of that mould, a petal
+    within each petal and leaves behind them, with a full moon, which is also the yolk, where the
+    name was. The caterer has the tilted white chef's hat of his own Facebook logo on a gold plate
+    with the dotted rim of the plates in the hero. The representative chose the hat over a table
+    with a fish on it, because it is closer to him.
   - The drawings are `src/assets/images/tanghuot/logo-tanghuot.svg` and
     `src/assets/images/home/logo-ckm.svg`. Everything else is made from them, so change it
     together: the `.webp` beside each, `public/thicon.ico`, `public/favicon*` and
-    `public/icon-*.png`, and the caterer's share picture. The 16 px icons are a simpler drawing.
+    `public/icon-*.png`, and the caterer's share picture. The 16 and 32 px icons are a simpler drawing.
   - The signs and the Facebook pages of the two businesses keep their own logos.
 - **[REGRESSION] Never reference an icon font that is not loaded.** Four FontAwesome
   `<i class="fas …">` tags sat in `blog/[slug].astro` while `@fortawesome/fontawesome-free`
@@ -384,7 +386,7 @@ Values are authoritative from `tailwind.config.mjs`. Keep this table in sync wit
   they could hardly be read until 2026-12-25. No gate in this repository measures contrast.
 - The bakery page has its own colours, scoped to `MooncakePage.astro`: the red and gold of a
   mooncake box (`#C4161C`, `#9E0F14`, `#FBE3A6`, `#E3B65A`), text `#2B1714` and `#4A3430`, tray
-  `#FFF6DF`. The two marks (§7) share two baked golds, `#D8912E` and `#EDBB5C`; the bakery's moon is `#F5AE35`. The two businesses keep different reds, so that nobody takes one page for the
+  `#FFF6DF`. The two marks (§7) share three baked golds, `#D8912E`, `#EDBB5C` and `#B9701F`; the bakery's moon is `#F5AE35`. The two businesses keep different reds, so that nobody takes one page for the
   other: do not swap them. The homepage's button to the bakery wears the bakery's red on purpose. The colours of the shared parts are one `skin` object per business
   in `Layout.astro`; in `ContactStrip.astro` the prop `red` means the bakery's red.
 
