@@ -158,11 +158,11 @@ const faqSchema = JSON.stringify({
                   return (
                     <figure style={`--r:${ratio.toFixed(3)}`}>
                       {/* [REGRESSION] Keep AVIF with a WebP img fallback for crawlers,
-                          the exact dish name as alt and lazy loading. See §6. */}
+                          the exact dish name as alt and lazy loading after the first three. See §6. */}
                       <Picture src={image} alt={title} formats={['avif']} fallbackFormat="webp" quality={60}
                         widths={[260, 400, 620, 1000]}
                         sizes={`(min-width: 1360px) ${Math.round(ratio * 272)}px, (min-width: 640px) ${Math.round(ratio * 22)}vw, ${alone ? 100 : Math.round(ratio * 35)}vw`}
-                        loading="lazy" decoding="async" />
+                        loading={group === 0 && i < 3 ? 'eager' : 'lazy'} decoding="async" />
                       <figcaption>{title}</figcaption>
                     </figure>
                   );

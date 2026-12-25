@@ -293,6 +293,14 @@
 - The gallery follows the hero. Keep the first six dishes visible and the remaining nine in
   native `<details>` so all 15 stay in the HTML without loading every photograph on a phone.
   Check both states in a browser.
+- **[REGRESSION] A picture that a phone shows before any scrolling is `loading="eager"`.**
+  Astro's `<Image />` and `<Picture />` are `lazy` unless told otherwise, and a lazy picture is
+  not requested before the first layout. The logo had `fetchpriority="high"` and no `loading`
+  from 2026-04-01, and the first dishes went live lazy on 2026-12-25. Measured that day on the
+  live page (393×852, 1.6 Mbps, CPU four times slower, medians of eleven rounds in random order):
+  the last picture of the first screen appeared after 3.5 s; with the logo and the first three
+  dishes `eager` after 2.2 s, and the first paint hardly moved (2.1 and 2.2 s). Dishes two and
+  three are the second row on a phone. Everything lower down stays lazy.
 
 ## 7. Icons
 
