@@ -47,8 +47,9 @@
   to `"km"`; `/zh/` and `/en/` are 301-redirected via `public/_redirects`.
 - The `zh` / `en` entries in `brandDict`, `navTranslations` and `homeData.ts` are
   unreachable legacy. Do not extend them. Do not link to `/zh/…` or `/en/…` from content.
-- Only edit Khmer content at the root of content folders (`src/content/blog/*.md`,
-  `src/pages/index.astro`).
+- The Khmer copy lives in `src/data/landingData.ts`, `src/data/homeData.ts`,
+  `src/pages/*.astro`, `src/components/*.astro` (the bakery page is `MooncakePage.astro`) and
+  `src/layouts/Layout.astro`.
 
 ## 3. Domain & canonical
 
@@ -58,9 +59,8 @@
 - **[REGRESSION] One page is served at one URL.** Emitting both `/pulse/[slug]/` and
   `/pulse/[id]/` as 200 OK pages made Search Console flag "Duplicate, Google chose different
   canonical than user", and until 2026-10-08 `/blog/page/1/` sat in Google's index as a
-  second copy of `/blog/`. The pulse section is gone (§15);
-  `src/pages/blog/page/[page].astro` still drops page 1 from `paginate()`, and any route
-  added later follows the same rule.
+  second copy of `/blog/`. Both sections are gone (§14, §15); any route added later follows
+  the same rule.
 - **[REGRESSION] Dynamic rules go at the end of `public/_redirects`, and a change to that
   file is verified on the live site, never against `dist/`.** Cloudflare's parser
   (`cloudflare/workers-sdk`, `packages/workers-shared/utils/configuration/parseRedirects.ts`,
@@ -84,8 +84,9 @@
     characters (the documented limit; the source constant is 2,000), a token count
     other than 2 or 3, a status outside 200/301/302/303/307/308, or a duplicate source.
     After any deploy that touches the file, run `python devops/verify_redirects_live.py`;
-    that, not a build, is the verification. The file has held 10 rules since 2026-12-23,
-    when the 200 pulse rules went with the section (§15).
+    that, not a build, is the verification. The 200 pulse rules went with the section on
+    2026-12-23 (§15); since 2026-12-25 the file holds 32 rules (26 article
+    addresses, two replaced share pictures, four for `/zh` and `/en`).
 - **A removed page can keep answering 200 for up to a week. That is not a failed deploy.**
   Cloudflare Pages keeps files of earlier deployments in the cache of each data centre
   ("Asset retention", `developers.cloudflare.com/pages/configuration/serving-pages/`).
@@ -156,6 +157,9 @@
   Astro inlines only small sheets, the rest are files, and those files ARE cached across
   pages for a year. Anyone acting on the old wording would have optimised a cost that
   does not exist. If you change the setting, change this line in the same commit.
+- **Write `{' '}` between two inline elements that need a space.** Astro dropped the plain
+  space in `</span> <span>` in the bakery page's heading on 2026-12-25, and two Khmer phrases
+  ran together. Read the rendered text, not the source.
 
 ## 6. Images
 
@@ -164,7 +168,7 @@
   (`DEFAULT_OUTPUT_FORMAT` in `node_modules/astro/dist/assets/consts.js`).
 - **[REGRESSION] A photograph meant to be found in Google Images ships AVIF to browsers and
   WebP in `<img src>`, and its `alt` says what is in the picture.** Measured 2026-12-23: the
-  16 homepage dish photographs were AVIF only, Google Images listed 12 WebP, 2 PNG, 1 JPEG
+  16 homepage dish photographs (15 since 2026-12-25) were AVIF only, Google Images listed 12 WebP, 2 PNG, 1 JPEG
   and no AVIF for `site:ckmkh.com`, and the homepage had 1 image impression in Cambodia in 90
   days. Every `alt` opened with a sales phrase before the dish name, which Google's image
   guide calls keyword stuffing, and one advertised a low price against §11.
@@ -178,7 +182,12 @@
   a route that never existed, so all 15 articles shipped a 404 preview to Facebook and
   Telegram — the two channels this business actually runs on. Derive share cards from the
   cover with `getImage({ width: 1200, height: 630, format: 'jpeg' })`; use JPEG, because
-  older social scrapers do not handle AVIF/WebP reliably.
+  older social scrapers do not handle AVIF/WebP reliably. Today there are two, both files:
+  `public/ckm-share.jpg`, the default in `Layout.astro`, and `public/tang-huot-share.jpg` on
+  the bakery page. They are 1200×630, which `Layout.astro` declares in
+  `og:image:width` and `og:image:height`. Facebook caches a picture by its URL and does not
+  look again (its sharing documentation, read 2026-12-25), so a corrected picture needs a new
+  file name, and the old name a redirect.
 - **[REGRESSION] Decorative duplicates must be `loading="lazy"`.** The blurred backdrop in
   `CateringPulse.astro` had no `loading` attribute, so it eagerly fetched the same URL as
   the lazy foreground image. That put 122 KB of below-the-fold pulse imagery on the
@@ -198,26 +207,107 @@
 - **Khmer text drawn into an image needs complex shaping, and a local render is not
   evidence.** A COENG subscript stacks below its base consonant; without shaping it lands
   beside it as a separate glyph. Pillow only shapes when built against raqm: measured
-  2026-08-22, `ubuntu-latest` has it and Windows wheels report `raqm=False`. Nothing here
-  draws Khmer onto images since the card renderer was removed (§15). Anything that does so
+  2026-08-22, `ubuntu-latest` has it and Windows wheels report `raqm=False`. No code
+  here draws Khmer onto images since the card renderer was removed (§15); the two share
+  pictures were drawn once in a browser, which shapes, and read enlarged. Code that does so
   later is verified from a CI run, not from the owner's machine.
-- Blog inline images are `1600×900` (16:9) WebP in `public/images/`, named
-  `blog_NN_inline_khmer.webp`. Article `NN` references image `NN` — nothing else.
-  `check_content.py` enforces this.
+- **[REGRESSION] Enlarge any picture that has words in it and read them before it ships.** The
+  bakery's logo, product card and share picture had its name printed as `គាំង ហួត` instead of
+  `តាំង ហួត` for as long as they were live: image generators do not spell Khmer. On 2026-12-25
+  the logo was cleaned, the card removed and the share picture drawn again in a browser.
+- **The cake photographs are the bakery's own, from public posts on its Facebook page.** The
+  owner's representative asked for this on 2026-12-25; before that the site showed drawings
+  and two pictures that looked generated. They are cropped and scaled, never retouched. The
+  files are in `src/assets/images/tanghuot/`, and `facebook.com/photo.php?fbid=` plus the
+  number opens the post:
+
+  | File | Post | Date |
+  | :--- | :--- | :--- |
+  | `nom-sen-preah-khae-gift-box` | 1672751951522322 | 2026-09-15 |
+  | `nom-sen-preah-khae-with-tea` | 1672752811522236 | 2026-09-15 |
+  | `nom-sen-preah-khae-red-stamp` | 1672752668188917 | 2026-09-15 |
+  | `nom-sen-preah-khae-winter-melon` | 1672752141522303 | 2026-09-15 |
+  | `nom-sen-preah-khae-salted-yolk` | 1672752044855646 | 2026-09-15 |
+  | `nom-sen-preah-khae-green` | 1662015045929346 | 2026-09-04 |
+  | `nom-sen-preah-khae-shop-name` | 1629054312558753 | 2026-07-31 |
+  | `nom-laeng` | 1648972643900253 | 2026-08-21 |
+  | `nom-laeng-poster-1`, `-2` and `-3` | 335953305202200 | 2022-01-25 |
+
+  - Enlarge a new one first. Leave out prices, addresses, people and other brands: the shop's
+    posters print its prices and addresses.
+  - A caption says what is visible. It names a filling only where the shop did: the red card
+    in the `winter-melon` picture.
+  - The homepage belongs to another business, so its picture keeps the credit line.
+  - The bakery page says its mooncake photographs were posted in 2026. Section 2 of
+    `disclaimer.astro` says 2022 to 2026, because the three `poster` files are cut out of the
+    cover picture of its Facebook page. Change both when the photographs change.
 - All imagery must depict authentic Cambodian / Phnom Penh banquet reality. No Western
   stock kitchens, no industrial hardware.
-- Only put genuine photos in the homepage `#gallery`. Illustrative or AI-assisted
-  imagery belongs in blog bodies. The gallery now follows the hero. Keep the first
-  six dishes visible and the remaining ten in native `<details>` so all 16 stay in
-  the HTML without loading every photograph on a phone. Check both states in a browser.
+- **[REGRESSION] The 15 dish photographs in the homepage `#gallery` are cut out of the owner's
+  own advertisements, and nothing redraws them.** From March to December 2026 the site showed
+  copies that an image tool had drawn after his pictures, with the captions typed again, so a
+  dish name checked against them looked right when it was wrong (§12). His originals were still in
+  git, as first uploaded on 2026-02-11 (`git show 9c90c2b:public/images/home/menu-NN.webp`,
+  800×800), and four of them are on his Facebook page at 1080×1080, posted 2024-12-13.
+  - The files in `src/assets/images/home/` are named after the dish and only cropped, to leave
+    out the heading and the caption of the advertisement. The small mark he put on some of the
+    dishes stays. The redrawn copies are in `devops/articles_archive/dishes-redrawn/`; do not
+    put them back. Number 16, beef lok lak, never had an original.
+  - Each keeps its own proportions. `.dishes` in `index.astro` sets the photographs in rows of
+    equal height, so no plate is cut off; the order in `homeData.ts` decides the rows.
+- **The other pictures on the homepage are the caterer's own, from public posts on
+  facebook.com/CKMFOODS.** On 2026-12-25 the owner's representative asked for the homepage to
+  be done the way the bakery page had been. The tent that had been the hero and the ballroom
+  that had been the share picture were computer-made; both are in
+  `devops/articles_archive/home/`. The new files are in `src/assets/images/home/`, cropped and
+  scaled, never retouched:
+
+  | File | Post | Date |
+  | :--- | :--- | :--- |
+  | `mhob-kar-hot-soup` | 1664649485203675 | 2026-11-19 |
+  | `mhob-kar-soup-table` | 1664653655203258 | 2026-11-19 |
+  | `mhob-kar-starters-on-table` | 1433316711670288 | 2026-02-28 |
+  | `menu-card-starter` | 1101068094895153 | 2024-12-16 |
+  | `menu-card-phlea-sach-ko` | 1101068124895150 | 2024-12-16 |
+  | `menu-card-roast` | 1101067908228505 | 2024-12-16 |
+  | `menu-card-taro-dessert` | 1101068144895148 | 2024-12-16 |
+  | `menu-card-2025` | 1353022389699721 | 2025-11-15 |
+  | `trey-japon-bampong` | 1098618145140148 | 2024-12-13 |
+  | `phlea-sach-ko-krao-angkar` | 1098618091806820 | 2024-12-13 |
+  | `bangkear-bampong-krop-ovloek` | 1098618165140146 | 2024-12-13 |
+  | `chrouk-phlet-tea-phlet` | 1098618115140151 | 2024-12-13 |
+
+  - The header shows the table of starters, with the whole fish of dish 09 beside it, as the
+    representative chose on 2026-12-25; `public/ckm-share.jpg` shows the same two. Keep the
+    small plate unlike the large one and unlike the six dishes right below.
+  - The menu card in `#menu` repeats his printed one, post 1101067854895177 of 2024-12-16, and
+    the four plates beside it are dishes of that same meal. `#menu-2025` shows the pink card of
+    another meal and repeats its list. Both are records of one event, not packages: keep the
+    dates and the sentence that menus differ.
+  - The pink card is cropped above its phone numbers, because two of them are not the ones he
+    lists on Facebook now.
+  - Enlarge a new picture first and leave out faces, other brands and addresses. Leave out
+    tents too: next to the list of occasions, one reads as an offer to supply it (§11).
+  - `disclaimer.astro` section 2 says these photographs are his, from 2024 to 2026. Change it
+    when they change.
+- The gallery follows the hero. Keep the first six dishes visible and the remaining nine in
+  native `<details>` so all 15 stay in the HTML without loading every photograph on a phone.
+  Check both states in a browser.
 
 ## 7. Icons
 
 - Use `@lucide/astro`.
-- Known exceptions, all pre-existing: the Facebook glyph in `index.astro`, three phone
-  glyphs in `homeData.ts`, one warning glyph in `404.astro`, one in `MooncakePage.astro`.
-  These are brand marks or one-offs with no Lucide equivalent — leave them, but do not add
-  more.
+- Known exceptions: the Facebook mark, drawn only in `FacebookGlyph.astro`, three phone glyphs
+  in `homeData.ts`, one warning glyph in `404.astro` and the corner scrolls of the menu card in
+  `index.astro`. These are brand marks or one-offs with no Lucide equivalent — leave them,
+  but do not add more.
+- **[REGRESSION] The tab icon is a small `.ico` or PNG, never a bitmap inside an SVG.**
+  `9b260c8` (2026-08-21) replaced a 2.7 KB `favicon.svg` with one that held the 512 px PNG:
+  363 KB, 272 KB compressed. Browsers prefer an SVG icon over every other size, so each
+  visitor's first page downloaded it. Removed on 2026-12-25; a phone's first visit fell from
+  906 to 554 KB on the homepage and from 560 to 310 KB on the bakery page (uncompressed). It
+  went unseen because browser tools hide icon requests: count them at the server.
+  - `Layout.astro` leaves its own icons out on the bakery page, which links `thicon.ico`.
 - **[REGRESSION] Never reference an icon font that is not loaded.** Four FontAwesome
   `<i class="fas …">` tags sat in `blog/[slug].astro` while `@fortawesome/fontawesome-free`
   was installed but imported nowhere, so the phone and Telegram CTAs on every article had
@@ -239,15 +329,33 @@ Values are authoritative from `tailwind.config.mjs`. Keep this table in sync wit
 
 | Token | Hex | Use |
 | :--- | :--- | :--- |
-| `onyx` | `#171717` | Dark sections, primary text |
-| `champagne` | `#C5A059` | Gold accent on dark backgrounds |
-| `champagne-dark` | `#8C6D31` | Gold accent on light backgrounds (contrast) |
-| `pearl` | `#FDFCF8` | Light section background |
+| `wine` | `#8C161B` | Red sections, bar, footer; headings, links and buttons on light |
+| `wine-dark` | `#5F0C11` | Hover, and text on the menu card |
+| `brass` | `#E2B25B` | Gold on red: plate rims, main button, large numerals |
+| `brass-pale` | `#F9E4B3` | Headings and links on red |
+| `blush` | `#FCF3F0` | Tinted sections between the white ones |
+| `ink` | `#2C1013` | Primary text |
+| `ink-soft` | `#4E3034` | Secondary text on white and blush |
+
+- **The site is red since 2026-12-25**, at the owner's representative's request; it was black
+  and champagne before. The red and gold were measured on his own sign (`#871a1d`) and logo
+  (`#800b17`).
+- `onyx`, `champagne`, `champagne-dark` and `pearl` remain for the bakery page only: its shared
+  bar, menu, footer and contact strip.
 
 - The `primary` / `gold` / `dark` / `cream` block in `tailwind.config.mjs` is legacy.
   Do not use it in new work.
-- Avoid raw `amber-*` / `blue-*` / `slate-*` accents where a token exists. Plain primary
-  colours undercut the quiet-luxury positioning.
+- Avoid raw `amber-*` / `blue-*` / `slate-*` accents where a token exists.
+- `brass` is for red backgrounds. On white its contrast is under 2: use `wine` there.
+- **[REGRESSION] When the page background changes, open every page that sits on it.**
+  `90b9a98` (2026-07-04) turned the background from dark to cream and left the text colours of
+  the dark theme on the three legal pages and the 404 page. Contrast went down to 1.07, and
+  they could hardly be read until 2026-12-25. No gate in this repository measures contrast.
+- The bakery page has its own colours, scoped to `MooncakePage.astro`: the red and gold of a
+  mooncake box (`#C4161C`, `#9E0F14`, `#FBE3A6`, `#E3B65A`), text `#2B1714` and `#4A3430`, tray
+  `#FFF6DF`. The two businesses keep different reds, so that nobody takes one page for the
+  other: do not swap them. The homepage's button to the bakery wears the bakery's red on purpose. The colours of the shared parts are one `skin` object per business
+  in `Layout.astro`; in `ContactStrip.astro` the prop `red` means the bakery's red.
 
 ## 10. Brand voice
 
@@ -255,7 +363,7 @@ Values are authoritative from `tailwind.config.mjs`. Keep this table in sync wit
 - Team self-reference: **`យើងខ្ញុំ`**.
 - Zero hype. No `第一`, `最強`, `神級`, `無敵`, or Khmer equivalents.
 - 100% Khmer in public copy. No parenthetical English or Chinese translations.
-- **No English word or engineering abbreviation appears in article bodies.** Substitute:
+- **No English word or engineering abbreviation appears in Khmer copy.** Substitute:
 
   | English | Khmer |
   | :--- | :--- |
@@ -281,6 +389,43 @@ Values are authoritative from `tailwind.config.mjs`. Keep this table in sync wit
 never commit him to anything.** State what is generally true, and route every specific
 commitment to a direct conversation.
 
+- **[REGRESSION] Describe the food and the occasion, never what the owner will do.** Owner's
+  representative, 2026-12-25: do not write tastings and the like, and do not write ahead of
+  time, on his behalf, what he does. Until that day the site promised tent, table and chair
+  rental, decoration, lighting, rain and blackout solutions, site visits, service in the
+  provinces, a free quotation, menus customised without limit and the same taste every time.
+  His own Facebook introduction says only that he cooks for weddings, parties and
+  ceremonies. `check_content.py` fails on the wordings that shipped (`owner-commitment`);
+  it cannot recognise a new promise, so read the copy with this rule in mind.
+- **Neutral copy: no years of experience, no "high-class", no claims about how carefully or
+  how often he works.** Same person, same day: the 60 years are true, but the site was saying
+  too much. The number was on the hero, the mobile menu, the about section and `llms.txt`;
+  the header tagline said `លំដាប់ខ្ពស់`; nine dish descriptions praised his fire control or
+  hygiene. The bakery page said it bakes every day of the year, in small batches all day, and
+  is fully stocked for wholesale at Chinese New Year. Describe the food instead.
+  `check_content.py` covers the homepage, the shared layout and the bakery page.
+- **Two ways to get in touch: phone and Facebook.** Same person, same day: both pages exist to
+  be found and to pass the reader on to the owners' own phones and Facebook pages. Until then
+  every button said Telegram and opened a handle that is on neither owner's page.
+  `check_content.py` fails on a `t.me` link (`contact-channel`). In his own posts the caterer
+  marks 015 977 696 as his Telegram number; the pages show it as a phone number only.
+- **Facts and photographs come from the two owners: their Facebook pages, their printed cards,
+  and what they tell us.** Same person, same day. Three sample menus that had been made up for
+  the homepage gave way to a second menu card of his. Advice that is true in general (tables,
+  seasons, festival customs) may stay, worded as general.
+- **Do not compare Khmer and Chinese food.** Same request. Say what the dish is. `ចូលឆ្នាំចិន`
+  (Chinese New Year) and `ចន្ទគតិចិន` (the lunar calendar) are names, and stay.
+- **Bakery copy repeats only what the shop has posted itself**: four fillings and two sizes
+  (4 September 2026), winter melon (the card in a photograph of 15 September 2026), the cake
+  list and wholesale (its cover poster), two phone numbers. The same posts carry prices and
+  addresses; neither goes on the site. What the page says about the
+  festival, the offering table and Chinese New Year is general custom, and is worded that way.
+- **No price tier.** A `priceRange` with nothing behind it sat in the JSON-LD of both
+  businesses (`$$$$` for the caterer). Both were removed on 2026-12-25.
+- **No street address, postal code, coordinates, map link or opening hours, for the catering
+  business or the bakery.** Same request, same day. City level (Phnom Penh) is fine, in copy
+  and in JSON-LD. `check_content.py` fails on `address-published`. The address is still
+  public on the owner's Facebook page; only he can change that.
 - Forbidden claims: modern/automated kitchen technology, digital temperature monitoring,
   unlimited custom or international fusion menus, online booking/payment/plan-selection,
   VAT invoice guarantees.
@@ -291,8 +436,8 @@ commitment to a direct conversation.
   `ប្រាក់ចំណេញ ១៥%-២០%` shipped on the one page that also publishes prices — handing a
   negotiating lever to every buyer who read it.
 - Reserve hard figures (temperatures, kVA, exact prices, minimum table counts, service
-  areas) for the owner's own Telegram or phone consultation. `check_content.py` warns on
-  Celsius and kVA specs in article bodies.
+  areas) for the owner's own phone or Facebook consultation. `check_content.py` warns on
+  Celsius and kVA specs.
   - **Absolutes are an ERROR, not a warning**, as of 2026-08-16 — the backlog reached zero
     so the rule can block. `hard-spec` stays a warning: "prefer omitting" is a judgement,
     an unconditional guarantee is not.
@@ -314,13 +459,39 @@ broth simmer time (`៨ ទៅ ៨៦ ម៉ោង` — a corrupted number — v
 booking lead time (`៦ ទៅ ៨ ខែ` vs `៤ ទៅ ៦ សប្តាហ៍` vs `២ ទៅ ៣ ខែ`), and room-temperature
 holding (article 06 said 3 hours, article 04 said 2). Before stating a fact, grep for it.
 
-- Booking lead time, site-wide: **`២ ទៅ ៤ សប្តាហ៍`**, always closing with an invitation to
-  contact and confirm the date. Do not reintroduce a busy-season caveat.
+- Booking lead time: the site no longer states one. If it ever does, it is
+  **`២ ទៅ ៤ សប្តាហ៍`** with an invitation to confirm the date.
 - Simmer times and course positions vary by ingredient size and family custom. Say so;
   do not invent a fixed number.
 - Dish names must match `src/data/homeData.ts` exactly. Lotus-leaf rice is
   **`បាយខ្ចប់ស្លឹកឈូក`** — `ខ្ចប់` means "to wrap" and is the root of `កញ្ចប់`; `ខ្ទប់` is
   not the word and was live on the homepage.
+- **[REGRESSION] A dish name is copied letter by letter from the owner's original
+  advertisement, never from a redrawn picture.** The captions of the redrawn copies (§6) had
+  been typed again, so names checked against them on the morning of 2026-12-25 were still
+  wrong. Read against the originals the same day, nine of the fifteen names on the live
+  homepage changed, for example `ត្រីហឹរឡប់ពង` to `ត្រីហ្វីឡេបំពង` (07) and
+  `បង្កងបំពងគ្រាប់ធញ្ញជាតិ` to `បង្គារបំពងគ្រាប់ឪឡឹក` (04).
+  - The names and the two menu cards keep his spelling (`បង្គារ`, `ចំហ៊ុយ`, `ប៉ាវហ៊ឺ`), which
+    others use as well. Sentences use the dictionary spelling: `បង្គា`, `ចំហុយ`, and `ជីរ` for the
+    herb, because `ជី` is fertilizer.
+  - Dish 03 ends in `អង្គការ`: that is on his card of 2025 and is the dictionary word. The
+    advertisement has `អង្ការ`. `សម្ជូរ` on the card of 2024 is a common spelling and stays.
+  - `check_content.py` catches the old spellings of 03 and 09, and `ជី` for the herb, but not
+    the other old names. `devops/pulse_seeds.json` and the queued Facebook posts still carry
+    them; correct a post before publishing it.
+- The bakery is `ហាងនំ តាំង ហួត` (`陳發餅家` on its sign). Its first number is 070 677 710, the
+  one in its Facebook introduction; 012 677 710 is on the sign. `ត្រចៀកកាំ` on its poster is
+  bird's nest, not a cake, and the two sizes belong to the four fillings it announced, not to
+  winter melon.
+- **Festival dates: do not take them from JavaScript's `Intl` Chinese calendar.** In Node it
+  gave the wrong Chinese New Year for 2027 and 2030 (2026-12-25). The dates on the bakery page
+  were worked out from the new moons in Beijing time and run to 22 September 2029; add the next
+  years before then.
+- **[REGRESSION] The Mid-Autumn festival is `បុណ្យសែនព្រះខែ`** (also `បុណ្យសែនលោកខែ`). The
+  bakery page said `បុណ្យភ្ជុំខែ`, which no search result uses. Khmer Wikipedia, two
+  newspapers and the bakery's own poster (Facebook cover, January 2022) settled it on
+  2026-12-25. That poster lists what the shop sells, in its words; check bakery copy there.
 - **[REGRESSION] A translation model is not a source for a Khmer dish name.** Google
   Translate and Gemini both render `ត្រីតុកកែ` as marble goby, and their agreement was
   taken as confirmation; two pulse seeds were deleted on that basis and had to be
@@ -330,6 +501,9 @@ holding (article 06 said 3 hours, article 04 said 2). Before stating a fact, gre
   `ត្រីដំរី` ("elephant fish") is the marble goby, and appears nowhere here. §0's rule
   covers facts as well as code: verify with a different *kind* of mechanism, not with a
   second text model. For a dish name that means image search, or the owner.
+  - The same goes for a review by a model. Claude Fable read both pages on 2026-12-25 and
+    caught real mistakes, but it also called `សម្ជូរ` one (6,850 results on Google) and
+    proposed `អត់ឆ្អន់`, which has 1. Look a correction up before using it.
 
 ## 13. Khmer text integrity
 
@@ -341,116 +515,70 @@ a meta description that renders in the Google result.
 
 - Khmer copy contains Khmer, Latin and Khmer numerals only.
 - `devops/check_content.py` fails the build on any Thai / Devanagari / CJK / Kana
-  codepoint in an article, and `make_fb_posts.py` applies the same check to Facebook posts.
+  codepoint in the copy listed in §2, and `make_fb_posts.py` applies the same check to Facebook posts.
 - Anything that generates Khmer text rejects output containing foreign script; it never
   strips the characters. Removing a Chinese word from the middle of a sentence leaves broken
   Khmer grammar.
 - Watch for doubled words (`លោកលោកអ្នក` shipped five times, once in an H2).
 
-## 14. Frontmatter & schema
+## 14. Articles removed on 2026-12-25; titles, descriptions and schema
 
-- `src/content.config.ts` is the source of truth. Zod **strips unknown keys**, so a key
-  that is not declared there cannot be read through the collection API — but it can
-  still be read off the raw entry.
-  - `slug` and `target_keyword` are inert: nothing reads them. `schemaType` is declared but
-    `blog/[slug].astro` hardcodes `"@type": "Article"`. Do not add more inert fields.
-  - **[REGRESSION] Before deleting a field on this file's authority, search the code for its
-    readers.** While this rule said `target_keyword` "is read by nothing",
-    `pulse/[id].astro` was using it to choose which articles each pulse page linked to. It
-    became inert again when that page was removed (§15) and stays as the record of which term
-    each article was written for.
-- **[REGRESSION] `date:` is required.** When it was missing, `blog/[slug].astro` fell back
-  to `new Date()`, so every deploy re-stamped 14 evergreen articles as published today —
-  a textbook date-manipulation signal. The fallback now omits `datePublished` entirely;
-  keep it that way.
-- **[REGRESSION] `seoTitle` ≤ 60 units, `description` ≤ 155 units — measured in rendered
-  width, never in `len()`.** `check_content.py` enforces both (`title-too-long`,
-  `description-too-long`). `blog/[slug].astro` passes `seoTitle || title` and the layout
-  appends no brand suffix, so the budget is the full 60.
+The site had 15 Khmer articles under `/blog/`. On 2026-12-25 the owner's representative asked
+for them and their generated pictures to be put away, and for the homepage to become a
+landing page that carries the content worth finding. The rules the articles ran under are in
+git: `git show af631be:.agents/AGENTS.md`, section 14.
+
+- **What it costs, measured before the change.** 2026-09-25 to 12-23, all countries: the
+  articles took 24 of 47 clicks, but in the last 28 days 6 of 15, all six on article 01 (the
+  8-course menu). Eight of the fifteen had no click in 90 days. The menu content is on the
+  homepage as `#menu` and the old URL redirects there. That is the best chance of keeping
+  those clicks, not a guarantee.
+- **Redirect only what the homepage covers.** Articles 01, 05, 06, 07, 10, 11, 13, 14, 15 and
+  the listing go to the homepage. 02, 03, 04, 08, 09 and 12 return 404 on purpose (§15 has
+  the reason). Search Console will list them under "Not found (404)" for months; that is not
+  a finding. Keep the redirects for at least a year.
+- **Where the text went.** `devops/articles_archive/`: the 15 Markdown files, which
+  `make_fb_posts.py` still reads, and the pictures. The routes, components and article tools
+  are in git at `af631be`. Do not bring an article back without the owner asking: several
+  make promises §11 now forbids.
+- **The copy is data.** `src/data/landingData.ts` holds the homepage's two printed menus, menu stages,
+  occasions, the owner's latest Facebook posts, checklist, table guide and FAQ. The
+  bakery's copy is in the frontmatter of `MooncakePage.astro`. Each page and its JSON-LD render
+  from the same data, so they cannot disagree. `public/_redirects` points at section ids in
+  `index.astro` and `landingData.ts`: rename them together. After an edit, run
+  `python devops/generate_llms_txt.py`, which reads both.
+- **Both pages were made longer the same day, at the representative's request**: the bakery page
+  went from about 1,100 to 3,700 Khmer characters, the homepage from 4,000 to 7,700. The
+  additions answer what a reader wants to know before calling: two real menus, how many tables,
+  festival dates, how to set the offering table. §18 still holds: demand is the ceiling, and
+  length does not create searches.
+
+Rules for what a search result shows:
+
+- **[REGRESSION] Title ≤ 60 units, description ≤ 155 units, measured in rendered width, never
+  in `len()`.** `check_content.py` measures `const title` / `const description` in
+  `src/pages/**/*.astro` and `seoTitle` / `seoDesc` in `MooncakePage.astro`. A title computed
+  at render time is skipped, so keep them plain strings and check `dist/` HTML.
   **Do not "simplify" this to a character count.** Measured 2026-08-16: a Khmer base
   consonant is 1.6–2.0× a Latin character, but 22 of the 128 Khmer codepoints have *zero*
   advance width and a subscript after COENG costs 0.113 instead of 1.6–2.0. The errors
-  nearly cancel — mean ratio 1.03 — so `len()` looks right while being ±11% wrong per
-  article. It would have missed 4 of the 6 real violations found that day. The per-codepoint
-  table in `check_content.py` came from a browser (`devops/build_width_table.cjs`) and
-  reproduces it within 2.6%.
+  nearly cancel, so `len()` looks right while being ±11% wrong per string. The
+  per-codepoint table came from a browser (`devops/build_width_table.cjs`).
 - **[REGRESSION] Truncate Khmer on cluster boundaries, never on a codepoint index.**
   `Layout.astro` used `slice(0, 152)` for the meta description; 9.1% of cut points split a
-  base consonant from its COENG and shipped a dotted circle to the Google snippet — the
-  same defect `check_khmer_clusters` fails the build for in source. Use `truncateKhmer`.
-- **[REGRESSION] No opener may be shared by more than 2 articles.** Eleven of fifteen
-  descriptions once opened `ស្វែងយល់ពី` (articles 01–11) and four seoTitles opened
-  `របៀបជ្រើសរើស`. Each article reads fine alone — the failure is only visible on a search
-  results page. `check_content.py` caps the first 10 codepoints of `seoTitle`,
-  `description` and the first prose paragraph at 2 articles (`repeated-opener`).
-  Headings are exempt on purpose: this section *requires* the FAQ and conclusion headings
-  in every article.
-  **When fixing a batch, choose the opening per article, not per batch.** Sunder fixed this
-  exact defect with a batched rewrite and produced nine new templates of five articles each.
-- **The 60/155 budget applies to page templates too, not just articles.**
-  `check_content.py` reads article frontmatter and, in `src/pages/**/*.astro`, a
-  `const title` or `const description` holding a plain string. A title computed at render
-  time is skipped, which is how `- CKM Premium Catering` stayed live on the blog listing
-  pages. Verify budgets against rendered `dist/` HTML, not frontmatter.
-  - **[REGRESSION] Do not append a brand suffix to a generated title.** `" - CKM"` cost 7.4
-    units and pushed six pulse entries past the budget by itself; Google cut the headline,
-    not the suffix. Removed 2026-08-16.
-  - **[REGRESSION] `truncateKhmer` in Layout.astro is a cluster-safety net, NOT the budget.**
-    It counts codepoints, and a 153-codepoint Khmer summary measures 172 units — sixteen
-    pages passed the net and still shipped truncated by Google. Enforce length at source,
-    in units. Never cite "the 155-char slice" as the budget.
-  - `make_fb_posts.py` **imports** `display_width` and the text checks from
-    `check_content.py` — one measured table, two consumers. Do not copy the table.
-- **`revision:` is optional, hand-set, and drives `dateModified`.** Set it only when an
-  article's substance changes, to the date that actually happened. **Never stamp it on
-  deploy** — that is the same date-manipulation signal the `date:` fallback caused above.
-  Changing a title or a description is metadata, not substance; it does not earn a revision.
-- `authoritySignals` render as trust badges directly under the hero — the first thing a
-  mobile reader sees. Make them carry a checkable fact and vary them per article; identical
-  boilerplate across 15 posts trains readers to ignore the badge. Shipped placeholders to
-  avoid: `សេវាកម្មប្រកបដោយវិជ្ជាជីវៈ`, `បច្ចេកទេសចម្អិនកម្រិតខ្ពស់`.
-
-### Article structure
-
-Merged here from the retired `ckm_blog_writer` skill, which duplicated most of this file.
-Every item below came out of an audit of the 15 live articles.
-
-- **Length**: at least 1,200 Khmer characters.
-- **Quick answer**: directly under the intro, a `## ចម្លើយរហ័ស` heading with a 40–80
-  character answer to the reader's actual question. This is what AI summaries lift.
-- **One H1 per article.** Everything else is `##` / `###`. Keep heading line-height loose —
-  Khmer diacritics (`ើ ឹ ី`) collide with the line above when it is tight.
-- **At least one comparison table** (budget split, package contrast, table-count estimate)
-  and one practical checklist.
-- **[REGRESSION] Section order is body → `## សំណួរដែលសួរញឹកញាប់` → `## សេចក្តីសន្និដ្ឋាន`.**
-  The conclusion sits closest to the CTA; it belongs where the reader is ready to act, not
-  before an administrative note. This rule previously named articles 02, 03, 04, 10, 11
-  and 12. **Measured 2026-08-15, thirteen of fifteen were non-conforming** — 02–08 and
-  10–12 and 14–15 had the conclusion first, and 13 had no conclusion at all. Only 01 and
-  09 were correct. All fixed; `devops/fix_section_order.py --check` re-verifies in a
-  second and refuses to write unless the file's content is a permutation of itself, so it
-  can only ever move blocks, never alter Khmer.
-  *A rule that names specific files goes stale silently. Prefer a checker.*
-- **[REGRESSION] At least 3 in-context links to other `/blog/` articles per post.**
-  Articles 13, 14 and 15 shipped with **zero** internal links — no site authority reaches
-  them and no reader continues from them. Anchor text describes the destination, never
-  "click here"; the URL **must** end in a slash or §3's redirect penalty applies.
-  Enforced by `check_content.py` (`too-few-internal-links`, and `link-missing-slash`), so
-  article 16 cannot ship the same way.
-- **Internal links are declared, not pattern-matched.** `src/data/internalLinks.json` names
-  the article, an EXACT anchor string that already exists in that article's prose, and the
-  destination; `devops/apply_internal_links.py` wraps it. It is idempotent and refuses any
-  anchor that is not unique or that sits in a heading, a table row or an existing link.
-  **Do not port a keyword-regex injector.** Sunder's `apply_internal_links.cjs` corrupted
-  130 places across 53 files by replacing `（TCO）` with a space-prefixed `[TCO](…)`, and
-  Khmer makes that
-  approach strictly worse: Khmer has no spaces between words, so there is no `\b` to
-  anchor a pattern to and no way to tell a word from the middle of a longer one. Exact
-  strings sidestep the whole problem.
-- **[REGRESSION] No English word appears in article prose, including parenthetical
-  glosses.** §10 says this, and it had drifted anyway: `(Premium)`, `(Food Tasting)`,
-  `(Borey)` ×2 and a bare `Vs` and `VIP` were live, each sitting beside the Khmer that
-  already said it. A gloss in brackets is still an English word.
+  base consonant from its COENG and shipped a dotted circle to the Google snippet. Use
+  `truncateKhmer`. It is a safety net that counts codepoints, NOT the budget: sixteen pages
+  once passed it and were still truncated by Google.
+- **[REGRESSION] Do not append a brand suffix to a title.** `" - CKM"` cost 7.4 units and
+  pushed six pages past the budget by itself; Google cut the headline, not the suffix.
+- `make_fb_posts.py` **imports** `display_width` and the text checks from
+  `check_content.py` — one measured table, two consumers. Do not copy the table.
+- **[REGRESSION] Never stamp a date on deploy.** A missing `date:` once fell back to
+  `new Date()`, so every deploy re-dated 14 evergreen articles as published that day — a
+  textbook date-manipulation signal.
+- **[REGRESSION] Before deleting a field or file on this file's authority, search the code
+  for its readers.** This file once said a field "is read by nothing" while a page used it.
+- Keep heading line-height loose: Khmer diacritics (`ើ ឹ ី`) collide with the line above.
 
 ## 15. Pulse — removed from the site on 2026-12-23. Do not rebuild it.
 
@@ -780,7 +908,7 @@ costs little.** Engagement time, bounce rate and scroll depth are *distributions
 a sample; most articles take 0 clicks per quarter, so those numbers describe the one
 visitor, not the page. Revisit that argument somewhere north of 1,000 sessions per month;
 the site is at roughly 15. The one thing that does stay meaningful at any volume is
-discrete events — how many people tapped the Telegram or phone CTA — and the current
+discrete events — how many people tapped the phone or Facebook button — and the current
 setup does not report them. Nothing was lost, because they were never instrumented; but
 do not claim conversion data the site does not collect, and if the owner ever wants it,
 weigh it against the cookieless, banner-free position just gained.
@@ -804,7 +932,7 @@ weigh it against the cookieless, banner-free position just gained.
   from 48 impressions. A perfect keyword match that never gets clicked is an intent
   mismatch, not an optimisation problem.
 - **Coverage is not the constraint.** Do not propose "more content" as an SEO fix; the
-  owner reaffirmed the content freeze on 2026-11-14. Measured that day over 2026-08-15 →
+  articles were taken off the site on 2026-12-25 (§14), so the figures below are history. Measured 2026-11-14 over 2026-08-15 →
   2026-11-12 in the all-countries page table: the 15 articles took 1,212 impressions and
   20 clicks combined, and two carry most of it (`/blog/07-…` 534 / 8, `/blog/01-…`
   236 / 5). The median article took 19 impressions and 13 of 15 took under 100. The
@@ -842,25 +970,18 @@ Measured 2026-12-23. The full tables are in `Docs/SEO_MONTHLY_CHECKUP.md` §4c.
 
 ### Homepage title and description
 
-`src/pages/index.astro` line ~78. Rewritten 2026-08-14 from measured data — do not
-"optimise" it back:
+`const title` and `const description` in `src/pages/index.astro`. Rewritten 2026-08-14 from
+measured data and again on 2026-12-25 — do not "optimise" it back:
 
-- **Keyword first, brand last.** The title used to open with `ចេង គួងម៉េង (CKM)`, spending
-  the most valuable characters in the SERP on a name nobody searches. Ordering is now
-  `សេវាកម្មម្ហូបការ ភ្នំពេញ | ៦០ ឆ្នាំ | ចេង គួងម៉េង (CKM)`
-  **[REGRESSION] This line recorded a title that was not live and could not be.**
-  It read `… | មុខម្ហូបការមង្គលការ | …`, which measures **66.4 units against a
-  60-unit budget**; the middle segment was added in `134e4cb` and removed again in
-  `c7207f2` while this rule kept describing it. Anyone restoring the documented
-  title would have shipped one Google truncates. Measured and corrected 2026-08-23,
-  when `៦០ ឆ្នាំ` replaced it at 52.7 units. §0 calls this the confidently wrong
-  rule; it cost a real mistake in the session that found it. so that truncation
-  eats the brand, not the term.
-- **`ចុងភៅ` was removed from the title on purpose.** See the cluster note above.
-- **[REGRESSION] Keep any `description` at or under 155 characters.** `Layout.astro`
-  slices at 152 and appends `...`. The homepage description was 195 characters and shipped
-  to the SERP cut mid-word (`…កូនជ្រូកខ្វៃ ស៊ុ...`) on the highest-impression page on the
-  site. All 15 blog descriptions are currently under the limit — verified, keep it that way.
+- **Keyword first, brand last**, so truncation eats the brand, not the term. It used to open
+  with `ចេង គួងម៉េង (CKM)`, spending the most valuable characters on a name nobody searches.
+  Now `សេវាកម្មម្ហូបការ ភ្នំពេញ | មុខម្ហូបការ | ចេង គួងម៉េង (CKM)`, 57.2 units.
+- **`មុខម្ហូបការ` replaced `៦០ ឆ្នាំ` on 2026-12-25.** In the 90 days to 12-23 that query had
+  127 impressions and 4 clicks, the best rate of any, and three of the four went to article
+  01, which the homepage has now absorbed.
+- **`ចុងភៅ` is not in the title on purpose.** See the cluster note above.
+- **The description names the occasions and nothing the owner has not said himself** (§11).
+  151.4 units. The one before promised venue set-up and the provinces.
 - `title` also feeds `og:title` and the breadcrumb JSON-LD, so it is the Facebook share
   headline too. Changing it changes both.
 
@@ -908,7 +1029,8 @@ than resurrecting the deleted skill.
 - **Facebook.** Referral is **0** (§18 baseline). This is the largest gap and the one that
   does not depend on Google at all. Tag every posted link with UTM parameters from the
   first post — untagged traffic lands in Direct and can never be separated afterwards.
-- **Telegram.** The site's CTAs already point there; nothing circulates on it.
+- **Telegram.** The site's buttons pointed there until 2026-12-25; they lead to phone and
+  Facebook now (§11). Nothing circulates on it.
 
 ## 20. Communication
 
@@ -996,7 +1118,9 @@ them, so this project has to run for about six months with nobody looking after 
   live site (§3). A push rebuilds and redeploys the site, and the deployed site is the
   thing that has to keep working untended. On 2026-12-23 the owner approved two exceptions,
   first the pulse removal (§15) and homepage image formats (§6), then the homepage layout
-  and shared navigation update. The no-push rule resumes after those releases.
+  and shared navigation update. On 2026-12-25 the owner's representative asked for the
+  landing page (§14); whether and when it was deployed is on the hand-over page. The no-push
+  rule resumes after each release.
 - **Nothing runs on a schedule.** The pulse workflow, whose cron had been commented out since
   2026-08-23, was removed with the section (§15). On 2026-11-14 `search_report.yml` and
   `verify_credentials.yml` had their `schedule:` blocks commented out, not deleted; both keep

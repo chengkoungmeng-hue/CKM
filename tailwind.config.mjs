@@ -6,7 +6,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Quiet Luxury Palette
+        // The caterer's red and gold, measured on his own sign (#871a1d) and logo (#800b17).
+        wine: { DEFAULT: '#8C161B', dark: '#5F0C11' },
+        brass: { DEFAULT: '#E2B25B', pale: '#F9E4B3' },
+        blush: '#FCF3F0',       // tinted sections
+        ink: { DEFAULT: '#2C1013', soft: '#4E3034' }, // text on white and blush
+
+        // Quiet Luxury Palette. Since 2026-12-25 only the shared bar and footer of the
+        // bakery page use it.
         onyx: '#171717',        // 深瑪瑙黑 (取代 slate-900)
         champagne: '#C5A059',   // 香檳金 (取代 amber-600)
         'champagne-dark': '#8C6D31', // 深古銅金 (用於淺色背景的文字)

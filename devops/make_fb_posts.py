@@ -4,7 +4,8 @@ WHY THIS IS NOT A GENERATOR IN THE GEMINI SENSE
 -----------------------------------------------
 Nothing here calls a model. Every Khmer sentence a reader will see is either
 
-  (a) already published on ckmkh.com and already through check_content.py, or
+  (a) published on ckmkh.com and through check_content.py, today or (the articles, taken
+      off the site on 2026-12-25) in the past, or
   (b) one of the ~20 short strings in HOOKS / QUESTIONS below, which were written
       once from phrasings the site already uses and reviewed once.
 
@@ -15,15 +16,15 @@ same exposure with none of the build-time gates, so the safest design is the one
 the model is not in the loop at all. It also costs nothing to run and cannot drift when
 a provider updates a model.
 
-SOURCES, measured 2026-08-23
-  16  dishes            src/data/homeData.ts        -- name + description + a REAL photo
-  40  FAQ pairs         src/content/blog/*.md       -- already marked up as FAQPage
-  15  quick answers     src/content/blog/*.md       -- the ## ចម្លើយរហ័ស blocks
+SOURCES, counted again 2026-12-25
+  15  dishes            src/data/homeData.ts        -- name + description + a REAL photo
+  40  FAQ pairs         devops/articles_archive/*.md       -- the FAQ blocks of the articles
+  15  quick answers     devops/articles_archive/*.md       -- the ## ចម្លើយរហ័ស blocks
   66  banquet topics    devops/pulse_seeds.json     -- written for this exact audience,
                                                        idle since pulse froze 2026-08-23
-  = 137 posts before anything new has to be written.
+  = 136 posts before anything new has to be written.
 
-The 16 dish posts come first on purpose: they are the only ones with a genuine
+The 15 dish posts come first on purpose: they are the only ones with a genuine
 photograph of the food, and section 6 forbids passing an illustration off as the thing
 it depicts. Everything after them needs either an AI illustration the owner generates
 from the prompt this script emits, or a typographic card.
@@ -164,10 +165,11 @@ def subject_en(slug_or_name):
 
 # --------------------------------------------------------------------------- sources
 def load_dishes():
-    """16 dishes with a real photograph already on the homepage."""
+    """The dishes with a real photograph already on the homepage."""
     ts = io.open(os.path.join(ROOT, "src", "data", "homeData.ts"), encoding="utf-8").read()
     pairs = re.findall(
         r'title:\s*"([^"]+)",\s*image:\s*(\w+),\s*desc:\s*"([^"]+)"', ts)
+    files = dict(re.findall(r"import (\w+) from '\.\./(assets/images/home/[^']+)'", ts))
     out = []
     for i, (title, imgvar, desc) in enumerate(pairs, 1):
         out.append({
@@ -175,16 +177,15 @@ def load_dishes():
             "ref": f"homeData.ts dish {i:02d}",
             "title": title,
             "body": desc,
-            # These exist. src/assets/images/home/menu-NN.webp is on the homepage today,
-            # so the post needs no AI illustration at all.
-            "photo": f"src/assets/images/home/menu-{i:02d}.webp",
+            # The photograph on the homepage, so the post needs no AI illustration at all.
+            "photo": f"src/{files[imgvar]}",
             "subject_en": None,
         })
     return out
 
 
 def _articles():
-    return sorted(glob.glob(os.path.join(ROOT, "src", "content", "blog", "*.md")))
+    return sorted(glob.glob(os.path.join(ROOT, "devops", "articles_archive", "[0-9]*.md")))
 
 
 def load_faq():

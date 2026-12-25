@@ -1,0 +1,34 @@
+---
+// A prompt that closes a section and leads to the owner: phone first, then Facebook, the
+// only two channels these pages send people to. Below 1024px the call bar at the bottom of
+// the screen already shows both buttons, so only the sentence is rendered there, and its
+// words for phone and Facebook are links: a reader who taps the sentence gets somewhere.
+//
+// Defaults are the caterer's, in his wine red. The bakery page passes its own number and
+// page, and `red` for the brighter red of its boxes.
+import { Phone } from '@lucide/astro';
+import FacebookGlyph from './FacebookGlyph.astro';
+import { facebookLink, intlPhone, mainPhone } from '../data/homeData';
+
+interface Props {
+  text: string;
+  phone?: string;
+  facebook?: string;
+  red?: boolean;
+}
+const { text, phone = mainPhone, facebook = facebookLink, red = false } = Astro.props;
+// Browsers break lines inside លោកអ្នក, which splits the word.
+const parts = text.split(/(ទូរស័ព្ទ|ហ្វេសប៊ុក|លោកអ្នក\??)/);
+const linked = `py-2.5 underline underline-offset-[0.6em] decoration-2 ${red ? "text-[#9E0F14]" : "text-wine"}`;
+---
+<div class:list={["mt-9 lg:mt-12 border-l-2 pl-5 lg:pl-7 lg:flex lg:items-center lg:justify-between lg:gap-10", red ? "border-[#C4161C]" : "border-wine"]}>
+  <p class:list={["max-w-xl font-bold text-base lg:text-xl leading-[1.85]", red ? "text-onyx" : "text-ink [text-wrap:balance]"]} style="font-family: 'Hanuman', serif">{parts.map((part) => part === "ទូរស័ព្ទ" ? <a href={`tel:${intlPhone(phone)}`} aria-label={`${part} ${phone}`} class={linked}>{part}</a> : part === "ហ្វេសប៊ុក" ? <a href={facebook} target="_blank" rel="noopener noreferrer" class={linked}>{part}</a> : part.startsWith("លោកអ្នក") ? <span class="whitespace-nowrap">{part}</span> : part)}</p>
+  <div class="hidden lg:flex shrink-0 gap-3 font-sans text-[15px] leading-normal">
+    <a href={`tel:${intlPhone(phone)}`} class:list={["inline-flex items-center gap-2.5 text-white font-bold px-6 min-h-[50px] rounded-sm transition-colors tabular-nums", red ? "bg-[#C4161C] hover:bg-[#9E0F14]" : "bg-wine hover:bg-wine-dark"]}>
+      <Phone class:list={["w-[18px] h-[18px]", red ? "text-[#FBE3A6]" : "text-brass-pale"]} stroke-width={1.75} /> {phone}
+    </a>
+    <a href={facebook} target="_blank" rel="noopener noreferrer" class:list={["inline-flex items-center gap-2.5 border font-semibold px-6 min-h-[50px] rounded-sm transition-colors", red ? "border-[#C4161C]/40 hover:border-[#C4161C] text-[#9E0F14]" : "border-wine/40 hover:border-wine text-wine"]}>
+      <FacebookGlyph class="w-[18px] h-[18px]" /> ហ្វេសប៊ុក
+    </a>
+  </div>
+</div>

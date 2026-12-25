@@ -12,7 +12,6 @@ Astro 靜態站 + Cloudflare Pages。SEO 規則的唯一真本在 `.agents/AGENT
 | `generate_llms_txt.py` | 依實際站內容重建 `public/llms.txt` 與 `llms-full.txt`(曾漂移到零覆蓋) |
 | `notify_indexing.py` | Cloudflare 清快取 + IndexNow + GSC 提交 |
 | `gsc_query_report.py` | 拉 GSC 搜尋分析。**API 失敗即非零退出,不產生合成資料** |
-| `apply_internal_links.py` | 依 `src/data/internalLinks.json` **宣告表**注入內鏈 |
 | `scan_seo_issues.py` | 掃 `src/` 的 alt text 缺失與 meta description 問題 |
 
 ## 動工前先讀的規則(本體皆在 AGENTS.md,此處僅路由)
@@ -20,7 +19,8 @@ Astro 靜態站 + Cloudflare Pages。SEO 規則的唯一真本在 `.agents/AGENT
 - 語言範圍(高棉文 only、`/zh/` 與 `/en/` 301):規則本體見 AGENTS.md §2。
 - canonical、trailingSlash 與 [REGRESSION] `_redirects` 的動態規則上限:規則本體見 AGENTS.md §3。
 - `/pulse/` 已移除、其網址刻意回 404,不要重建也不要加轉址:規則本體見 AGENTS.md §15。
-- 內鏈宣告表與 [REGRESSION] 內鏈規則(嚴禁關鍵字 regex):規則本體見 AGENTS.md §14。
+- 文章已於 2026-12-25 移除,首頁是 landing page;標題、描述寬度與轉址原則:規則本體見 AGENTS.md §14。
+- 不寫地址、不替業主承諾任何服務:規則本體見 AGENTS.md §11。
 - 外鏈計畫已停,不要重啟:規則本體見 AGENTS.md §19。
 
 ## 站外(社群)

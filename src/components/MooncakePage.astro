@@ -1,532 +1,607 @@
 ---
-import { Image } from "astro:assets";
-import imgLogo29 from '../assets/images/tanghuot/nom-lok-khae-logo-image_29.webp';
-import imgLogoTanghout from '../assets/images/tanghuot/logo-tanghout.webp';
-import imgHeroStone from '../assets/images/tanghuot/hero-abstract-angkor-stone.webp';
-import imgProducts from '../assets/images/tanghuot/nom-products-tang-huot.webp';
-import imgSlice from '../assets/images/tanghuot/nom-lok-khae-slice-image_2.webp';
-import imgCholChnam from '../assets/images/tanghuot/nom-chol-chnam-image_20_generated.webp';
-import imgSteamer from '../assets/images/tanghuot/hero-steamer-tradition.webp';
-import Layout from "../layouts/Layout.astro";
-import { Phone, Award, Flame, Sunrise, Send, MapPin } from "@lucide/astro";
+// The bakery page, rewritten on 2026-12-25. Its one job is to be found by people searching
+// for mooncakes in Phnom Penh and to pass them on to the shop's phone and Facebook page.
+//
+// Every statement about the shop comes from the shop itself: its Facebook intro, its cover
+// poster (January 2022) and its posts of 2026. So does every photograph (AGENTS.md section
+// 6 lists the posts). The rest is general knowledge about the festival, taken from
+// Cambodian media. No prices, no address, no opening hours, no promise of stock: those
+// questions end at the phone (AGENTS.md section 11).
+//
+// Look: the shop's own red gift box. The header is the lid, four of its cakes sit in the
+// opened box, and the dates are leaves of a tear-off calendar.
+import { Picture } from 'astro:assets';
+import { Phone, ArrowDown, ChevronDown, ChevronRight } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import ContactStrip from './ContactStrip.astro';
+import FacebookGlyph from './FacebookGlyph.astro';
+import { bakery, intlPhone } from '../data/homeData';
+import imgGiftBox from '../assets/images/tanghuot/nom-sen-preah-khae-gift-box.webp';
+import imgShopName from '../assets/images/tanghuot/nom-sen-preah-khae-shop-name.webp';
+import imgRedStamp from '../assets/images/tanghuot/nom-sen-preah-khae-red-stamp.webp';
+import imgGreen from '../assets/images/tanghuot/nom-sen-preah-khae-green.webp';
+import imgWinterMelon from '../assets/images/tanghuot/nom-sen-preah-khae-winter-melon.webp';
+import imgWithTea from '../assets/images/tanghuot/nom-sen-preah-khae-with-tea.webp';
+import imgRaised from '../assets/images/tanghuot/nom-laeng.webp';
+import imgRaised1 from '../assets/images/tanghuot/nom-laeng-poster-1.webp';
+import imgRaised2 from '../assets/images/tanghuot/nom-laeng-poster-2.webp';
+import imgRaised3 from '../assets/images/tanghuot/nom-laeng-poster-3.webp';
 
-
-
-
-
-
-// The site ships Khmer only — /zh and /en are 301-redirected at the edge.
-// The English and Chinese dictionaries that used to live here were unreachable:
-// nothing ever passed lang="en" or lang="zh" to this component.
-const t = {  // Front-load the exact brand name so Google ranks this official page above Facebook
-  // for "ហាងនំ តាំង ហួត", while keeping city and wholesale/retail intent within the 60-unit budget.
-  seoTitle: "ហាងនំ តាំង ហួត | នំព្រះខែ នំពងទា ភ្នំពេញ បោះដុំ និងលក់រាយ",
-  seoDesc: "ហាងនំគ្រួសារនៅភ្នំពេញ ធ្វើនំព្រះខែ នំពងទា និងនំហ្វាកាវ ដុតក្នុងរោងនំផ្ទាល់ខ្លួន។ ទទួលទាំងបោះដុំសម្រាប់ហាង និងលក់រាយសម្រាប់គ្រួសារ។ ទូរស័ព្ទ ០១២ ៦៧៧ ៧១០។",
-  h1: "ហាងនំ តាំង ហួត",
-  heroSub: "នំព្រះខែ នំពងទា និងនំប្រពៃណី",
-  heroHighlight: "ទទួលបោះដុំ និងលក់រាយ",
-  heroDesc: "ហាងនំ តាំង ហួត ជាហាងនំគ្រួសារនៅភ្នំពេញ ដែលធ្វើនំព្រះខែ នំពងទា និងនំហ្វាកាវ។ យើងដុតនំនៅរោងនំផ្ទាល់ខ្លួន ដូច្នេះអាចទទួលទាំងការបញ្ជាទិញបោះដុំសម្រាប់ហាង និងការទិញរាយសម្រាប់គ្រួសារ។ សូមទូរស័ព្ទមកសាកសួរ និងកក់ការបញ្ជាទិញ។",
-  preorderTitle: "ទំនាក់ទំនងបោះដុំ និងលក់រាយ",
-  sigTag: "នំប្រចាំហាង",
-  sigTitle: "នំពងទា តាំង ហួត៖ រសជាតិដើម",
-  sigDesc: "នំពងទា គឺជានំដែលយើងធ្វើគ្រប់ថ្ងៃពេញមួយឆ្នាំ។ សំបកនំមានជាន់ស្តើងៗ ហើយពងទានៅចំកណ្តាលទន់ល្មម មិនស្ងួត។ នេះជានំដែលអតិថិជនត្រឡប់មកទិញម្តងហើយម្តងទៀត។",
-  mcTitle: "នំព្រះខែ សម្រាប់បុណ្យភ្ជុំខែ",
-  mcDesc: "នំព្រះខែជានំប្រចាំរដូវរបស់យើង។ យើងដុតជាបាច់តូចៗពេញមួយថ្ងៃ ជាជាងដុតទាំងអស់ក្នុងពេលតែមួយ ដូច្នេះនំដែលដល់ដៃលោកអ្នកនៅថ្មី សាច់ខាងក្នុងទន់ និងសំបកមានពណ៌មាសស្មើគ្នា។ សម្រាប់ចំនួន និងកាលបរិច្ឆេទដែលលោកអ្នកត្រូវការ សូមទូរស័ព្ទមកសាកសួរដោយផ្ទាល់។",
-  fagaoTitle: "នំហ្វាកាវ សម្រាប់ចូលឆ្នាំចិន",
-  fagaoDesc1: "នៅពេលចូលឆ្នាំចិន យើងរៀបចំខ្លួនរួចរាល់ ដើម្បីផ្គត់ផ្គង់នំហ្វាកាវជូនអតិថិជនបោះដុំឱ្យបានគ្រប់គ្រាន់។",
-  fagaoDesc2: "ការធ្វើនំហ្វាកាវទាមទារការលាយម្សៅ និងការមើលភ្លើងចំហុយឱ្យបានត្រឹមត្រូវ។ យើងតែងតែប្រុងប្រយ័ត្ន ដើម្បីឱ្យនំរាល់ដុំរីកបានស្អាត សម្រាប់ជាការជូនពរ និងសែនព្រេនក្នុងឆ្នាំថ្មី។",
-  contactTitle: "ទំនាក់ទំនង",
-  facilityTag: "ផលិតក្នុងរោងនំថ្មី",
-  address: "ផ្ទះលេខ៤៥៤ ផ្លូវលំភូមិត្រពាំងថ្លឹង១ សង្កាត់ចោមចៅ ខណ្ឌពោធិ៍សែនជ័យ រាជធានីភ្នំពេញ",
+// devops/check_content.py measures these two in rendered width: 60 and 155 units.
+const seo = {
+  seoTitle: "នំសែនព្រះខែ ភ្នំពេញ | នំលោកខែ បោះដុំ | ហាងនំ តាំង ហួត",
+  seoDesc: "ហាងនំ តាំង ហួត ភ្នំពេញ៖ នំសែនព្រះខែ ស្នូលសណ្តែកលឿង សណ្តែកក្រហម ត្រាវ និងដូង។ មាននំការ នំឡើង និងលក់បោះដុំ។ ទូរស័ព្ទ 070 677 710។",
 };
+
+// What a caption says is what the picture shows. A filling is named only where the shop
+// named it: the red card beside the white cake reads winter melon.
+const photos = [
+  { src: imgShopName, title: "ឈ្មោះហាងលើនំ", text: "ក្បាច់ដែលហាងបង្ហោះក្នុងឆ្នាំ ២០២៦។", alt: "នំសែនព្រះខែ មានពាក្យ តាំង ហួត នៅលើនំ" },
+  { src: imgRedStamp, title: "ត្រាក្រហម", text: "អក្សរចិននៅកណ្តាល មានន័យថា សំណាងល្អ។", alt: "នំលោកខែពណ៌លឿងពីរ មានត្រាក្រហមនៅលើនំ" },
+  { src: imgGreen, title: "សំបកបៃតង", text: "កាត់ទៅឃើញស្នូល និងពងទាប្រៃ។", alt: "នំសែនព្រះខែសំបកបៃតង កាត់ពាក់កណ្តាល មានពងទាប្រៃនៅខាងក្នុង" },
+  { src: imgWinterMelon, title: "សំបកស", text: "នំធំ ស្នូលត្រឡាច កាត់ជាចំណិត។", alt: "នំព្រះខែធំ សំបកស ស្នូលត្រឡាច និងចំណិតនំដែលកាត់រួច" },
+];
+
+// The fillings the shop posted in the 2026 season. Its announcement of 4 September names the
+// first four, in two sizes; winter melon is known only from a photograph of a large cake
+// (15 September), so never write that all five come in both sizes. The text describes the
+// filling in general, not a recipe of the shop's.
+const fillings = [
+  { color: "#F1C64B", name: "សណ្តែកលឿង", text: "ស្នូលពណ៌លឿង សាច់ម៉ត់ មានក្លិនក្រអូបសណ្តែក។" },
+  { color: "#7A2D20", name: "សណ្តែកក្រហម", text: "ស្នូលពណ៌ក្រហមចាស់ រសជាតិផ្អែម។" },
+  { color: "#A88FC4", name: "ត្រាវ", text: "ស្នូលពណ៌ស្វាយ មានក្លិនក្រអូបត្រាវ។" },
+  { color: "#FDF8EA", name: "ដូង", text: "ស្នូលពណ៌ស មានក្លិនក្រអូបដូង។" },
+  { color: "#A98344", name: "ត្រឡាច", text: "ស្នូលពណ៌ត្នោតខ្ចី រសជាតិផ្អែម។" },
+];
+
+// 15th day of the 8th Chinese lunar month, and Chinese New Year. Computed from the new
+// moons in Beijing time and checked against published calendars. Do not regenerate them
+// with Intl's Chinese calendar: it is a day off for the New Years of 2027 and 2030.
+const moonDates = [
+  { iso: "2027-09-15", year: "២០២៧", month: "កញ្ញា", day: "១៥", weekday: "ពុធ" },
+  { iso: "2028-10-03", year: "២០២៨", month: "តុលា", day: "៣", weekday: "អង្គារ" },
+  { iso: "2029-09-22", year: "២០២៩", month: "កញ្ញា", day: "២២", weekday: "សៅរ៍" },
+];
+const newYearDates = [
+  { iso: "2027-02-06", year: "២០២៧", month: "កុម្ភៈ", day: "៦", weekday: "សៅរ៍" },
+  { iso: "2028-01-26", year: "២០២៨", month: "មករា", day: "២៦", weekday: "ពុធ" },
+  { iso: "2029-02-13", year: "២០២៩", month: "កុម្ភៈ", day: "១៣", weekday: "អង្គារ" },
+];
+
+const offeringSteps = [
+  { title: "រៀបតុមុនព្រលប់", text: "ជ្រើសកន្លែងដែលមើលឃើញព្រះខែ ដូចជាមុខផ្ទះ ឬរានហាល។" },
+  { title: "ដាក់នំ ផ្លែឈើ និងតែ", text: "នំសែនព្រះខែដាក់ជាមួយតែ និងផ្លែឈើ ដូចជាឪឡឹក ក្រូចថ្លុង ទទឹម ទន្លាប់ និងទំពាំងបាយជូរ។" },
+  { title: "អុជធូប និងចង្កៀងគោម", text: "ពេលព្រះខែរះ គេអុជធូប អុជចង្កៀងគោម ហើយបួងសួងសុំសេចក្តីសុខឱ្យគ្រួសារ។" },
+  { title: "កាត់នំចែកគ្នា", text: "ក្រោយសែនរួច គេកាត់នំជាចំណែកស្មើគ្នា ហើយទទួលទានជុំគ្នាជាមួយតែ។" },
+];
+
+// From its cover poster, which sells "raised cakes such as baked, steamed and Taiwan cakes,
+// wedding cakes, mooncakes and ត្រចៀកកាំ". That last word is the swallow, and the picture
+// beside it is a bird's nest: it stands in a sentence of its own because it is not a cake.
+const otherCakes = [
+  { name: "នំឡើង", text: "ដូចជានំដុត នំចំហុយ និងនំតៃវ៉ាន់។ គេយកទៅសែនពេលចូលឆ្នាំចិន។" },
+  { name: "នំការ", text: "សម្រាប់ពិធីភ្ជាប់ពាក្យ ពិធីហែជំនូន និងពិធីមង្គលការ។" },
+];
+const raisedCakes = [imgRaised1, imgRaised2, imgRaised3];
+
+const tellTheShop = [
+  "ប្រភេទនំ និងស្នូល",
+  "ចំនួនប្រអប់ ឬចំនួននំ",
+  "ថ្ងៃដែលលោកអ្នកត្រូវការ",
+  "យកទៅសែន ជូនជាអំណោយ ឬលក់បន្ត",
+];
+
+// Rendered on the page and as FAQPage schema from this one list.
+const faqs = [
+  {
+    question: "តើថ្ងៃសែនព្រះខែ ឆ្នាំ ២០២៧ ត្រូវនឹងថ្ងៃណា?",
+    answer: "ថ្ងៃសែនព្រះខែ ឆ្នាំ ២០២៧ ត្រូវនឹងថ្ងៃពុធ ទី ១៥ ខែកញ្ញា។ ឆ្នាំ ២០២៨ ត្រូវនឹងថ្ងៃអង្គារ ទី ៣ ខែតុលា ហើយឆ្នាំ ២០២៩ ត្រូវនឹងថ្ងៃសៅរ៍ ទី ២២ ខែកញ្ញា។",
+  },
+  {
+    question: "តើនំសែនព្រះខែ នំព្រះខែ និងនំលោកខែ ខុសគ្នាទេ?",
+    answer: "មិនខុសគ្នាទេ។ ទាំងបីជាឈ្មោះរបស់នំតែមួយ ដែលគេយកមកសែន និងជូនគ្នាក្នុងបុណ្យសែនព្រះខែ។",
+  },
+  {
+    question: "តើនំសែនព្រះខែមានស្នូលអ្វីខ្លះ?",
+    answer: "នៅរដូវបុណ្យឆ្នាំ ២០២៦ ហាងបានប្រកាសថាមានស្នូលសណ្តែកលឿង សណ្តែកក្រហម ត្រាវ និងដូង ទំហំតូច និងធំ។ រូបថតរបស់ហាងក៏បង្ហាញនំធំស្នូលត្រឡាចដែរ។ សម្រាប់ស្នូលផ្សេងទៀត សូមសួរហាងផ្ទាល់។",
+  },
+  {
+    question: "តើនំសែនព្រះខែតម្លៃប៉ុន្មាន?",
+    answer: "ទំព័រនេះមិនបង្ហាញតម្លៃទេ។ សូមសួរហាងតាមទូរស័ព្ទ 070 677 710 ឬតាមហ្វេសប៊ុក។",
+  },
+  {
+    question: "តើគួរបញ្ជាទិញនៅពេលណា?",
+    answer: "នៅឆ្នាំ ២០២៦ ហាងបានប្រកាសទទួលបញ្ជាទិញនៅថ្ងៃទី ៤ ខែកញ្ញា គឺ ៣ សប្តាហ៍មុនថ្ងៃសែនព្រះខែ។ សម្រាប់ឆ្នាំក្រោយៗ សូមតាមដានទំព័រហ្វេសប៊ុករបស់ហាង ឬទូរស័ព្ទសួរជាមុន។",
+  },
+  {
+    question: "តើអាចទិញនំបោះដុំបានទេ?",
+    answer: "បាន។ ហាងមានលក់បោះដុំ និងចែកចាយតាមទីផ្សារ។ ពេលទាក់ទង សូមប្រាប់ប្រភេទនំ ចំនួន និងថ្ងៃដែលលោកអ្នកត្រូវការ។",
+  },
+  {
+    question: "តើនំឡើងជាអ្វី?",
+    answer: "នំឡើង ជានំដែលឡើងប៉ោង ហើយបែកនៅខាងលើ។ គេយកមកសែនពេលចូលឆ្នាំចិន ព្រោះគេជឿថា នំឡើងប៉ោងបែបនេះ តំណាងឱ្យលុយកាក់ហូរចូលផ្ទះ។",
+  },
+];
+
+const pageUrl = "https://ckmkh.com/tanghuot/";
+const bakerySchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": ["Bakery", "WholesaleStore"],
+  "@id": `${pageUrl}#bakery`,
+  name: bakery.name,
+  alternateName: ["តាំង ហួត", "陳發", "陳發餅家", "Tang Huot Bakery"],
+  description: seo.seoDesc,
+  url: pageUrl,
+  mainEntityOfPage: pageUrl,
+  image: ["https://ckmkh.com/tang-huot-share.jpg", `https://ckmkh.com${imgGiftBox.src}`],
+  // City only: no street address, opening hours or coordinates (owner decision, 2026-12-25).
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Phnom Penh",
+    addressRegion: "Phnom Penh",
+    addressCountry: "KH",
+  },
+  areaServed: { "@type": "City", name: "Phnom Penh" },
+  telephone: bakery.phones.map(intlPhone),
+  sameAs: [bakery.facebook],
+  hasMenu: {
+    "@type": "Menu",
+    name: "មុខនំ",
+    inLanguage: "km-KH",
+    hasMenuSection: [
+      {
+        "@type": "MenuSection",
+        name: "នំសែនព្រះខែ",
+        hasMenuItem: fillings.map((f) => ({ "@type": "MenuItem", name: `នំសែនព្រះខែ ស្នូល${f.name}`, description: f.text })),
+      },
+      {
+        "@type": "MenuSection",
+        name: "នំផ្សេងទៀត",
+        hasMenuItem: otherCakes.map((c) => ({ "@type": "MenuItem", name: c.name, description: c.text })),
+      },
+    ],
+  },
+});
+const faqSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+});
 ---
 
-{/* Without an explicit image this page inherited /open-graph.png — a CKM wedding
-    banquet photo. Every share of the bakery in a Telegram or Facebook group showed
-    catering, not pastry. /th-image.jpg is the shop's own shot: a 陳發-stamped mooncake
-    beside the business card carrying both phone numbers, which is exactly what should
-    appear in a chat group through the Mid-Autumn season. */}
-<Layout title={t.seoTitle} description={t.seoDesc} lang="km-KH" image="/th-image.jpg">
+{/* Without an explicit image this page inherited /open-graph.png, a wedding banquet, so
+    every share of the bakery in a chat group showed catering. This picture is the
+    header's photograph beside the shop's name and first number. Its predecessor,
+    /th-image.jpg, misspelled the name; the file name is new because Facebook never
+    refreshes a picture it has cached under the same URL. */}
+<Layout title={seo.seoTitle} description={seo.seoDesc} lang="km-KH" image="/tang-huot-share.jpg">
   <Fragment slot="head">
     <link rel="icon" type="image/x-icon" href="/thicon.ico" />
-    <!-- LCP preload removed in favor of Astro Image handling -->
-
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": ["WholesaleStore", "Bakery", "FoodEstablishment"],
-        "@id": "https://ckmkh.com/tanghuot/#bakery",
-        "name": t.h1,
-        "legalName": "ហាងនំ តាំង ហួត (陳發)",
-        "alternateName": ["តាំង ហួត", "陳發", "陳發餅家", "Tang Huot Bakery", "Hang Nom Tang Huot"],
-        "mainEntityOfPage": "https://ckmkh.com/tanghuot/",
-        // "image" is declared once, further down, as the product shot plus the
-        // logo. A second declaration lived here and was silently overridden by
-        // that one -- JavaScript keeps the last, so the logo-only value never
-        // reached the page and the duplicate only surfaced as a type error.
-        "description": t.seoDesc,
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": t.address,
-          "addressLocality": "Phnom Penh",
-          "addressRegion": "Phnom Penh",
-          "addressCountry": "KH"
-        },
-        // Both numbers appear on the shop's card and in the contact section; the schema
-        // listed only the Cellcard one, so the Smart number was invisible to Google.
-        "telephone": ["+85512677710", "+85570677710"],
-        "url": `https://ckmkh.com/tanghuot/`,
-        "priceRange": "$$",
-        // The product shot carries the shop name and both numbers, so it is the more
-        // useful of the two images for a knowledge panel or a rich result.
-        "image": [`https://ckmkh.com/th-image.jpg`, `https://ckmkh.com${imgLogo29.src}`],
-        // Only what the page itself states. No opening hours or coordinates here —
-        // we do not know them, and inventing them would put wrong information in
-        // front of someone trying to visit.
-        "areaServed": { "@type": "City", "name": "Phnom Penh" },
-        "hasMenu": {
-          "@type": "Menu",
-          "name": "មុខនំប្រចាំហាង",
-          "inLanguage": "km-KH",
-          "hasMenuSection": [
-            {
-              "@type": "MenuSection",
-              "name": "មុខនំប្រពៃណី និងនំព្រះខែ",
-              "hasMenuItem": [
-                {
-                  "@type": "MenuItem",
-                  "name": t.mcTitle,
-                  "description": t.mcDesc
-                },
-                {
-                  "@type": "MenuItem",
-                  "name": t.sigTitle,
-                  "description": t.sigDesc
-                },
-                {
-                  "@type": "MenuItem",
-                  "name": t.fagaoTitle,
-                  "description": t.fagaoDesc2
-                }
-              ]
-            }
-          ]
-        },
-        "sameAs": [
-          "https://www.facebook.com/people/%E1%9E%A0%E1%9E%B6%E1%9E%84%E1%9E%93%E1%9F%86-%E1%9E%8F%E1%9E%B6%E1%9F%86%E1%9E%84-%E1%9E%A0%E1%9E%BD%E1%9E%8F/100063625998376/"
-        ]
-      })}
-    />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "តើហាងនំ តាំង ហួត មានលក់នំអ្វីខ្លះ?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "ហាងនំ តាំង ហួត (陈發) ផលិត និងផ្គត់ផ្គង់នំព្រះខែ នំពងទា និងនំហ្វាកាវ ទាំងបោះដុំ និងលក់រាយ ជាមួយបទពិសោធន៍ដុតនំប្រពៃណីរសជាតិដើមនៅរាជធានីភ្នំពេញ។"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "តើអាចបញ្ជាទិញ ឬកក់នំបោះដុំពីហាងនំ តាំង ហួត តាមរបៀបណា?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "លោកអ្នកអាចទាក់ទងមកកាន់ហាងនំ តាំង ហួត ផ្ទាល់តាមរយៈលេខទូរស័ព្ទ ០១២ ៦៧៧ ៧១០ ឬ ០៧០ ៦៧៧ ៧១០ ឬផ្ញើសារតាមតេឡេក្រាម ដើម្បីកក់ការបញ្ជាទិញ។"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "តើហាងនំ តាំង ហួត មានទីតាំងនៅឯណា?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "ហាងនំ តាំង ហួត មានទីតាំងនៅផ្ទះលេខ៤៥៤ ផ្លូវលំភូមិត្រពាំងថ្លឹង១ សង្កាត់ចោមចៅ ខណ្ឌពោធិ៍សែនជ័យ រាជធានីភ្នំពេញ។"
-            }
-          }
-        ]
-      })}
-    />
-
-    <style is:global>
-      :root {
-        --kh-red: #C5A059;
-      }
-      .bg-kh-red {
-        background-color: #C5A059;
-      }
-      .text-kh-red {
-        color: #C5A059;
-      }
-      .border-kh-red {
-        border-color: var(--kh-red);
-      }
-      .font-heading {
-        font-family: "Hanuman", serif;
-      }
-      .font-body {
-        font-family: "Battambang", sans-serif;
-      }
-      .scrollbar-hide::-webkit-scrollbar {
-        display: none;
-      }
-      .scrollbar-hide {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-    </style>
+    <script type="application/ld+json" is:inline set:html={bakerySchema}></script>
+    <script type="application/ld+json" is:inline set:html={faqSchema}></script>
   </Fragment>
 
-  <div
-    class="bg-slate-950 text-slate-200 font-body antialiased selection:bg-kh-red selection:text-white"
-  >
-    <header
-      class="relative min-h-[calc(100vh-80px)] flex items-center justify-center overflow-hidden border-b border-white/5"
-    >
-      <Image
-        src={imgLogo29}
-        alt="នំលោកខែប្រណីត"
-        format="avif"
-        quality={50}
-        width={1920}
-        height={1080}
-        widths={[400, 800, 1200, 1920]}
-        sizes="100vw"
-        class="absolute inset-0 w-full h-full object-cover object-center"
-        fetchpriority="high"
-        loading="eager"
-        decoding="async"
-      />
-      <div
-        class="absolute inset-0 bg-gradient-radial from-transparent via-black/50 to-slate-950 opacity-95"
-      >
-      </div>
+  <article class="cake">
 
-      <div
-        class="relative z-10 text-center px-6 max-w-5xl mx-auto pt-16 pb-24 space-y-8"
-      >
-        <div class="flex justify-center mb-6">
-          <Image
-            src={imgLogoTanghout}
-            alt="Tang Huot Logo"
-            format="avif"
-            width={250}
-            height={250}
-            widths={[128, 250, 400]}
-            sizes="(max-width: 768px) 128px, 250px"
-            loading="eager"
-            decoding="async"
-            class="h-28 w-auto md:h-40 object-contain drop-shadow-[0_0_15px_rgba(0,0,0,0.8)]"
-          />
-        </div>
-
-        <h1
-          class="text-6xl md:text-8xl font-black text-white leading-tight tracking-wide font-heading drop-shadow-2xl"
-        >
-          {t.h1}
+    <!-- ── The lid ── On phones the call bar is always on screen, so the two buttons
+         here lead into the page; on desktop they are the phone and the Facebook page. -->
+    <header class="lid">
+      <div class="lid-frame">
+        <h1>
+          <span class="lid-title">នំសែនព្រះខែ</span>{' '}
+          <span class="lid-shop">{bakery.name} · ភ្នំពេញ</span>
         </h1>
-        <h2
-          class="text-2xl md:text-4xl font-bold text-white/90 tracking-widest font-heading drop-shadow-lg"
-        >
-          {t.heroSub}
-          <br class="md:hidden" /><span class="text-kh-red drop-shadow-md"
-            >{t.heroHighlight}</span
-          >
-        </h2>
-        <p
-          class="text-lg md:text-2xl text-gray-300 mb-16 max-w-3xl mx-auto font-light leading-loose tracking-wide drop-shadow-md"
-        >
-          {t.heroDesc}
-        </p>
-        <div class="flex flex-col sm:flex-row gap-6 justify-center pt-8">
-          <a
-            href="#contact"
-            class="bg-champagne-dark hover:bg-red-700 text-white px-14 py-5 rounded-sm font-bold text-lg transition flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(227,29,43,0.5)] tracking-wider"
-          >
-            <Phone class="w-5 h-5" stroke-width={2.5} />
-            {t.preorderTitle}
-          </a>
+        <div class="lid-art">
+          <Picture src={imgGiftBox} alt="ប្រអប់នំសែនព្រះខែពណ៌ក្រហមរបស់ហាងនំ តាំង ហួត និងនំកាត់ពាក់កណ្តាល មានស្នូលផ្សេងៗ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[320, 480, 640, 960]} sizes="(min-width: 1024px) 36rem, min(78vw, 22rem)" loading="eager" fetchpriority="high" decoding="async" />
+        </div>
+        <div class="lid-copy">
+          <p>ស្នូលសណ្តែកលឿង សណ្តែកក្រហម ត្រាវ ដូង និងត្រឡាច។ ហាងក៏មាន<span class="whole">នំការ</span>{' '}<span class="whole">នំឡើង</span> និងនំផ្សេងទៀត ហើយមានលក់បោះដុំផង។</p>
+          <div class="actions flex lg:hidden">
+            <a class="btn btn-foil" href="#mooncakes">មើលរូបនំ <ArrowDown class="w-[18px] h-[18px]" stroke-width={2} /></a>
+            <a class="btn btn-plain" href="#dates">ថ្ងៃសែនព្រះខែ <ChevronRight class="w-4 h-4" stroke-width={2} /></a>
+          </div>
+          <div class="actions hidden lg:flex">
+            <a class="btn btn-foil tabular-nums" href={`tel:${intlPhone(bakery.phones[0])}`}><Phone class="w-[18px] h-[18px]" stroke-width={1.75} /> {bakery.phones[0]}</a>
+            <a class="btn btn-line" href={bakery.facebook} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> ហ្វេសប៊ុក</a>
+          </div>
         </div>
       </div>
     </header>
 
-    <section
-      id="abundance"
-      class="py-16 md:py-24 border-b border-white/5 relative overflow-hidden bg-slate-950"
-    >
-      <div class="absolute inset-0 z-0">
-        <Image
-          src={imgHeroStone}
-          alt="Texture"
-          format="avif"
-          width={1920}
-          height={1080}
-          widths={[400, 800, 1200, 1920]}
-          sizes="100vw"
-          class="w-full h-full object-cover opacity-70 mix-blend-luminosity"
-          loading="lazy"
-          decoding="async"
-        />
-        <div
-          class="absolute inset-0 bg-gradient-to-b from-slate-950 via-transparent to-slate-950 opacity-40"
-        >
+    <!-- ── The opened box ── -->
+    <section id="mooncakes" class="band">
+      <div class="wrap box-grid">
+        <div class="box-intro">
+          <h2>នំសែនព្រះខែរបស់ហាង</h2>
+          <p>នំសែនព្រះខែ ហៅម្យ៉ាងទៀតថា <span class="whole">នំព្រះខែ</span> ឬ<span class="whole">នំលោកខែ</span>។ រូបថតនំសែនព្រះខែនៅលើទំព័រនេះ ហាងបានបង្ហោះនៅលើហ្វេសប៊ុក ក្នុងឆ្នាំ ២០២៦។</p>
+        </div>
+        <ul class="box">
+          {photos.map((photo) => (
+            <li>
+              <Picture src={photo.src} alt={photo.alt} formats={['avif']} fallbackFormat="webp" quality={50} widths={[300, 450, 600]} sizes="(min-width: 1360px) 19rem, (min-width: 768px) 17rem, 44vw" loading="lazy" decoding="async" />
+              <h3>{photo.title}</h3>
+              <p>{photo.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="box-list">
+          <h3>ស្នូលនំ ក្នុងរដូវបុណ្យឆ្នាំ ២០២៦</h3>
+          <ul class="fillings">
+            {fillings.map((f) => (
+              <li style={`--filling:${f.color}`}><span><b>{f.name}</b>{' '}{f.text}</span></li>
+            ))}
+          </ul>
+          <p>ស្នូល ៤ មុខដំបូង មានទំហំតូច និងធំ។ មុខនំអាចប្តូរតាមរដូវ។ ចង់ដឹងតម្លៃ ឬចង់ដឹងអំពីពងទាប្រៃ និងស្នូលផ្សេងទៀត សូមសួរហាងផ្ទាល់។</p>
         </div>
       </div>
+      <div class="wrap">
+        <ContactStrip red phone={bakery.phones[0]} facebook={bakery.facebook} text="ចង់ដឹងថាឥឡូវនេះហាងមាននំអ្វីខ្លះ? សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុក។" />
+      </div>
+    </section>
 
-      <div class="max-w-7xl mx-auto px-6 relative z-10">
-        <div
-          class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 items-center"
-        >
-          <div
-            class="md:col-span-5 space-y-6 md:space-y-8 text-center md:text-left"
-          >
-            <div
-              class="inline-flex items-center gap-3 px-4 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-full text-amber-500 font-sans font-bold text-xs uppercase tracking-widest"
-            >
-              <Award class="w-4 h-4" stroke-width={2} />
-              <span>{t.sigTag}</span>
-            </div>
-            <h3
-              class="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight font-heading drop-shadow-lg"
-            >
-              {t.sigTitle}
-            </h3>
-            <div
-              class="w-20 h-1 bg-kh-red mx-auto md:mx-0 shadow-[0_0_10px_rgba(227,29,43,0.5)]"
-            >
-            </div>
-            <p
-              class="text-xl md:text-2xl text-gray-300 font-light leading-loose tracking-wide drop-shadow-sm"
-            >
-              {t.sigDesc}
-            </p>
-          </div>
-          <div class="md:col-span-7">
-            <div
-              class="relative rounded-sm overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 group"
-            >
-              <Image
-                src={imgProducts}
-                alt="Products"
-                format="avif"
-                width={1200}
-                height={800}
-                widths={[400, 800, 1200]}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                class="w-full h-auto object-cover transform group-hover:scale-105 transition duration-1000"
-                loading="lazy"
-                decoding="async"
-              />
-              <div
-                class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
-              >
-              </div>
-            </div>
-          </div>
+    <!-- ── Dates ── -->
+    <section id="dates" class="band tinted">
+      <div class="wrap dates-grid">
+        <h2>ថ្ងៃសែនព្រះខែ{' '}<span class="whole">ឆ្នាំ ២០២៧ ដល់ ២០២៩</span></h2>
+        <ol class="leaves">
+          {moonDates.map((d) => (
+            <li>
+              <time datetime={d.iso}>
+                <span class="leaf-year">{d.year}</span>{' '}
+                <span class="leaf-month">ខែ{d.month}</span>{' '}
+                <span class="leaf-day">{d.day}</span>{' '}
+                <span class="leaf-week">ថ្ងៃ{d.weekday}</span>
+              </time>
+            </li>
+          ))}
+        </ol>
+        <div class="dates-text">
+          <p>បុណ្យសែនព្រះខែ ត្រូវនឹងថ្ងៃទី ១៥ ខែទី ៨ តាមប្រតិទិនចន្ទគតិចិន ដូច្នេះថ្ងៃតាមប្រតិទិនសកលផ្លាស់ប្តូរពីមួយឆ្នាំទៅមួយឆ្នាំ។</p>
+          <p>ឆ្នាំ ២០២៦ ហាងបានប្រកាសទទួលបញ្ជាទិញនៅលើហ្វេសប៊ុក ៣ សប្តាហ៍មុនថ្ងៃសែន។ សម្រាប់ឆ្នាំក្រោយៗ សូមតាមដានទំព័រហ្វេសប៊ុករបស់ហាង។</p>
+          <a class="more" href={bakery.facebook} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> ហ្វេសប៊ុករបស់ហាង <ChevronRight class="w-4 h-4" stroke-width={2} /></a>
         </div>
       </div>
     </section>
 
-    <section id="mooncakes" class="bg-slate-900 border-b border-white/5">
-      <div class="grid grid-cols-1 lg:grid-cols-2">
-        <div class="relative h-[40vh] sm:h-[50vh] lg:h-auto overflow-hidden">
-          <Image
-            src={imgSlice}
-            alt="Mooncake Slice"
-            format="avif"
-            width={1000}
-            height={1000}
-            widths={[400, 800, 1000]}
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            class="absolute inset-0 w-full h-full object-cover object-center transform hover:scale-105 transition duration-1000"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div
-          class="flex flex-col justify-center p-12 md:p-20 lg:p-24 space-y-8"
-        >
-          <div
-            class="w-14 h-14 bg-slate-950 border border-white/10 rounded-full flex items-center justify-center text-amber-500 shadow-lg"
-          >
-            <Flame class="w-6 h-6" stroke-width={2} />
-          </div>
-          <h3
-            class="text-4xl md:text-5xl font-black text-white leading-tight font-heading drop-shadow-lg"
-          >
-            {t.mcTitle}
-          </h3>
-          <div class="w-20 h-1 bg-kh-red shadow-[0_0_10px_rgba(227,29,43,0.5)]">
-          </div>
-          <p
-            class="text-xl md:text-2xl text-gray-300 font-light leading-loose tracking-wide drop-shadow-sm"
-          >
-            {t.mcDesc}
-          </p>
+    <!-- ── Offering ── -->
+    <section id="offering" class="band">
+      <div class="wrap split">
+        <figure>
+          <Picture src={imgWithTea} alt="នំសែនព្រះខែកាត់ជាចំណិត ដាក់ជាមួយប៉ាន់តែ និងពែងតែ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[400, 700, 1040]} sizes="(min-width: 1360px) 36.25rem, (min-width: 768px) 45vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
+          <figcaption>រូបថតច្រើនទៀតមាននៅលើ<a href={bakery.facebook} target="_blank" rel="noopener noreferrer">ហ្វេសប៊ុករបស់ហាង</a>។</figcaption>
+        </figure>
+        <div>
+          <h2>របៀបរៀបតុសែនព្រះខែ</h2>
+          <p>គ្រួសារនីមួយៗមានទម្លាប់ខុសគ្នា។ ខាងក្រោមជារបៀបទូទៅ ដែលលោកអ្នកអាចធ្វើនៅផ្ទះ។</p>
+          <ol class="steps">
+            {offeringSteps.map((step) => (
+              <li>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p>នំសែនព្រះខែក៏ជាអំណោយដែរ។ គេជូនដល់ឪពុកម្តាយ សាច់ញាតិ មិត្តភក្តិ ឬបុគ្គលិក មុនថ្ងៃបុណ្យ។</p>
         </div>
       </div>
     </section>
 
-    <section
-      id="fagao"
-      class="bg-white border-b border-slate-200 selection:bg-slate-200 selection:text-slate-900"
-    >
-      <div class="grid grid-cols-1 lg:grid-cols-2">
-        <div
-          class="order-2 lg:order-1 flex flex-col justify-center p-12 md:p-20 lg:p-24 space-y-8 bg-slate-50"
-        >
-          <div
-            class="w-14 h-14 bg-white border border-slate-200 rounded-full flex items-center justify-center text-amber-500 shadow-md"
-          >
-            <Sunrise class="w-6 h-6" stroke-width={2} />
-          </div>
-          <h3
-            class="text-4xl md:text-5xl font-black text-slate-900 leading-tight font-heading"
-          >
-            {t.fagaoTitle}
-          </h3>
-          <div class="w-20 h-1 bg-kh-red shadow-[0_0_10px_rgba(227,29,43,0.3)]">
-          </div>
-          <p
-            class="text-xl md:text-2xl text-slate-700 font-light leading-loose tracking-wide"
-          >
-            {t.fagaoDesc1}
-          </p>
-          <p
-            class="text-xl md:text-2xl text-slate-700 font-light leading-loose tracking-wide"
-          >
-            {t.fagaoDesc2}
-          </p>
-        </div>
-        <div
-          class="order-1 lg:order-2 relative h-[40vh] sm:h-[50vh] lg:h-auto overflow-hidden"
-        >
-          <Image
-            src={imgCholChnam}
-            alt="Fa Gao"
-            format="avif"
-            width={1000}
-            height={1000}
-            widths={[400, 800, 1000]}
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            class="absolute inset-0 w-full h-full object-cover object-center transform hover:scale-105 transition duration-1000"
-            loading="lazy"
-            decoding="async"
-          />
+    <!-- ── New Year ── -->
+    <section id="new-year" class="band tinted">
+      <div class="wrap split flip">
+        <figure>
+          <Picture src={imgRaised} alt="នំឡើងរបស់ហាងនំ តាំង ហួត បែកជាបួន នៅលើក្រដាសក្រហម" formats={['avif']} fallbackFormat="webp" quality={50} widths={[400, 700, 1040]} sizes="(min-width: 1360px) 36.25rem, (min-width: 768px) 45vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
+          <figcaption>នំឡើងរបស់ហាង។ រូបថតខែសីហា ឆ្នាំ ២០២៦។</figcaption>
+        </figure>
+        <div>
+          <h2>នំឡើង សម្រាប់ចូលឆ្នាំចិន</h2>
+          <p>នំឡើង ជានំដែលឡើងប៉ោង ហើយបែកនៅខាងលើ។ គេយកមកសែនពេលចូលឆ្នាំចិន ព្រោះគេជឿថា នំឡើងប៉ោងបែបនេះ តំណាងឱ្យលុយកាក់ហូរចូលផ្ទះ។ គេច្រើនតែដាក់ជាមួយផ្លែឈើ ដូចជាក្រូច និងប៉ោម។</p>
+          <p>ហាងមានលក់នំឡើងដូចជា <span class="whole">នំដុត</span>{' '}<span class="whole">នំចំហុយ</span> និង<span class="whole">នំតៃវ៉ាន់</span>។</p>
+          <h3 class="leaves-title">ថ្ងៃចូលឆ្នាំចិន</h3>
+          <ol class="leaves small">
+            {newYearDates.map((d) => (
+              <li>
+                <time datetime={d.iso}>
+                  <span class="leaf-year">{d.year}</span>{' '}
+                  <span class="leaf-month">ខែ{d.month}</span>{' '}
+                  <span class="leaf-day">{d.day}</span>{' '}
+                  <span class="leaf-week">ថ្ងៃ{d.weekday}</span>
+                </time>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
 
-    <section id="contact" class="bg-slate-950 relative">
-      <div class="grid grid-cols-1 lg:grid-cols-2">
-        <div
-          class="relative h-[30vh] sm:h-[40vh] lg:h-auto overflow-hidden bg-slate-900"
-        >
-          <Image
-            src={imgSteamer}
-            alt="Facility"
-            format="avif"
-            width={1920}
-            height={1080}
-            widths={[400, 800, 1200, 1920]}
-            sizes="100vw"
-            class="absolute inset-0 w-full h-full object-cover opacity-70 mix-blend-luminosity"
-            loading="lazy"
-            decoding="async"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"
-          >
-          </div>
-        </div>
-
-        <div
-          class="flex flex-col justify-center p-12 md:p-20 lg:p-24 space-y-10 relative z-10"
-        >
-          <h2
-            class="text-5xl md:text-6xl font-black text-white font-heading leading-tight drop-shadow-2xl text-center md:text-left"
-          >
-            {t.contactTitle}
-          </h2>
-
-          <div
-            class="bg-slate-900/80 backdrop-blur-sm border border-white/10 p-8 md:p-12 rounded-sm shadow-2xl space-y-8"
-          >
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div class="group">
-                <p
-                  class="text-amber-500 font-bold mb-2 text-sm tracking-widest uppercase"
-                >
-                  Cellcard (Telegram)
-                </p>
-                <a
-                  href="tel:+85512677710"
-                  class="text-3xl md:text-4xl font-bold text-white tracking-wider group-hover:text-kh-red transition duration-300 block"
-                  >012 677 710</a
-                >
-              </div>
-
-              <div class="group">
-                <p
-                  class="text-amber-500 font-bold mb-2 text-sm tracking-widest uppercase"
-                >
-                  Smart
-                </p>
-                <a
-                  href="tel:+85570677710"
-                  class="text-3xl md:text-4xl font-bold text-white tracking-wider group-hover:text-kh-red transition duration-300 block"
-                  >070 677 710</a
-                >
-              </div>
-            </div>
-
-            <div
-              class="flex flex-col sm:flex-row items-center gap-4 pt-4 border-t border-white/10"
-            >
-              <a
-                href="https://t.me/+85512677710"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Telegram Contact"
-                class="flex-1 w-full h-14 rounded-sm bg-[#005f8f] hover:bg-[#004b73] flex items-center justify-center text-white font-bold transition-colors duration-300 gap-2 shadow-lg"
-              >
-                <Send class="w-5 h-5" stroke-width={2.5} />
-                Telegram
-              </a>
-              <a
-                href="https://www.facebook.com/people/%E1%9E%A0%E1%9E%B6%E1%9E%84%E1%9E%93%E1%9F%86-%E1%9E%8F%E1%9E%B6%E1%9F%86%E1%9E%84-%E1%9E%A0%E1%9E%BD%E1%9E%8F/100063625998376/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook Page"
-                class="flex-1 w-full h-14 rounded-sm bg-[#166FE5] hover:bg-[#1565D8] flex items-center justify-center text-white font-bold transition-colors duration-300 gap-2 shadow-lg"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                Facebook
-              </a>
-            </div>
-
-            <address
-              class="pt-6 border-t border-slate-800 not-italic flex items-start gap-4"
-            >
-              <MapPin class="w-6 h-6 text-amber-500 shrink-0 mt-1" stroke-width={2} />
+    <!-- ── Other cakes and wholesale ── -->
+    <section id="cakes" class="band">
+      <div class="wrap">
+        <div class="cakes-grid">
+          <div>
+            <h2>នំផ្សេងទៀតរបស់ហាង</h2>
+            <p>ក្រៅពីនំសែនព្រះខែ ហាងមានលក់នំទាំងនេះ តាមប្រកាសរបស់ហាងនៅលើហ្វេសប៊ុក។ មុខនំអាចប្តូរតាមរដូវ ដូច្នេះសូមសួរហាងមុនពេលបញ្ជាទិញ។</p>
+            <figure class="kinds">
               <div>
-                <div
-                  class="inline-block bg-slate-800 text-slate-300 px-3 py-1 rounded-sm text-[10px] font-bold tracking-widest uppercase mb-2"
-                >
-                  {t.facilityTag}
-                </div>
-                <p class="text-gray-300 text-lg leading-relaxed font-light">
-                  {t.address}
-                </p>
+                {raisedCakes.map((src, i) => (
+                  <Picture src={src} alt={`នំឡើងរបស់ហាងនំ តាំង ហួត រូបទី ${["១", "២", "៣"][i]}`} formats={['avif']} fallbackFormat="webp" quality={60} widths={[180, 270]} sizes="(min-width: 1360px) 12rem, (min-width: 768px) 15vw, 30vw" loading="lazy" decoding="async" />
+                ))}
               </div>
-            </address>
+              <figcaption>នំឡើង ៣ មុខ នៅលើផ្ទាំងផ្សាយរបស់ហាង។</figcaption>
+            </figure>
+            <ul class="names">
+              {otherCakes.map((c) => <li><b>{c.name}</b>{' '}{c.text}</li>)}
+            </ul>
+            <p>ហាងក៏មានលក់<span class="whole">ត្រចៀកកាំ</span>ផងដែរ។</p>
           </div>
+          <div id="wholesale">
+            <h2>ទិញនំបោះដុំ</h2>
+            <p>ហាងមានលក់បោះដុំ និងចែកចាយតាមទីផ្សារ។ ពេលទាក់ទង សូមប្រាប់ហាងអំពីចំណុចទាំងនេះ៖</p>
+            <ul class="tell">
+              {tellTheShop.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+        <ContactStrip red phone={bakery.phones[0]} facebook={bakery.facebook} text="ត្រូវការនំច្រើនសម្រាប់កម្មវិធី ឬយកទៅលក់បន្ត? សូមទូរស័ព្ទទៅហាងផ្ទាល់។" />
+      </div>
+    </section>
+
+    <!-- ── FAQ ── -->
+    <section id="faq" class="band tinted">
+      <div class="wrap faq-grid">
+        <h2>សំណួរអំពីនំសែនព្រះខែ</h2>
+        <div class="faq">
+          {faqs.map((faq) => (
+            <details>
+              <summary><span>{faq.question}</span><ChevronDown class="w-5 h-5 shrink-0" stroke-width={2} /></summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
-  </div>
+
+    <!-- ── Contact ── -->
+    <section id="contact" class="band reds">
+      <div class="wrap contact-grid">
+        <div>
+          <h2>ទាក់ទង{bakery.name}</h2>
+          <p>សូមសួរអំពីនំ តម្លៃ និងការបញ្ជាទិញ តាមទូរស័ព្ទ ឬហ្វេសប៊ុក។</p>
+          <a class="btn btn-foil" href={bakery.facebook} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> ផ្ញើសារតាមហ្វេសប៊ុក</a>
+        </div>
+        <ul class="phones">
+          {bakery.phones.map((num) => (
+            <li><a href={`tel:${intlPhone(num)}`}><Phone class="w-6 h-6" stroke-width={1.75} /> <span class="tabular-nums">{num}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <aside class="cross">
+      <div class="wrap">
+        <a class="more" href="/">រៀបចំពិធីមង្គលការ ឬឡើងផ្ទះ? មើលមុខម្ហូបការរបស់ចុងភៅ ចេង គួងម៉េង <ChevronRight class="w-4 h-4 shrink-0" stroke-width={2} /></a>
+      </div>
+    </aside>
+  </article>
 </Layout>
+
+<style>
+  .cake {
+    --red: #C4161C;
+    --red-deep: #9E0F14;
+    --foil: #FBE3A6;
+    --gold: #E3B65A;
+    --ink: #2B1714;
+    --soft: #4A3430;
+    --tray: #FFF6DF;
+    background: #fff;
+    color: var(--ink);
+    /* Khmer body text uses the system font (AGENTS.md section 8) and generous leading:
+       its subscripts and vowels sit far above and below the baseline. */
+    font-family: sans-serif;
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+  h1, h2, h3, .leaves { font-family: 'Hanuman', serif; font-weight: 700; }
+  h2 { font-size: clamp(1.5rem, 1.05rem + 1.9vw, 2.375rem); line-height: 1.55; text-wrap: balance; }
+  h3 { font-size: 1.125rem; line-height: 1.75; }
+  .cake a:focus-visible, summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+  /* Browsers may break a line inside a compound cake name, which splits the word. */
+  .whole { white-space: nowrap; }
+
+  /* As wide as the bar at the top, so that every heading starts on one line with the logo. */
+  .wrap { max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .band { padding-block: 3.5rem; scroll-margin-top: 4rem; }
+  .band p { color: var(--soft); margin-top: 0.75rem; }
+  .tinted { background: var(--tray); }
+
+  /* ── Lid ── */
+  .lid { background: var(--red); padding: 0.5rem; }
+  .lid-frame {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding: 0.25rem 0.25rem 0.75rem;
+    border: 30px solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23FBE3A6'%3E%3Cpath stroke-width='2.6' d='M27 5H93V16H104V27H115V93H104V104H93V115H27V104H16V93H5V27H16V16H27Z'/%3E%3Cpath stroke-width='1.4' d='M33 14H87V25H95V33H106V87H95V95H87V106H33V95H25V87H14V33H25V25H33Z'/%3E%3C/svg%3E") 40 stretch;
+    color: #fff;
+  }
+  .lid-title { display: block; font-size: clamp(2.375rem, 12.4vw, 3.5rem); line-height: 1.5; }
+  .lid-shop { display: block; font-size: 1.0625rem; line-height: 1.8; color: var(--foil); }
+  .lid-art { width: min(100%, 22rem); margin-top: 0.75rem; }
+  .lid-art img { width: 100%; height: auto; border: 2px solid var(--gold); }
+  .lid-copy { max-width: 30rem; margin-top: 0.75rem; }
+
+  .actions { flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.125rem; margin-top: 1rem; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
+    min-height: 3rem; padding-inline: 1rem; border-radius: 2px;
+    font-weight: 700; line-height: 1.6; transition: background-color 0.2s, color 0.2s;
+  }
+  .btn-foil { background: var(--foil); color: var(--red-deep); }
+  .btn-foil:hover { background: #fff; }
+  .btn-line { border: 1px solid var(--foil); color: #fff; }
+  .btn-line:hover { background: var(--red-deep); }
+  .btn-plain { padding-inline: 0; color: #fff; font-weight: 400; }
+
+  /* ── Opened box: four compartments at every width, like the real one ── */
+  .box {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    margin-top: 1.5rem; padding: 4px;
+    background: var(--gold);
+    border: 12px solid var(--red);
+    outline: 2px solid var(--red-deep);
+    box-shadow: 0 1.25rem 2.5rem -1.25rem rgb(90 10 10 / 45%);
+  }
+  .cake picture { display: block; }
+  .box li { background: var(--tray); padding-bottom: 1rem; text-align: center; }
+  .box img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .box h3 { margin-top: 0.625rem; padding-inline: 0.5rem; color: var(--red-deep); }
+  .box li p { margin-top: 0; padding-inline: 0.5rem; font-size: 0.9375rem; line-height: 1.8; text-wrap: balance; }
+
+  /* A disc in the colour of the filling, inside a ring in the colour of the crust. */
+  .box-list { margin-top: 2.25rem; }
+  .fillings { margin-top: 0.75rem; border-top: 2px solid var(--red); }
+  .fillings li { display: flex; align-items: center; gap: 0.875rem; padding-block: 0.625rem; border-bottom: 1px solid #EBD9BC; color: var(--soft); line-height: 1.8; }
+  .fillings li::before { content: ''; flex: none; width: 2.5rem; height: 2.5rem; border: 5px solid #C98A35; border-radius: 50%; background: var(--filling); }
+  .fillings b { display: block; color: var(--ink); }
+
+  /* ── Tear-off calendar leaves ── In reading order on a phone: heading, dates, text. */
+  .leaves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1.75rem; }
+  .leaves time {
+    display: grid; justify-items: center; overflow: hidden;
+    background: #fff; border-radius: 3px;
+    box-shadow: 0 0 0 1px #EBD9BC, 0 4px 0 -1px #fff, 0 4px 0 0 #EBD9BC, 0 8px 0 -2px #fff, 0 8px 0 -1px #EBD9BC;
+  }
+  .leaf-year { justify-self: stretch; text-align: center; background: var(--red); color: #fff; font-size: 1rem; line-height: 2; }
+  .leaf-month { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.8; }
+  .leaf-day { font-size: clamp(2.25rem, 10vw, 3.75rem); line-height: 1.35; color: var(--red); }
+  .leaf-week { margin-bottom: 0.625rem; font-size: 0.9375rem; line-height: 1.8; color: var(--soft); }
+  .dates-text { margin-top: 1.75rem; }
+  .small { max-width: 24rem; }
+  .small .leaf-day { font-size: 2rem; }
+  .leaves-title { margin-top: 1.75rem; }
+  .leaves-title + .leaves { margin-top: 0.75rem; }
+
+  .more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5rem; color: var(--red-deep); font-weight: 700; }
+  .more:hover { color: var(--red); text-decoration: underline; text-underline-offset: 0.3em; }
+
+  /* ── Picture and text ── */
+  .split { display: grid; gap: 2rem; }
+  figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+  figcaption { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.8; color: var(--soft); }
+  /* The padding makes the link easier to hit and does not move the line. */
+  figcaption a { padding-block: 0.625rem; color: var(--red-deep); text-decoration: underline; text-underline-offset: 0.25em; }
+
+  .steps { list-style: none; counter-reset: step; margin-top: 1.5rem; }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 1.25rem 3.25rem; }
+  .steps li::before {
+    content: counter(step, khmer);
+    position: absolute; left: 0; top: 0;
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--red); color: #fff;
+    font-family: 'Hanuman', serif; font-weight: 700; line-height: 1;
+  }
+  .steps li:not(:last-child)::after { content: ''; position: absolute; left: 1.0625rem; top: 2.5rem; bottom: 0.25rem; width: 2px; background: var(--gold); }
+  .steps p { margin-top: 0; }
+
+  .cakes-grid { display: grid; gap: 3rem; }
+  .kinds { margin-top: 1.25rem; }
+  .kinds > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .kinds img { aspect-ratio: 1; }
+  .names { margin-top: 1.25rem; border-top: 2px solid var(--red); }
+  .names li { padding-block: 0.625rem; border-bottom: 1px solid #EBD9BC; color: var(--soft); }
+  .names b { display: block; color: var(--ink); }
+  #wholesale { scroll-margin-top: 5rem; }
+  .tell { margin-top: 1.25rem; border-top: 2px solid var(--red); }
+  .tell li { padding-block: 0.625rem; border-bottom: 1px solid #EBD9BC; }
+
+  .faq { margin-top: 1.5rem; border-top: 1px solid #E3CDA2; }
+  .faq details { border-bottom: 1px solid #E3CDA2; }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding-block: 1.125rem; cursor: pointer; list-style: none;
+    font-family: 'Hanuman', serif; font-weight: 700; font-size: 1.0625rem; line-height: 1.8;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary :global(svg) { color: var(--red); transition: transform 0.2s; }
+  .faq details[open] summary :global(svg) { transform: rotate(180deg); }
+  .faq details p { margin: 0; padding-bottom: 1.25rem; }
+
+  /* ── Contact ── */
+  .reds { background: var(--red); color: #fff; }
+  .reds p { color: #fff; margin-bottom: 1.25rem; }
+  .contact-grid { display: grid; gap: 2.25rem; }
+  .phones { border-top: 1px solid rgb(251 227 166 / 45%); }
+  .phones li { border-bottom: 1px solid rgb(251 227 166 / 45%); }
+  .phones a { display: flex; align-items: center; gap: 1rem; min-height: 4.5rem; font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
+  .phones a :global(svg) { color: var(--foil); }
+  .phones a:hover { color: var(--foil); }
+
+  .cross { background: var(--tray); padding-block: 1rem; }
+  .cross .more { margin-top: 0; line-height: 1.8; }
+
+  @media (min-width: 640px) {
+    .box li { padding-bottom: 1.25rem; }
+    .box h3 { font-size: 1.25rem; }
+    .box li p { padding-inline: 1rem; font-size: 0.9375rem; }
+    .leaves { gap: 1.25rem; }
+    .small { gap: 0.75rem; }
+  }
+
+  @media (min-width: 768px) {
+    .box { max-width: 36rem; margin-inline: auto; }
+    .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+    .flip { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .flip figure { order: 2; }
+    .cakes-grid, .contact-grid { grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+  }
+
+  @media (min-width: 1024px) {
+    .cake { font-size: 1.0625rem; }
+    .wrap { padding-inline: 1.5rem; }
+    .band { padding-block: 6rem; scroll-margin-top: 5rem; }
+    .lid { padding: 1rem; }
+    .lid-frame {
+      border-width: 40px;
+      max-width: 88rem; margin-inline: auto;
+      grid-template: "title art" auto "copy art" auto / minmax(0, 1.05fr) minmax(0, 1fr);
+      column-gap: 3rem; justify-items: start; text-align: left;
+      padding: 2rem 2.5rem 2.5rem;
+    }
+    h1 { grid-area: title; align-self: end; }
+    .lid-title { font-size: clamp(4rem, 6.6vw, 6rem); line-height: 1.45; }
+    .lid-shop { font-size: 1.5rem; }
+    .lid-art { grid-area: art; align-self: center; width: 100%; margin-top: 0; }
+    .lid-copy { grid-area: copy; font-size: 1.125rem; margin-top: 1rem; }
+    .actions { justify-content: flex-start; gap: 1rem; margin-top: 1.75rem; }
+    .btn { min-height: 3.375rem; padding-inline: 1.5rem; }
+
+    .box-grid { display: grid; grid-template: "intro box" auto "list box" 1fr / minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 4.5rem; }
+    .box-intro { grid-area: intro; padding-top: 1rem; }
+    .box { grid-area: box; max-width: none; margin-top: 0; }
+    .box-list { grid-area: list; }
+
+    .dates-grid { display: grid; grid-template: "head leaves" auto "text leaves" auto / minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 4.5rem; }
+    .dates-grid h2 { grid-area: head; }
+    .dates-text { grid-area: text; margin-top: 0; }
+    .dates-grid .leaves { grid-area: leaves; align-self: center; margin-top: 0; }
+    .leaf-day { font-size: 5rem; }
+    .leaf-year { font-size: 1.25rem; }
+    .leaf-month, .leaf-week { font-size: 1.0625rem; }
+    .small .leaf-year, .small .leaf-month, .small .leaf-week { font-size: 0.9375rem; }
+
+    .split, .flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4.5rem; }
+    .cakes-grid, .contact-grid { gap: 4.5rem; }
+    .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 4.5rem; }
+    .faq { margin-top: 0.5rem; }
+    .contact-grid { align-items: center; }
+    .phones a { font-size: 2.25rem; min-height: 5.5rem; }
+  }
+</style>

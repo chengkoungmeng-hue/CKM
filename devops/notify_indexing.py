@@ -4,7 +4,6 @@ import os
 import re
 import subprocess
 import sys
-import glob
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -137,7 +136,7 @@ def urls_from_git_diff():
     """URLs touched by the most recent commit, for a hand-written edit.
 
     A content edit changes specific pages; submitting the whole inventory because one
-    article was reworded wastes IndexNow quota and dilutes the signal.
+    page was reworded wastes IndexNow quota and dilutes the signal.
     """
     try:
         out = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"],
@@ -145,34 +144,22 @@ def urls_from_git_diff():
     except Exception as e:
         print(f"Could not read the diff ({e}); falling back to the full inventory.")
         return None
+    # homeData.ts holds the phone numbers and Facebook pages of both businesses.
+    both = {"src/data/homeData.ts", "src/components/ContactStrip.astro"}
+    home = both | {"src/pages/index.astro", "src/data/landingData.ts"}
+    bakery = both | {"src/pages/tanghuot/index.astro", "src/components/MooncakePage.astro"}
     urls = []
-    for path in out.splitlines():
-        path = path.strip()
-        m = re.match(r"src/content/blog/(.+)\.mdx?$", path)
-        if m:
-            urls.append(f"{BASE_URL}/blog/{m.group(1)}/")
-        elif path == "src/pages/index.astro":
+    for path in map(str.strip, out.splitlines()):
+        if path in home:
             urls.append(f"{BASE_URL}/")
-    return urls or None
+        if path in bakery:
+            urls.append(f"{BASE_URL}/tanghuot/")
+    return list(dict.fromkeys(urls)) or None
 
 
 def full_inventory():
-    """Every canonical URL worth submitting: the homepage, the listing, the sub-brand page
-    and the articles."""
-    target_urls = [
-        f"{BASE_URL}/",
-        f"{BASE_URL}/blog/",
-        f"{BASE_URL}/tanghuot/"
-    ]
-
-    # Dynamically scan all blog post markdown files in src/content/blog/
-    blog_files = glob.glob("src/content/blog/*.md") + glob.glob("src/content/blog/*.mdx")
-    for b_path in sorted(blog_files):
-        b_name = os.path.basename(b_path)
-        slug = os.path.splitext(b_name)[0]
-        target_urls.append(f"{BASE_URL}/blog/{slug}/")
-
-    return list(dict.fromkeys(target_urls))
+    """Every canonical URL worth submitting: the homepage and the bakery page."""
+    return [f"{BASE_URL}/", f"{BASE_URL}/tanghuot/"]
 
 
 def main(argv=None):

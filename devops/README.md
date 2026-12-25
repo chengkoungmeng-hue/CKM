@@ -16,8 +16,8 @@ CI 一律從 repo 根目錄(`$GITHUB_WORKSPACE`)呼叫這些工具,沒有任何 
 
 | 檔案 | 用途 | 呼叫方式 |
 | :--- | :--- | :--- |
-| `check_content.py` | 內容閘門:高棉文字元完整性、`seoTitle` / `description` 渲染寬度預算、內鏈下限、開頭語重複上限、密鑰樣式掃描,以及 `public/_redirects` 依 Cloudflare 解析器規則的檢查(動態規則必須在檔尾、靜態 / 動態條數上限、行長、token 數、狀態碼、重複來源)。無外部相依,全樹掃描一秒內完成 | workflow `Content gate`(push / PR 觸及 `src/content/**`、`src/data/**`、`src/pages/**`、`public/llms*.txt`、`public/_redirects`、`devops/check_content.py` 時):`python devops/check_content.py --strict` |
-| `generate_llms_txt.py` | 由站內既有內容產生 `public/llms.txt` 與 `public/llms-full.txt`;`--check` 於檔案過期時非零退出 | workflow `Content gate` 只跑 `--check`(過期即紅燈);改了文章後要自己在本機重生:`python devops/generate_llms_txt.py` |
+| `check_content.py` | 內容閘門:掃描 `src/data`、`src/pages`、`src/layouts`、`src/components` 的文案(高棉文字元完整性、錯字、絕對化用語)、標題與描述的渲染寬度預算、不得出現地址、不得替業主承諾、不得連到 Telegram、不得連到已移除的路由、密鑰樣式掃描,以及 `public/_redirects` 依 Cloudflare 解析器規則的檢查(動態規則必須在檔尾、靜態 / 動態條數上限、行長、token 數、狀態碼、重複來源)。無外部相依,全樹掃描一秒內完成 | workflow `Content gate`(push / PR 觸及 `src/data/**`、`src/pages/**`、`src/layouts/**`、`src/components/**`、`public/llms*.txt`、`public/_redirects`、`devops/check_content.py` 時):`python devops/check_content.py --strict` |
+| `generate_llms_txt.py` | 由 `src/data/homeData.ts`、`landingData.ts` 與 `src/components/MooncakePage.astro` 產生 `public/llms.txt` 與 `public/llms-full.txt`;`--check` 於檔案過期時非零退出 | workflow `Content gate` 只跑 `--check`(過期即紅燈);改了文案後要自己在本機重生:`python devops/generate_llms_txt.py` |
 | `notify_indexing.py` | Cloudflare 邊緣快取清除、IndexNow 提交、Search Console sitemap 重送;可由 git diff 推導受影響 URL | workflow `Publish`(push / 手動):`python devops/notify_indexing.py --changed`(只看最後一個 commit);手動指定用 `--urls …` |
 | `gsc_query_report.py` | 拉取 Search Console 即時搜尋數據,網頁搜尋與 Google 圖片分開列(圖片自 2026-12-23 起)。無任何 fallback 值,API 失敗即非零退出;原始輸出寫入 `devops/reports/gsc_search_queries.json` | workflow `Search Report`(手動觸發;原每週一 cron `0 6 * * 1` 自 2026-11-14 起已註解):`python devops/gsc_query_report.py --days "$days"` |
 
@@ -34,20 +34,20 @@ CI 一律從 repo 根目錄(`$GITHUB_WORKSPACE`)呼叫這些工具,沒有任何 
 
 | 檔案 | 用途 | 呼叫方式 |
 | :--- | :--- | :--- |
-| `make_fb_posts.py` | 由本站既有內容（菜色、FAQ、`pulse_seeds.json` 的 66 個宴席題目）組裝 Facebook 貼文文案與生圖提示詞，輸出至 `--out` 指定的路徑（原本預設寫入已於 2026-08-30 刪除的 Central DevOps hub）。不呼叫模型 | `python devops/make_fb_posts.py --all --out <path>` |
-| `apply_internal_links.py` | 依 `src/data/internalLinks.json` 的宣告表,把文章內既有的精確錨點字串包成內鏈。冪等,錨點非唯一或位於標題 / 表格 / 既有連結內時拒絕寫入 | `python devops/apply_internal_links.py` 套用,`--check` 僅驗證 |
-| `fix_section_order.py` | 把 `## សេចក្តីសន្និដ្ឋាន`(結論)搬到 `## សំណួរដែលសួរញឹកញាប់`(FAQ)之後。純區塊搬移,寫入前驗證檔案行的多重集合不變 | `python devops/fix_section_order.py --check` 僅報告,不加參數則改寫 |
+| `make_fb_posts.py` | 由既有內容（菜色、`articles_archive/` 裡舊文章的 FAQ 與快答、`pulse_seeds.json` 的 66 個宴席題目）組裝 Facebook 貼文文案與生圖提示詞，輸出至 `--out` 指定的路徑（原本預設寫入已於 2026-08-30 刪除的 Central DevOps hub）。不呼叫模型 | `python devops/make_fb_posts.py --all --out <path>` |
 | `build_width_table.cjs` | 在真實瀏覽器量測每個 codepoint 的 advance width,產生 `devops/reports/khmer_width_table.json`,供更新 `check_content.py` 內嵌的寬度表 | `node devops/build_width_table.cjs`(需 playwright) |
 | `verify_a11y.cjs` | 以行程內 http server 服務 `dist/`,在真實瀏覽器驗證無障礙修正,截圖存 `devops/reports/skip_link.png` | 先 build,再 `node devops/verify_a11y.cjs` |
-| `playwright_audit.js` | 19 條路由 × 3 種視窗的 SEO / UX / UI 稽核,輸出 `devops/reports/audit_summary.json` | 先啟動本機站台(`http://localhost:4321`),再 `node devops/playwright_audit.js` |
-| `astro_full_browser_audit.js` | 8 條代表性路由 × 3 種視窗的瀏覽器全面稽核(含 JSON-LD 檢查),輸出 `devops/reports/astro_full_browser_audit_results.json` | 同上,`node devops/astro_full_browser_audit.js` |
+| `playwright_audit.js` | 5 條路由 × 3 種視窗的 SEO / UX / UI 稽核,輸出 `devops/reports/audit_summary.json` | 先啟動本機站台(`http://localhost:4321`),再 `node devops/playwright_audit.js` |
+| `astro_full_browser_audit.js` | 3 條路由 × 3 種視窗的瀏覽器全面稽核(含 JSON-LD 檢查),輸出 `devops/reports/astro_full_browser_audit_results.json` | 同上,`node devops/astro_full_browser_audit.js` |
 | `cloudflare_audit.js` | 讀取 Cloudflare zone 的 WAF / Cache / Speed 即時設定,輸出 `devops/reports/cloudflare_audit_summary.json`。唯讀 | `node devops/cloudflare_audit.js`(需 `CLOUDFLARE_API_TOKEN`,或 `.env`) |
 | `apply_cf_settings.py` | 以 Cloudflare API 套用 zone 設定與三個 ruleset phase | 視為意圖紀錄,**不建議執行**:每個 `put_ruleset_phase()` 都是 `PUT` 整組取代,會清掉自上次編輯後在 dashboard 新增的規則(見 `.agents/AGENTS.md` §16 [REGRESSION]) |
 | `scan_seo_issues.py` | 掃描 `src/` 找缺 `alt` 的圖片與 meta description 問題 | `python devops/scan_seo_issues.py`。內含硬編碼絕對路徑 `C:\Projects\CKM\src`,換機器需先改 |
-| `compress_images.py` | 把 `public/images` 內的 blog inline PNG 轉為 WebP 並同步更新 markdown 引用 | `python devops/compress_images.py`(需 Pillow) |
-| `fix_h1_tags.py` | 移除 blog markdown 內文的第一個 H1 | 一次性腳本。內含硬編碼絕對路徑 `c:\Projects\CKM\src\content\blog`,換機器需先改 |
 | `verify_redirects_live.py` | 對線上逐條驗證 `public/_redirects`:每條規則請求一次來源路徑(不跟隨轉址、帶瀏覽器 User-Agent),比對狀態碼與 `Location` 是否等於檔案所寫;動態規則以代表性路徑探測(`*` 代入 `probe-x/`)。任何不符即列出並非零退出。只用標準函式庫,全為 GET 唯讀。拿 `_redirects` 對 `dist/` 比對不算驗證:2026-11-14 兩道部署前檢查都通過,線上卻有 110 條回 404(`.agents/AGENTS.md` §3) | 每次部署了 `public/_redirects` 的改動之後:`python devops/verify_redirects_live.py`(`--base`、`--delay` 可調)。只能在部署後執行,不接進 CI 或 build |
 
+> 2026-12-25:15 篇文章從網站移除(`.agents/AGENTS.md` §14),文章專用的 `apply_internal_links.py`、
+> `fix_section_order.py`、`compress_images.py`、`fix_h1_tags.py` 一併刪除,最後版本在 commit `af631be`。
+> 文章原文與圖片收在 `devops/articles_archive/`,`make_fb_posts.py` 仍會讀。
+>
 > 2026-12-23:網站的 `/pulse/` 移除(`.agents/AGENTS.md` §15),它專用的 `fetch_catering_pulse.py`、
 > `render_pulse_card.py`(連同 `fonts/`)、`check_pulse_health.py`、`check_pulse_indexation.py`、
 > `takedown.py` 一併刪除,最後版本在 commit `8ed28cf`。更早的 `migrate_pulse_images.py` 已於

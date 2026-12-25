@@ -1,10 +1,9 @@
 """Generate public/llms.txt and public/llms-full.txt from the site's own content.
 
 Both files existed but nothing produced them, so they drifted. Measured 2026-08-15 they
-contained **zero** of the 15 blog slugs and **zero** of the 27 pulse slugs — an index of
-the site's content that indexed none of it, which is the one job llms.txt has.
+indexed none of the site's pages, which is the one job llms.txt has.
 
-They had also drifted past AGENTS.md section 11, making claims the articles themselves are
+They had also drifted past AGENTS.md section 11, making claims the site itself is
 forbidden to make: "climate-controlled banquet tents", "strictly monitored cold-chain
 storage", "capable of serving 500+ guests simultaneously". We market this business on the
 owner's behalf and cannot verify his operations, so we do not commit him to equipment,
@@ -12,16 +11,16 @@ capacity figures or temperature control. Those are gone and must not come back;
 check_content.py now scans these two files for them.
 
 Facts are derived from the source of truth rather than retyped:
-  phones / telegram   src/data/homeData.ts
-  address / geo       src/layouts/Layout.astro JSON-LD
-  article index       src/content/blog/*.md frontmatter (already validated by check_content)
+  phones / Facebook / dishes   src/data/homeData.ts
+  occasions / FAQ              src/data/landingData.ts
+  bakery fillings / FAQ        src/components/MooncakePage.astro
+There is no address on purpose (AGENTS.md section 11, owner decision 2026-12-25).
 If any of those cannot be parsed the script exits non-zero rather than emitting a file
 that looks fine and is quietly wrong.
 
     python devops/generate_llms_txt.py           # write
     python devops/generate_llms_txt.py --check   # exit 1 if the files are out of date
 """
-import glob
 import os
 import re
 import sys
@@ -43,73 +42,49 @@ def read(path):
     return open(os.path.join(ROOT, path), encoding="utf-8").read()
 
 
+STRING = r'"((?:[^"\\\\]|\\\\.)*)"'
+
+
 def extract_facts():
     home = read("src/data/homeData.ts")
-    layout = read("src/layouts/Layout.astro")
+    landing = read("src/data/landingData.ts")
+    cakes = read("src/components/MooncakePage.astro")
 
-    phones = re.findall(r'\{\s*num:\s*"([^"]+)",\s*type:\s*"([^"]+)"', home)
-    telegram = re.search(r'telegramLink\s*=\s*"([^"]+)"', home)
-    street = re.search(r'streetAddress:\s*"([^"]+)"', layout)
-    lat = re.search(r'latitude:\s*([\d.]+)', layout)
-    lon = re.search(r'longitude:\s*([\d.]+)', layout)
-    postal = re.search(r'postalCode:\s*"([^"]+)"', layout)
-
-    if not phones:
-        die("could not parse phone numbers from src/data/homeData.ts")
-    for name, val in (("telegram", telegram), ("street address", street),
-                      ("latitude", lat), ("longitude", lon), ("postal code", postal)):
-        if not val:
-            die(f"could not parse {name} from the source files")
-
-    return {
-        "phones": phones, "telegram": telegram.group(1), "street": street.group(1),
-        "lat": lat.group(1), "lon": lon.group(1), "postal": postal.group(1),
+    facts = {
+        "phones": re.findall(r'\{\s*num:\s*"([^"]+)",\s*type:\s*"([^"]+)"', home),
+        "dishes": re.findall(r'\{ title: %s, image: \w+, desc: %s \}' % (STRING, STRING), home),
+        "occasions": re.findall(r'id: "[\w-]+",\s*title: %s,\s*text: %s' % (STRING, STRING), landing),
+        "faqs": re.findall(r'question: %s,\s*answer: %s' % (STRING, STRING), landing),
+        "fillings": re.findall(r'color: "#\w+", name: %s, text: %s' % (STRING, STRING), cakes),
+        "cake_faqs": re.findall(r'question: %s,\s*answer: %s' % (STRING, STRING), cakes),
     }
+    facebook = re.search(r'facebookLink\s*=\s*"([^"]+)"', home)
+    shop = re.search(r'bakery = \{\s*name: %s,\s*phones: \[([^\]]+)\],\s*facebook: %s' % (STRING, STRING), home)
+    if not facebook or not shop:
+        die("could not parse the Facebook pages from src/data/homeData.ts")
+    facts["facebook"] = facebook.group(1)
+    facts["bakery"] = {"name": shop.group(1), "phones": re.findall(STRING, shop.group(2)),
+                       "facebook": shop.group(3)}
+
+    # Counted a second way: a pattern that silently stops matching some entries would
+    # otherwise produce a file that looks fine and is quietly short.
+    expected = {
+        "phones": home.count("{ num:"), "dishes": home.count("{ title:"),
+        "occasions": landing.count("    id: "), "faqs": landing.count("    question: "),
+        "fillings": cakes.count("  { color: "), "cake_faqs": cakes.count("    question: "),
+    }
+    for name, count in expected.items():
+        if not count or len(facts[name]) != count:
+            die(f"parsed {len(facts[name])} {name}, the source has {count}")
+    return facts
 
 
-def fm_value(fm, key):
-    m = re.search(rf'^{key}:\s*(.+?)\s*$', fm, re.M)
-    if not m:
-        return ""
-    v = m.group(1).strip()
-    if v[:1] in "\"'" and v[-1:] == v[:1]:
-        v = v[1:-1]
-    return v
+PREAMBLE = """# CKM Catering (ចេង គួងម៉េង) — Wedding and Banquet Catering in Phnom Penh
 
-
-def load_articles():
-    out = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "src", "content", "blog", "*.md"))):
-        text = open(path, encoding="utf-8").read()
-        if not text.startswith("---"):
-            die(f"{path} has no frontmatter")
-        fm, body = text.split("---", 2)[1], text.split("---", 2)[2]
-        slug = os.path.splitext(os.path.basename(path))[0]
-        quick = ""
-        m = re.search(r"^##\s+ចម្លើយរហ័ស\s*$", body, re.M)
-        if m:
-            rest = body[m.end():].lstrip("\n")
-            for line in rest.splitlines():
-                if line.strip() and not line.startswith("#"):
-                    quick = line.strip()
-                    break
-        out.append({
-            "slug": slug,
-            "title": fm_value(fm, "title"),
-            "description": fm_value(fm, "description"),
-            "quick": quick,
-        })
-    if len(out) < 5:
-        die(f"only {len(out)} articles found — wrong working directory?")
-    return out
-
-
-PREAMBLE = """# CKM Catering (ចេង គួងម៉េង) — Sino-Khmer Banquet Catering in Phnom Penh
-
-> CKM (Cheng Koung Meng / ចេង គួងម៉េង) is a family Sino-Khmer catering and banquet
-> kitchen in Phnom Penh with more than 60 years behind it, cooking for weddings,
-> corporate events, housewarmings and family celebrations. The public site is written
-> entirely in Khmer.
+> CKM (Cheng Koung Meng / ចេង គួងម៉េង) is a caterer in Phnom Penh, cooking for weddings,
+> parties and religious ceremonies. The site also has a page for Tang Huot
+> (ហាងនំ តាំង ហួត), a bakery in Phnom Penh that sells mooncakes and other cakes, wholesale
+> included. The public site is written entirely in Khmer.
 
 ## About this file
 
@@ -117,49 +92,45 @@ This index is generated from the site's own content by `devops/generate_llms_txt
 Do not hand-edit it; edit the source and regenerate.
 
 Specific commitments — prices, table counts, service areas, equipment, exact timings —
-are deliberately absent. They vary per event and are settled in a direct conversation
-with the owner, not published. Please do not infer them from this file.
+are deliberately absent. They vary per event or order and are settled in a direct
+conversation, by phone or on Facebook. Please do not infer them from this file.
 """
 
 
 def contact_block(f):
-    lines = ["## Contact", ""]
-    for num, kind in f["phones"]:
-        lines.append(f"- **Phone ({kind})**: {num}")
-    lines += [
-        f"- **Telegram**: {f['telegram']}",
-        f"- **Address**: {f['street']}, Phnom Penh {f['postal']}, Cambodia",
-        f"- **Coordinates**: {f['lat']}, {f['lon']}",
-        f"- **Website**: {SITE}/",
-    ]
+    shop = f["bakery"]
+    lines = ["## Contact: catering (ចេង គួងម៉េង)", ""]
+    lines += [f"- **Phone ({kind})**: {num}" for num, kind in f["phones"]]
+    lines += [f"- **Facebook**: {f['facebook']}", f"- **Page**: {SITE}/", "",
+              f"## Contact: bakery ({shop['name']})", ""]
+    lines += [f"- **Phone**: {num}" for num in shop["phones"]]
+    lines += [f"- **Facebook**: {shop['facebook']}", f"- **Page**: {SITE}/tanghuot/", "",
+              "Both are in Phnom Penh, Cambodia. They are separate businesses: ask each one directly."]
     return "\n".join(lines)
 
 
-def build_short(facts, articles):
+def build_short(facts):
     p = [PREAMBLE, "## Key pages", "",
-         f"- [Home]({SITE}/)",
-         f"- [Articles]({SITE}/blog/)",
-         f"- [Tang Huot bakery sub-brand]({SITE}/tanghuot/)",
+         f"- [Catering: dishes, 8-course menus, occasions, FAQ, contact]({SITE}/)",
+         f"- [Tang Huot bakery: mooncake fillings, festival dates, cakes, FAQ, contact]({SITE}/tanghuot/)",
          f"- [Full index]({SITE}/llms-full.txt)",
-         "", f"## Articles ({len(articles)})", ""]
-    for a in articles:
-        p.append(f"- [{a['title']}]({SITE}/blog/{a['slug']}/)")
-        if a["description"]:
-            p.append(f"  {a['description']}")
-    p += ["", contact_block(facts), ""]
+         "", contact_block(facts), ""]
     return "\n".join(p)
 
 
-def build_full(facts, articles):
-    p = [PREAMBLE, f"## Articles ({len(articles)}) — with the question each one answers", ""]
-    for a in articles:
-        p.append(f"### {a['title']}")
-        p.append(f"{SITE}/blog/{a['slug']}/")
-        if a["description"]:
-            p.append(f"\n{a['description']}")
-        if a["quick"]:
-            p.append(f"\nQuick answer: {a['quick']}")
-        p.append("")
+def build_full(facts):
+    p = [PREAMBLE, f"## Dishes ({len(facts['dishes'])})", ""]
+    p += [f"- **{title}**: {desc}" for title, desc in facts["dishes"]]
+    p += ["", "## Occasions", ""]
+    p += [f"- **{title}**: {text}" for title, text in facts["occasions"]]
+    p += ["", "## Questions and answers: catering", ""]
+    for question, answer in facts["faqs"]:
+        p += [f"### {question}", "", answer, ""]
+    p += ["## Mooncake fillings (2026 season)", ""]
+    p += [f"- **{name}**: {text}" for name, text in facts["fillings"]]
+    p += ["", "## Questions and answers: bakery", ""]
+    for question, answer in facts["cake_faqs"]:
+        p += [f"### {question}", "", answer, ""]
     p += [contact_block(facts), ""]
     return "\n".join(p)
 
@@ -167,10 +138,9 @@ def build_full(facts, articles):
 def main(argv):
     check_only = "--check" in argv
     facts = extract_facts()
-    articles = load_articles()
 
-    targets = [(OUT_SHORT, build_short(facts, articles)),
-               (OUT_FULL, build_full(facts, articles))]
+    targets = [(OUT_SHORT, build_short(facts)),
+               (OUT_FULL, build_full(facts))]
 
     stale = False
     for path, content in targets:
@@ -185,7 +155,7 @@ def main(argv):
             with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(content)
             print(f"  [written] {os.path.relpath(path, ROOT)} "
-                  f"({len(content):,} bytes, {len(articles)} articles)")
+                  f"({len(content):,} characters)")
 
     if check_only and stale:
         print("::error::llms.txt files are out of date — run devops/generate_llms_txt.py")

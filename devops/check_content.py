@@ -154,6 +154,15 @@ def check_doubled_words(path, text):
 MISSPELLINGS = {
     "ដើមីបី": "ដើម្បី",
     "គួចៀសវាង": "គួរចៀសវាង",
+    "បង្គោរមិក": "បង្គារមឹក",
+    # The first was guessed for the first version of the site. The second is on his own
+    # advertisement; his menu of 2025 has the dictionary word, and the page keeps to one.
+    "ក្រៅអង្គារ": "ក្រៅអង្គការ",
+    "ក្រៅអង្ការ": "ក្រៅអង្គការ",
+    # ជី is fertilizer, ជីរ is a herb. Five dish descriptions had the first until 2026-12-25.
+    "ជីអង្កាម": "ជីរអង្កាម",
+    "ជីក្រអូប": "ជីរក្រអូប",
+    "និងជី។": "និងជីរ។",
 }
 
 
@@ -213,42 +222,44 @@ def check_absolutes(path, text):
 
 # ---------------------------------------------------------------- rule 6
 
-# Article 12 embedded blog_01's inline image while its own blog_12 image sat
-# unreferenced. A NN-prefixed article must reference its own NN-prefixed image.
-def check_inline_image_number(path, text):
-    base = os.path.basename(path)
-    m = re.match(r"^(\d{2})-", base)
-    if not m:
-        return
-    n = m.group(1)
-    for im in re.finditer(r"/images/blog_(\d{2})_inline", text):
-        if im.group(1) != n:
-            err("wrong-inline-image", path, lineno(text, im.start()),
-                "article %s references blog_%s_inline (should be blog_%s_inline)"
-                % (n, im.group(1), n))
+# The owner asked for every street address to come off the site on 2026-12-25, and for no
+# promise about what he will do to be written on his behalf. Both lived in several places at
+# once: the address in the contact block, the JSON-LD, llms.txt and a FAQ answer; the
+# promises in a tasting article, a guarantee section, a "free of charge" line, tent rental
+# and service in the provinces.
+ADDRESS = [
+    (r"ផ្ទះលេខ", "street address"),
+    (r"streetAddress|postalCode|GeoCoordinates|hasMap", "address field in structured data"),
+    (r"\*\*(?:Address|Coordinates)\*\*", "address line in llms.txt"),
+]
+COMMITMENTS = [
+    (r"ភ្លក្ស", "food tasting"),
+    (r"ឥតគិតថ្លៃ", "something offered free of charge"),
+    (r"ធានាថា|ការធានា|យើងខ្ញុំធានា", "guarantee"),
+    (r"ខេត្ត", "service in the provinces"),
+    (r"ជួលរោង|តុបតែងទីតាំង", "tent rental or venue decoration"),
+    (r"បទពិសោធន៍", "years of experience (true, but the owner wants neutral copy)"),
+    (r"លំដាប់ខ្ពស់", "calling the business high-class"),
+    (r"គ្រប់ថ្ងៃ|តែងតែ", "a standing promise about daily work"),
+    (r"ខ្មែរ-ចិន|បែបចិន", "comparing Khmer and Chinese food"),
+]
+# Both pages exist to send people to the owners' phones and Facebook pages. Until 2026-12-25
+# every button said Telegram and pointed at a handle that is on neither owner's own page.
+CHANNELS = re.compile(r"https?://t\.me/")
 
 
-# ---------------------------------------------------------------- rule 7
-
-# Every article needs a real date. A missing one used to make [slug].astro emit
-# the BUILD date as datePublished, re-stamping evergreen posts on every deploy.
-REQUIRED_FM = ["title", "seoTitle", "description", "coverImage", "date", "authoritySignals"]
-
-
-def check_frontmatter(path, text):
-    m = re.match(r"^---\n(.*?)\n---", text, re.S)
-    if not m:
-        err("frontmatter", path, 1, "missing frontmatter block")
-        return
-    fm = m.group(1)
-    for key in REQUIRED_FM:
-        if not re.search(r"^%s:" % re.escape(key), fm, re.M):
-            err("frontmatter", path, 1, "missing required field %r" % key)
-    cov = re.search(r"^coverImage:\s*[\"']?(.+?)[\"']?\s*$", fm, re.M)
-    if cov:
-        p = os.path.normpath(os.path.join(os.path.dirname(path), cov.group(1)))
-        if not os.path.exists(p):
-            err("frontmatter", path, 1, "coverImage does not exist: %s" % cov.group(1))
+def check_owner_rules(path, text, commitments):
+    for pat, label in ADDRESS:
+        for m in re.finditer(pat, text):
+            err("address-published", path, lineno(text, m.start()),
+                "%s — AGENTS.md 11: no address anywhere on the site" % label)
+    for m in CHANNELS.finditer(text):
+        err("contact-channel", path, lineno(text, m.start()),
+            "Telegram link — AGENTS.md 11: the site leads to phone and Facebook only")
+    for pat, label in COMMITMENTS if commitments else ():
+        for m in re.finditer(pat, text):
+            err("owner-commitment", path, lineno(text, m.start()),
+                "%s — AGENTS.md 11: the owner settles this himself" % label)
 
 
 # ---------------------------------------------------------------- rule 7b
@@ -353,37 +364,10 @@ def display_width(s):
     return total
 
 
-# blog/[slug].astro passes `seoTitle || title` to the layout, which renders it as the
-# whole <title> with no brand suffix appended — so the budget is the full 60 units.
+# Layout.astro renders the title it is given with no brand suffix appended, so the budget
+# is the full 60 units.
 SEO_TITLE_MAX = 60.0
 DESCRIPTION_MAX = 155.0
-
-
-def check_length_budget(path, text):
-    m = re.match(r"^---\n(.*?)\n---", text, re.S)
-    if not m:
-        return
-    fm = m.group(1)
-
-    def field(k):
-        f = re.search(r"^%s:\s*(.*)$" % k, fm, re.M)
-        return f.group(1).strip().strip("\"'") if f else ""
-
-    serp_title = field("seoTitle") or field("title")
-    if serp_title:
-        w = display_width(serp_title)
-        if w > SEO_TITLE_MAX:
-            err("title-too-long", path, 1,
-                "SERP title is %.1f units (max %.0f); Google cuts the tail off: %s"
-                % (w, SEO_TITLE_MAX, serp_title))
-
-    desc = field("description")
-    if desc:
-        w = display_width(desc)
-        if w > DESCRIPTION_MAX:
-            err("description-too-long", path, 1,
-                "description is %.1f units (max %.0f); the snippet is truncated"
-                % (w, DESCRIPTION_MAX))
 
 
 # ---------------------------------------------------------------- rule 7b
@@ -391,9 +375,8 @@ def check_length_budget(path, text):
 # Astro page templates declare their own SERP strings as module-scope consts:
 #     const title = "..."
 #     const description = "..."
-# Those never passed through check_length_budget, which only reads markdown
-# frontmatter. Section 14 names this exact gap -- it is how "- CKM Premium
-# Catering" stayed live on the blog listing pages. Measured 2026-08-23 the hole
+# Until 2026-08-23 nothing measured them: the gate only read markdown frontmatter, which
+# is how "- CKM Premium Catering" stayed live on the blog listing pages. Measured 2026-08-23 the hole
 # was still open and two legal pages were over budget: /terms/ at 160.7 units and
 # /disclaimer/ at 176.6, the second already truncated with an ellipsis in the
 # rendered snippet. Adding src/pages/** to the CI workflow's paths would have
@@ -404,19 +387,22 @@ def check_length_budget(path, text):
 # a confidently wrong number is worse than a skip, and section 0 requires the
 # rendered dist/ HTML to be the final check either way.
 PAGE_CONST = re.compile(
-    r"""^const\s+(title|description)\s*=\s*(['"])(.*?)\2\s*;?\s*$""", re.M)
+    r"""^(?:const\s+(title|description)\s*=|\s+seo(Title|Desc):)\s*(['"])(.*?)\3\s*[;,]?\s*$""", re.M)
 
 
 def check_page_budgets():
     pages = sorted(glob.glob(os.path.join(ROOT, "src", "pages", "**", "*.astro"),
                              recursive=True))
+    # The bakery page is a component, with its strings in a `seo = { seoTitle, seoDesc }` map.
+    pages.append(os.path.join(ROOT, "src", "components", "MooncakePage.astro"))
     for path in pages:
         text = read(path)
         # Only the frontmatter fence carries module scope; the template below it
         # can contain the same words inside prose.
         head = text.split("---")[1] if text.startswith("---") else text
         for m in PAGE_CONST.finditer(head):
-            kind, value = m.group(1), m.group(3)
+            kind = "title" if (m.group(1) or m.group(2)).lower() == "title" else "description"
+            value = m.group(4)
             if not value.strip():
                 continue
             width = display_width(value)
@@ -425,7 +411,6 @@ def check_page_budgets():
                 err("page-%s-too-long" % kind, path, lineno(text, m.start()),
                     "%s is %.1f units (max %.0f); Google truncates it: %s"
                     % (kind, width, cap, value[:60]))
-            check_foreign_scripts(path, value)
 
 
 # ---------------------------------------------------------------- rule 8
@@ -494,18 +479,15 @@ def check_secrets():
 
 # ---------------------------------------------------------------- rule 9
 
-# The site is Khmer-only and the layout hardcodes baseLang="km". Any stray
-# /zh/ or /en/ link in content is a guaranteed redirect or 404.
-def check_dead_locale_links(path, text):
-    for m in re.finditer(r"\]\((/(?:zh|en)/[^)]*)\)", text):
-        err("dead-locale-link", path, lineno(text, m.start()),
-            "link to removed locale route: %s" % m.group(1))
+# Routes that no longer exist: the locales, the pulse section and the articles. Any link to
+# one of them is a guaranteed redirect or 404.
+def check_dead_links(path, text):
+    for m in re.finditer(r"""(?:href=["'{`]+|homeUrl\}|siteDomain\})/?(?:zh|en|blog|pulse)/""", text):
+        err("dead-link", path, lineno(text, m.start()),
+            "link to a removed route: %s" % m.group(0))
 
 
-# ---------------------------------------------------------------- main
-
-INTERNAL_LINK_FLOOR = 3
-BLOG_LINK = re.compile(r"\]\((/blog/[^)]*)\)")
+# ---------------------------------------------------------------- rule 10
 
 # AGENTS.md section 11 applies to everything published under this domain, not only to
 # article bodies. public/llms.txt and llms-full.txt had drifted into exactly the claims
@@ -533,6 +515,7 @@ def check_llms_txt():
                  "file is absent — run devops/generate_llms_txt.py")
             continue
         text = read(path)
+        check_owner_rules(path, text, True)
         for pat, label in LLMS_FORBIDDEN:
             m = re.search(pat, text, re.IGNORECASE)
             if m:
@@ -540,106 +523,50 @@ def check_llms_txt():
                     "%s — AGENTS.md 11 forbids committing the owner to this" % label)
 
 
-def check_internal_links(path, text):
-    """AGENTS.md section 14: at least three in-context links to other /blog/ articles.
-
-    [REGRESSION] Articles 13, 14 and 15 shipped with ZERO. No site authority reached them
-    and no reader continued from them, and nothing in the build noticed. Detecting this
-    is the durable half of the fix — the nine missing links were a one-off, but an
-    unchecked floor would let article 16 ship the same way.
-
-    Deliberately a check and not an injector: Khmer has no spaces between words, so a
-    keyword-matching injector has no word boundary to anchor to. Links are declared in
-    src/data/internalLinks.json and applied by exact string match instead.
-    """
-    body = text.split("---", 2)[2] if text.startswith("---") else text
-    self_slug = os.path.splitext(os.path.basename(path))[0]
-
-    links = []
-    for m in BLOG_LINK.finditer(body):
-        url = m.group(1)
-        line = body[:m.start()].count("\n") + 1
-        # A link to the article's own URL is not an internal link out.
-        if url.strip("/").endswith(self_slug):
-            continue
-        if not url.endswith("/"):
-            err("link-missing-slash", path, line,
-                "internal link %s must end in '/' or Cloudflare 301s it (AGENTS.md 3)" % url)
-        links.append(url)
-
-    if len(links) < INTERNAL_LINK_FLOOR:
-        err("too-few-internal-links", path, 1,
-            "%d in-context /blog/ link(s); AGENTS.md 14 requires at least %d. "
-            "Declare them in src/data/internalLinks.json and run "
-            "devops/apply_internal_links.py" % (len(links), INTERNAL_LINK_FLOOR))
-
-
 # ---------------------------------------------------------------- rule 11
 
-# Every article reads fine on its own. The failure only becomes visible on a search
-# results page, where ten of them sit in a column and open with the same words.
-#
-# Measured on this repo 2026-08-16: ELEVEN of fifteen descriptions opened with
-# `ស្វែងយល់ពី` ("learn about"), articles 01 through 11 — a contiguous block, which is
-# the signature of one batch generated with one instruction. Articles 12-15, written
-# later, each opened differently.
-#
-# A cap, not a cleanup. Sunder fixed the same defect by rewriting in batches and got
-# NINE new templates of five articles each, because the opening strategy was assigned
-# per batch instead of per article. Only a standing limit survives the next batch.
-#
-# Deliberately scoped to the description and the first prose paragraph. Headings are
-# exempt: AGENTS.md 14 REQUIRES `## សំណួរដែលសួរញឹកញាប់` and `## សេចក្តីសន្និដ្ឋាន` in
-# every article, so a cap applied to headings would fight the structure rule and lose.
-OPENER_CAP = 2
-# Ten codepoints is a phrase, not grammar. Khmer sentences legitimately share short
-# leading particles (`ការ`, `នៅ`); at ten the match is a reused construction.
-OPENER_PREFIX = 10
+# Until 2026-12-25 only the articles were scanned, so the Khmer copy in templates and data
+# files had never been checked: three dish names on the homepage were misspelled for months.
+# Now that the homepage is the whole catering site, that copy is what the gate reads.
+COPY_FILES = ["src/data/*.ts", "src/pages/**/*.astro", "src/layouts/*.astro",
+              "src/components/*.astro"]
+# Files where the text speaks for the catering business or the bakery. The legal pages are left out: they
+# say what is NOT guaranteed, in the same words.
+COMMITMENT_FILES = ("src/data/landingData.ts", "src/data/homeData.ts", "src/pages/index.astro",
+                    "src/layouts/Layout.astro", "src/components/MooncakePage.astro")
+# Registered names that legitimately contain Chinese.
+CJK_NAMES = ["陳發餅家", "陳發", "鍾光明"]
 
 
-def _first_prose(body):
-    for line in body.split("\n"):
-        s = line.strip()
-        if not s or s.startswith(("#", "!", ">", "|", "-", "*", "<")):
-            continue
-        return s
-    return ""
+def _blank(text):
+    """Same length and line breaks, so reported line numbers stay right."""
+    return re.sub(r"[^\n]", " ", text)
 
 
-def check_opener_variety(articles):
-    """articles: list of (path, text). Cross-file, so it cannot live in the per-file loop."""
-    buckets = {"seoTitle": {}, "description": {}, "body opening": {}}
-    for path, text in articles:
-        m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
-        if not m:
-            continue
-        fm, body = m.group(1), m.group(2)
+def visible_copy(text):
+    """The source with comments and registered Chinese names blanked out."""
+    for pat in (r"/\*.*?\*/", r"<!--.*?-->", r"(?<![:\"'`/\w])//[^\n]*"):
+        text = re.sub(pat, lambda m: _blank(m.group(0)), text, flags=re.S)
+    for name in CJK_NAMES:
+        text = text.replace(name, _blank(name))
+    return text
 
-        def fmfield(k):
-            f = re.search(r"^%s:\s*(.*)$" % k, fm, re.M)
-            return f.group(1).strip().strip("\"'") if f else ""
 
-        fields = {
-            # The title is the bold blue line, so a shared title opener is the most
-            # visible repetition of the three. Four of fifteen opened `របៀបជ្រើសរើស`.
-            "seoTitle": fmfield("seoTitle") or fmfield("title"),
-            "description": fmfield("description"),
-            "body opening": _first_prose(body),
-        }
-        for kind, value in fields.items():
-            if len(value) < OPENER_PREFIX:
-                continue
-            buckets[kind].setdefault(value[:OPENER_PREFIX], []).append(path)
-
-    for kind, groups in buckets.items():
-        for prefix, paths in sorted(groups.items()):
-            if len(paths) <= OPENER_CAP:
-                continue
-            names = ", ".join(os.path.basename(p)[:2] for p in sorted(paths))
-            for p in sorted(paths):
-                err("repeated-opener", p, 1,
-                    "%s opens with %r, shared by %d articles (max %d) — %s"
-                    % (kind, prefix, len(paths), OPENER_CAP, names))
+def check_copy():
+    paths = sorted({p for pat in COPY_FILES
+                    for p in glob.glob(os.path.join(ROOT, *pat.split("/")), recursive=True)})
+    for path in paths:
+        rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        text = visible_copy(read(path))
+        check_foreign_scripts(path, text)
+        check_khmer_clusters(path, text)
+        check_doubled_words(path, text)
+        check_misspellings(path, text)
+        check_hard_specs(path, text)
+        check_absolutes(path, text)
+        check_owner_rules(path, text, rel in COMMITMENT_FILES)
+        check_dead_links(path, text)
+    return len(paths)
 
 
 # ---------------------------------------------------------------- rule 12
@@ -725,28 +652,11 @@ def check_redirects(path=REDIRECTS_FILE):
 def main():
     strict = "--strict" in sys.argv
 
-    articles = sorted(glob.glob(os.path.join(ROOT, "src", "content", "blog", "*.md")))
-    if not articles:
-        print("no articles found — wrong working directory?")
+    checked = check_copy()
+    if checked < 5:
+        print("only %d copy files found — wrong working directory?" % checked)
         return 1
 
-    loaded = []
-    for path in articles:
-        text = read(path)
-        loaded.append((path, text))
-        check_length_budget(path, text)
-        check_foreign_scripts(path, text)
-        check_khmer_clusters(path, text)
-        check_doubled_words(path, text)
-        check_misspellings(path, text)
-        check_hard_specs(path, text)
-        check_absolutes(path, text)
-        check_inline_image_number(path, text)
-        check_frontmatter(path, text)
-        check_dead_locale_links(path, text)
-        check_internal_links(path, text)
-
-    check_opener_variety(loaded)
     check_page_budgets()
     check_llms_txt()
     check_redirects()
@@ -759,8 +669,8 @@ def main():
         for rule, path, line, msg in items:
             print("  [%-20s] %s:%s  %s" % (rule, path, line, msg))
 
-    print("\n%d articles checked | %d errors | %d warnings"
-          % (len(articles), len(ERRORS), len(WARNINGS)))
+    print("\n%d files of copy checked | %d errors | %d warnings"
+          % (checked, len(ERRORS), len(WARNINGS)))
 
     if ERRORS and strict:
         return 1

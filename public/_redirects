@@ -2,19 +2,46 @@
 /zh    /  301
 /en    /  301
 
-# Page 1 of the paginated blog listing duplicated the listing itself, self-canonical and
-# in the sitemap; the 2026-10-08 checkup found it indexed by Google. The [page] route no
-# longer emits page 1, so these send the indexed URL to the real page.
-/blog/page/1/  /blog/  301
-/blog/page/1   /blog/  301
+# The bakery's old share picture printed the shop's name wrong. Posts that still point at it
+# get the corrected one.
+/th-image.jpg  /tang-huot-share.jpg  301
 
-# Article slugs deleted in 90b9a98 (2026-07-04) with no redirect; Google was still
-# crawling both 404s in 2026-08. Old 04 covered the same topic as the new 04. Old 02
-# (menus for guests of every age) has no successor, so it goes to the listing.
-/blog/04-temperature-flavor-consistency/  /blog/04-hygiene-and-temperature-control/  301
-/blog/04-temperature-flavor-consistency   /blog/04-hygiene-and-temperature-control/  301
-/blog/02-khmer-chinese-fusion/  /blog/  301
-/blog/02-khmer-chinese-fusion   /blog/  301
+# The caterer's old share picture was a generated ballroom, not one of his events.
+/open-graph.png  /ckm-share.jpg  301
+
+# The 15 articles were taken off the site on 2026-12-25 (AGENTS.md section 14). An old URL is
+# redirected only where the homepage now really covers its topic, to the section that does.
+# Google ignores the fragment and sees one page; the fragment is for the reader.
+/blog/  /  301
+/blog   /  301
+/blog/page/1/  /  301
+/blog/page/1   /  301
+/blog/page/2/  /  301
+/blog/page/2   /  301
+/blog/01-traditional-8-course-wedding-menu/  /#menu  301
+/blog/01-traditional-8-course-wedding-menu   /#menu  301
+/blog/02-khmer-chinese-fusion/  /#menu  301
+/blog/02-khmer-chinese-fusion   /#menu  301
+/blog/05-corporate-private-catering/  /#party  301
+/blog/05-corporate-private-catering   /#party  301
+/blog/06-signature-dishes/  /#gallery  301
+/blog/06-signature-dishes   /#gallery  301
+/blog/07-housewarming-catering-setup/  /#housewarming  301
+/blog/07-housewarming-catering-setup   /#housewarming  301
+/blog/10-60-years-chef-experience/  /#about  301
+/blog/10-60-years-chef-experience   /#about  301
+/blog/11-choosing-packages/  /#faq  301
+/blog/11-choosing-packages   /#faq  301
+/blog/13-master-chef-catering-secrets/  /#faq  301
+/blog/13-master-chef-catering-secrets   /#faq  301
+/blog/14-phnom-penh-master-chef-team/  /#about  301
+/blog/14-phnom-penh-master-chef-team   /#about  301
+/blog/15-luxury-abalone-banquet-soup/  /#menu  301
+/blog/15-luxury-abalone-banquet-soup   /#menu  301
+
+# Articles 02 (budget), 03 (tasting), 04 (temperature control), 08 (table service),
+# 09 (tents) and 12 (industry trends) have NO rule on purpose: nothing on the site covers
+# those topics any more, so they must return 404, for the same reason as /pulse/ below.
 
 # There are deliberately NO rules for /pulse/. The section was removed on 2026-12-23
 # (AGENTS.md section 15) and every URL that lived under it must return 404. Google's Page

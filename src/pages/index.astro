@@ -1,250 +1,169 @@
 ---
-// src/pages/index.astro — Khmer homepage
+// src/pages/index.astro — the whole catering site on one page (2026-12-25)
 //
-// Layout rationale (2026-08-14 rebuild):
-//  - The page used to be six interchangeable slabs: py-20, centred heading, grid.
-//    Section rhythm now varies, and only some headers are centred, so the eye has
-//    somewhere to go.
-//  - Put the dishes immediately after the hero. The service summary follows
-//    the gallery so the first two plates can be seen on a phone at 375x812.
-//  - `tracking-widest` has been stripped from every Khmer string. Khmer is a
-//    clustered script — letter-spacing separates a base consonant from its
-//    subscript and diacritics and makes the text harder to read, not airier.
-//  - The dead `.reveal` classes are gone. They were scoped to Layout.astro and
-//    never matched anything here, and no observer ever added `.active`.
+//  - The articles are gone (AGENTS.md section 14). What they said that a searcher can use
+//    lives here, in src/data/landingData.ts, and the old URLs whose topic is covered are
+//    redirected to the matching section in public/_redirects.
+//  - Describe the food and the occasion, never what the owner will do (section 11).
+//  - The page exists to send people to the owner's phone and Facebook. Those are the only
+//    two buttons: hero and strips on desktop, the shared call bar below 1024px.
+//  - No street address anywhere on the site, by owner decision (section 11).
+//  - Put the dishes immediately after the hero, so the first plate and its name are on the
+//    first screen of a phone at 375x812.
+//  - No `tracking-*` on Khmer strings. Khmer is a clustered script — letter-spacing
+//    separates a base consonant from its subscript and diacritics.
+//
+// Look: a banquet table with a red cloth, seen from above. Red and gold are the colours of
+// the owner's sign, the gold-ringed discs are how his Facebook cover shows his food, and the
+// white card is the printed menu his photographs show on the tables. Discs are for single
+// plates; a whole table and a printed card stay rectangular. Every photograph is his own (section 6 lists the posts).
 import Layout from '../layouts/Layout.astro';
 import { Image, Picture } from 'astro:assets';
-import { Send, Utensils, Building2, Zap, Award, Clock, Sparkles, ChevronRight, ArrowDown } from '@lucide/astro';
-
-import { getCollection } from 'astro:content';
+import { Phone, ChevronRight, ChevronDown, ArrowDown } from '@lucide/astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import FacebookGlyph from '../components/FacebookGlyph.astro';
 
 import {
-  telegramLink,
   facebookLink,
-  heroImageRelative,
+  intlPhone,
+  logo,
+  mainPhone,
   phoneNumbers,
   menuItems,
   siteDomain
 } from '../data/homeData';
+import { menuCard, menu2025, menusCompared, menuStages, occasions, facebookPosts, beforeContact, tableGuide, faqs } from '../data/landingData';
+import imgHotSoup from '../assets/images/home/mhob-kar-hot-soup.webp';
+import imgSoupTable from '../assets/images/home/mhob-kar-soup-table.webp';
+import imgTable from '../assets/images/home/mhob-kar-starters-on-table.webp';
+import imgFish from '../assets/images/home/trey-tokke-chou-em.webp';
+import imgCardStarter from '../assets/images/home/menu-card-starter.webp';
+import imgCardBeef from '../assets/images/home/menu-card-phlea-sach-ko.webp';
+import imgCardRoast from '../assets/images/home/menu-card-roast.webp';
+import imgCardTaro from '../assets/images/home/menu-card-taro-dessert.webp';
+import imgCard2025 from '../assets/images/home/menu-card-2025.webp';
+import imgMooncake from '../assets/images/tanghuot/nom-sen-preah-khae-salted-yolk.webp';
 
-const menuImagesGlob = import.meta.glob<{ default: ImageMetadata }>('../assets/processed_images_ai/menu-*.png', { eager: true });
-// Pair photos with names before moving the roast next to the gold platter.
-// Resolve by number so one missing file cannot shift every subsequent caption.
-const dishes = menuItems.km.map((item, index) => {
-  const number = String(index + 1).padStart(2, '0');
-  const photo = menuImagesGlob[`../assets/processed_images_ai/menu-${number}.png`];
-  if (!photo) throw new Error(`Missing photo for menu-${number}`);
-  return { ...item, image: photo.default };
-});
-const [roast] = dishes.splice(4, 1);
-dishes.splice(1, 0, roast);
-const dishGroups = [dishes.slice(0, 6), dishes.slice(6)];
+const title = "សេវាកម្មម្ហូបការ ភ្នំពេញ | មុខម្ហូបការ | ចេង គួងម៉េង (CKM)";
+const description = "ម្ហូបការនៅភ្នំពេញ ដោយចុងភៅ ចេង គួងម៉េង សម្រាប់ពិធីមង្គលការ ពិធីជប់លៀង និងពិធីបុណ្យផ្សេងៗ។ មើលមុខម្ហូបការ និងម៉ឺនុយ ៨ មុខ។ ទូរស័ព្ទ 011 827 782។";
 
-const allPostsRaw = await getCollection('blog', ({ id }) => !id.includes('/'));
-const allPosts = [...allPostsRaw].sort((a, b) => b.id.localeCompare(a.id));
+const dishGroups = [menuItems.km.slice(0, 6), menuItems.km.slice(6)];
 
-const featuredPosts = allPosts.filter(post => post.data.featured);
-const otherPosts = allPosts.filter(post => !post.data.featured);
-const recentPosts = [...featuredPosts, ...otherPosts].slice(0, 3);
+// The four courses of the printed card whose photographs were in the same post.
+const cardPlates = [
+  { n: 1, no: "១", name: "ម្ហូបក្លែម", image: imgCardStarter, alt: "ម្ហូបក្លែម មានសាច់មាន់ និងបន្លែ" },
+  { n: 2, no: "២", name: "ភ្លាសាច់គោ", image: imgCardBeef, alt: "ភ្លាសាច់គោ មានជីរអង្កាម និងក្រូច" },
+  { n: 3, no: "៣", name: "ជ្រូកខ្វៃ និងទាខ្វៃ", image: imgCardRoast, alt: "ជ្រូកខ្វៃ និងទាខ្វៃ នៅលើថាសពណ៌មាស" },
+  { n: 8, no: "៨", name: "បង្អែមត្រាវកូរ", image: imgCardTaro, alt: "បង្អែមត្រាវកូរ" },
+];
 
-// The 16 signature dishes as a schema.org Menu.
-//
-// homeData.ts has carried a written Khmer description for every dish since the data
-// file was created, and none of them was ever rendered: index.astro read `title` for
-// the tile caption and `alt` for the image, and nothing read `desc`. Measured against
-// the built dist/index.html on 2026-08-23: 0 of 16 present anywhere on the page.
-//
-// They are not being added to the tiles. The grid is squares, two-across on mobile, and
-// the descriptions run 69 to 117 codepoints -- a caption that long turns the gallery into
-// a wall of text, and the owner's brief for this page is that it has to look good first.
-// A Menu node costs no pixels and is what an assistant reads when someone asks what this
-// caterer serves.
-//
-// All 16 were put through check_foreign_scripts, check_khmer_clusters,
-// check_doubled_words, check_absolutes and check_hard_specs before being exposed:
-// 0 errors, 0 warnings. check_content.py does not scan .ts files, so that had never
-// happened before.
+// The dishes as a schema.org Menu, in the same order and with the same words as the
+// visible list of courses below.
 const menuSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Menu",
   "@id": `${siteDomain}/#menu`,
-  name: "មុខម្ហូបការប្រចាំតុរបស់យើងខ្ញុំ",
+  name: "មុខម្ហូបការ",
   inLanguage: "km-KH",
-  url: `${siteDomain}/#gallery`,
-  hasMenuSection: [{
+  url: `${siteDomain}/#menu`,
+  hasMenuSection: menuStages.map((stage) => ({
     "@type": "MenuSection",
-    name: "មុខម្ហូបប្រចាំតុ",
-    hasMenuItem: dishes.map((item) => ({
+    name: stage.title,
+    hasMenuItem: stage.dishes.map((dish) => ({
       "@type": "MenuItem",
-      name: item.title,
-      ...(item.desc ? { description: item.desc } : {}),
+      name: dish.title,
+      description: dish.desc,
     })),
-  }],
+  })),
 });
 
 const faqSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "តើម៉ឺនុយម្ហូបការ អាចកែសម្រួលតាមតម្រូវការរបស់លោកអ្នកបានទេ?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "បាទ/ចាស បានទាំងស្រុង។ ម៉ឺនុយនីមួយៗត្រូវបានរៀបចំតាមតម្រូវការជាក់លាក់របស់ម្ចាស់កម្មវិធី ព្រោះជម្រើសវត្ថុធាតុដើម ដូចជាកម្រិតប៉ាវហឺ ប្រភេទត្រី ឬបង្កង ព្រមទាំងចំនួនតុ និងទីតាំងកម្មវិធី សុទ្ធតែធ្វើឱ្យម៉ឺនុយខុសៗគ្នា។ សូមប្រាប់យើងខ្ញុំពីចំនួនតុ កាលបរិច្ឆេទ និងទីតាំង យើងខ្ញុំនឹងរៀបចំម៉ឺនុយលម្អិតជូនលោកអ្នក។"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "តើ CKM មានសេវាជួលរោងការ និងតុបតែងទីតាំងកម្មវិធីដែរឬទេ?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "បាទ/ចាស! ក្រៅពីសេវាកម្មចម្អិនម្ហូប យើងខ្ញុំមានសេវាកម្មរៀបចំទីតាំង ជួលរោង និងរៀបចំប្រព័ន្ធភ្លើង និងតុបតែងទីតាំងកម្មវិធីឱ្យបានស្អាត និងរៀបរយ។"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "តើ CKM ទទួលរៀបចំកម្មវិធីអ្វីខ្លះនៅភ្នំពេញ និងតាមខេត្ត?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "យើងខ្ញុំទទួលរៀបចំពិធីសារពាង្គការមង្គលការ ពិធីជប់លៀងឡើងផ្ទះថ្មី ពិធីបុណ្យ ពិធីជប់លៀងក្រុមហ៊ុន និងអាហារប៊ូហ្វេ ទាំងនៅក្នុងរាជធានីភ្នំពេញ និងបណ្តាខេត្តនានា។"
-      }
-    }
-  ]
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
 });
 ---
 <!--
-  Title/description ordering is driven by measured GSC data (2026-05-15→08-12, see
-  devops/gsc_query_report.py). The brand name used to lead the title; for the only
-  query with real volume — `ម្ហូបការ`, 240 impressions / position 3.95 — that spent
-  the most valuable characters in the SERP on a name nobody searched. Keyword first,
-  brand last, so truncation eats the brand and not the term.
-  `ចុងភៅ` was dropped on purpose: 240 impressions and 0 clicks across the whole
-  `ចុងភៅ` / `រូបចុងភៅ` / `logo ចុងភៅ` cluster — it is image-and-logo intent, not
-  buying intent, and it collapsed to 5 impressions in the last 28 days.
-  The description is kept under 155 DISPLAY UNITS, not 155 characters. Layout.astro's
-  truncateKhmer is a cluster-safety net that counts codepoints, and a 150-codepoint
-  Khmer line measures ~156 units — it would sail through the net and still be cut by
-  Google. devops/check_content.py measures the real thing; keep this line under it.
-  The old description was 200+ chars and shipped cut mid-word ("ស៊ុ...").
+  Title/description ordering is driven by measured GSC data (AGENTS.md section 18).
+  Keyword first, brand last, so truncation eats the brand and not the term. `ម្ហូបការ` is
+  the only term with real volume; `មុខម្ហូបការ` was the best-performing one in the 90 days
+  to 2026-12-23 and used to land on an article that is now part of this page. `ចុងភៅ` is
+  left out of the title on purpose: that cluster is image-and-logo intent.
+  devops/check_content.py measures both constants in rendered width.
 -->
-<Layout title="សេវាកម្មម្ហូបការ ភ្នំពេញ | ៦០ ឆ្នាំ | ចេង គួងម៉េង (CKM)" description="សេវាកម្មម្ហូបការមង្គលការនៅភ្នំពេញ និងខេត្ត ដោយ ចេង គួងម៉េង។ មានម៉ឺនុយ ៨ មុខប្រពៃណី កូនជ្រូកខ្វៃ និងស៊ុបប៉ាវហឺ ព្រមទាំងសេវាកម្មរៀបចំទីតាំង។" lang="km-KH">
+<Layout title={title} description={description} lang="km-KH">
   <script type="application/ld+json" is:inline set:html={faqSchema}></script>
   <script type="application/ld+json" is:inline set:html={menuSchema}></script>
 
-  <style>
-    .font-km-serif { font-family: 'Hanuman', serif; }
-    /* Khmer body text uses the system fallback on purpose -- section 8: it costs 0 CLS
-       and gives instant LCP, and only Hanuman is self-hosted. This rule used to name
-       'Kantumruy Pro', which has no @font-face anywhere in the repository, so it
-       silently fell through to sans-serif exactly as written below. Removing the
-       phantom name changes nothing a visitor sees and stops the declaration from
-       claiming a font the site does not ship. */
-    .font-km-sans { font-family: sans-serif; }
+  <article class="feast">
 
-    /* A hairline in champagne reads as deliberate; a slate-200 border reads as a
-       default. Used to open every section instead of a full-width divider. */
-    .rule-gold {
-      width: 3rem;
-      height: 1px;
-      background: linear-gradient(90deg, #C5A059, rgba(197,160,89,0));
-    }
-    /* Khmer needs generous leading — the subscripts sit well below the baseline
-       and collide with the line above at anything tighter than ~1.7. */
-    .lead-km { line-height: 1.9; }
-    /* Every eyebrow on this page is Khmer, so it gets NO letter-spacing — the same
-       rule that removed tracking-widest from the body copy applies here. Khmer has
-       no letter case either, so uppercase would be a no-op. The label reads as a
-       label through size and weight instead. */
-    .eyebrow {
-      font-size: 0.6875rem;
-      font-weight: 700;
-    }
-    @media (min-width: 768px) {
-      .eyebrow { font-size: 0.75rem; }
-    }
-    /* Keep the canopy lit above the copy on phones, and the tables lit on the right
-       on desktop. The text sits on the dark portion at either width. */
-    .hero-shade {
-      background: linear-gradient(transparent 3%, rgb(23 23 23 / 6%) 15%, rgb(23 23 23 / 86%) 40%, #171717 74%);
-    }
-    @media (min-width: 1024px) {
-      .hero-shade {
-        background: linear-gradient(90deg, #171717 22%, rgb(23 23 23 / 95%) 29%, rgb(23 23 23 / 77%) 42%, rgb(23 23 23 / 5%) 66%);
-      }
-    }
-  </style>
-
-  <article class="w-full">
-
-    <!-- On phones the contact bar is always visible. Use the hero for the two
-         questions people can answer before calling: dishes and process. -->
-    <header class="relative overflow-hidden bg-onyx text-pearl">
-      <Image src={heroImageRelative} format="avif" quality={68} alt="ទិដ្ឋភាពរៀបចំម្ហូបការដោយក្រុមចុងភៅ CKM" width={1920} height={1080} widths={[400, 768, 1200, 1920]} sizes="(min-width: 1024px) 78vw, 100vw" class="absolute top-0 right-0 w-full h-[74%] lg:w-[78%] lg:h-full object-cover object-[50%_40%] lg:object-[50%_54%]" fetchpriority="high" loading="eager" decoding="sync" />
-      <div class="hero-shade absolute inset-0"></div>
-
-      <div class="relative max-w-7xl mx-auto px-5 pt-[clamp(118px,34vw,235px)] pb-[23px] lg:px-6 lg:py-[clamp(70px,7.7vw,130px)]">
-        <p class="flex items-center gap-2.5 font-km-sans font-semibold text-[#E5C378] text-[13px] lg:text-[15px] leading-[1.7]">
-          <span class="w-6 h-px bg-champagne"></span>ភ្នំពេញ · បទពិសោធន៍ ៦០ ឆ្នាំ
-        </p>
-        <h1 class="text-[clamp(26px,7.7vw,32px)] lg:text-[clamp(38px,3.7vw,55px)] leading-[1.52] font-km-serif font-bold text-white mt-1.5 mb-2.5 lg:mt-3 lg:mb-3.5">
-          ក្រុមចុងភៅ ចេង គួងម៉េង
+    <!-- ── The table ── On phones the call bar is always on screen, so the two buttons
+         here lead to the dishes and the menu; on desktop they are the phone and Facebook. -->
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="plate plate-main">
+          <Picture src={imgTable} alt="ម្ហូបក្លែមច្រើនមុខ ក្នុងចានគែមមាស នៅលើតុភ្ញៀវ" formats={['avif']} fallbackFormat="webp" quality={45} widths={[360, 480, 600, 681]} sizes="(min-width: 1024px) min(48vw, 43rem), min(74vw, 28rem)" loading="eager" fetchpriority="high" decoding="async" />
+        </div>
+        <div class="plate plate-side">
+          <Picture src={imgFish} alt="ត្រីតុកកែជូរអែមទាំងមូល មានបន្លែ និងជីរ" width={491} height={491} fit="cover" position="right" formats={['avif']} fallbackFormat="webp" quality={50} widths={[160, 280, 420, 491]} sizes="(min-width: 1024px) 17rem, 9rem" loading="eager" decoding="async" />
+        </div>
+        <h1>
+          <span class="hero-title">ម្ហូបការ</span>{' '}
+          <span class="hero-who">ចុងភៅ ចេង គួងម៉េង · <span class="whole">ភ្នំពេញ</span></span>
         </h1>
-        <p class="max-w-xl lg:max-w-[min(39vw,520px)] font-km-sans text-[15px] leading-[1.85] lg:text-lg lg:leading-[1.95]">
-          រៀបចំម្ហូបការប្រពៃណីខ្មែរ-ចិន សម្រាប់ពិធីមង្គលការ ពិធីឡើងផ្ទះថ្មី និងកម្មវិធីក្រុមហ៊ុន ទាំងក្នុងភ្នំពេញ និងតាមខេត្ត។
-        </p>
-        <div class="flex flex-wrap items-center gap-4 min-[356px]:gap-6 lg:gap-3.5 mt-4 lg:mt-8 font-km-sans text-[15px] lg:text-base">
-          <a href="#gallery" class="inline-flex items-center justify-center gap-2.5 bg-champagne hover:bg-[#d6b76c] text-onyx px-[19px] lg:px-6 min-h-[46px] lg:min-h-[54px] rounded-sm font-bold transition-colors">
-            មើលមុខម្ហូប <ArrowDown class="w-[18px] h-[18px]" stroke-width={2} />
-          </a>
-          <a href="#process" class="inline-flex lg:hidden items-center justify-center gap-2 min-h-[46px]">
-            ដំណើរការ <ChevronRight class="w-4 h-4 text-champagne" stroke-width={2} />
-          </a>
-          <a href={telegramLink} target="_blank" rel="noopener noreferrer" class="hidden lg:inline-flex items-center justify-center gap-2.5 border border-champagne hover:bg-white/10 text-white px-6 min-h-[54px] rounded-sm transition-colors">
-            <Send class="w-[18px] h-[18px] text-champagne" stroke-width={1.75} />
-            ផ្ញើសារតាមតេឡេក្រាម
-          </a>
+        <div class="hero-copy">
+          <p>ទទួលធ្វើម្ហូបសម្រាប់<span class="whole">ពិធីមង្គលការ</span>{' '}<span class="whole">ពិធីជប់លៀង</span>{' '}<span class="whole">និងពិធីបុណ្យផ្សេងៗ។</span></p>
+          <div class="actions flex lg:hidden">
+            <a class="btn btn-gold" href="#gallery">មើលមុខម្ហូប <ArrowDown class="w-[18px] h-[18px]" stroke-width={2} /></a>
+            <a class="btn btn-plain" href="#menu">ម៉ឺនុយ ៨ មុខ <ChevronRight class="w-4 h-4" stroke-width={2} /></a>
+          </div>
+          <div class="actions hidden lg:flex">
+            <a class="btn btn-gold tabular-nums" href={`tel:${intlPhone(mainPhone)}`}><Phone class="w-[18px] h-[18px]" stroke-width={1.75} /> {mainPhone}</a>
+            <a class="btn btn-line" href={facebookLink} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> ហ្វេសប៊ុក</a>
+          </div>
         </div>
       </div>
     </header>
 
-    <section id="gallery" class="scroll-mt-16 lg:scroll-mt-20 pt-6 pb-10 lg:pt-12 lg:pb-20 bg-pearl">
-      <div class="max-w-7xl mx-auto px-5 lg:px-6">
+    <!-- ── Dishes ── -->
+    <section id="gallery" class="band first">
+      <div class="wrap">
         <div class="lg:flex lg:items-center lg:justify-between lg:gap-6 mb-2.5 lg:mb-7">
-          <h2 class="text-[22px] lg:text-[32px] font-km-serif font-bold text-onyx leading-relaxed">មុខម្ហូបការប្រចាំតុរបស់យើងខ្ញុំ</h2>
-          <a href="/blog/01-traditional-8-course-wedding-menu/" class="inline-flex items-center gap-2 min-h-11 text-champagne-dark hover:text-onyx transition-colors font-km-sans font-semibold text-sm lg:text-base">
-            ម៉ឺនុយម្ហូបការ ៨ មុខប្រពៃណីខ្មែរ <ChevronRight class="w-4 h-4 shrink-0" stroke-width={2} />
-          </a>
+          <h2>មុខម្ហូបការរបស់យើងខ្ញុំ</h2>
+          <a class="more more-top" href="#menu">ម៉ឺនុយម្ហូបការ ៨ មុខ <ChevronRight class="w-4 h-4 shrink-0" stroke-width={2} /></a>
         </div>
 
-        {/* Native disclosure keeps the other ten dishes in the HTML, available
-            without JavaScript, without fetching all 16 as the gallery moves up. */}
+        {/* Native disclosure keeps the other nine dishes in the HTML, available
+            without JavaScript, without fetching all 15 as the gallery moves up. */}
         {dishGroups.map((dishes, group) => {
           const Container = group === 0 ? 'div' : 'details';
           return (
             <Container class={group === 0 ? '' : 'group/dishes mt-5 lg:mt-8'}>
               {group === 1 && (
-                <summary class="flex items-center justify-center gap-2 px-4 py-3 mx-auto w-fit cursor-pointer list-none rounded-sm border border-champagne-dark text-champagne-dark hover:text-onyx text-sm lg:text-base font-km-sans font-bold [&::-webkit-details-marker]:hidden">
+                <summary class="flex items-center justify-center gap-2 px-5 py-3 mx-auto w-fit cursor-pointer list-none rounded-sm border border-wine text-wine hover:bg-wine hover:text-white transition-colors text-[15px] lg:text-base font-bold [&::-webkit-details-marker]:hidden">
                   <span class="group-open/dishes:hidden">មើលមុខម្ហូបបន្ថែម</span>
-                  <span class="hidden group-open/dishes:inline">បង្ហាញតិច</span>
-                  <ChevronRight class="w-4 h-4 rotate-90 group-open/dishes:-rotate-90" stroke-width={2} />
+                  <span class="hidden group-open/dishes:inline">បិទវិញ</span>
+                  <ChevronDown class="w-4 h-4 group-open/dishes:rotate-180" stroke-width={2} />
                 </summary>
               )}
-              <div class:list={['grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-3.5 lg:gap-6', group === 1 && 'mt-5 lg:mt-8']}>
+              <div class:list={['dishes', group === 1 && 'mt-5 lg:mt-8']}>
                 {dishes.map(({ image, title }, i) => {
-                  const feature = group === 0 && i === 0;
-                  const wide = group === 0 && i === dishes.length - 1;
+                  const ratio = image.width / image.height;
+                  // Alone in its row on a phone, so as wide as the screen.
+                  const alone = group === 0 ? ratio > 1.7 : i === dishes.length - 1;
                   return (
-                    <figure class:list={['group flex flex-col', feature && 'lg:col-span-2 lg:row-span-2', wide && 'lg:col-span-2']}>
-                      <div class:list={['relative overflow-hidden rounded-sm aspect-square', (feature || wide) && 'lg:aspect-auto lg:flex-1']}>
-                        {/* [REGRESSION] Keep AVIF with a WebP img fallback for crawlers,
-                            the exact dish name as alt and lazy loading. See §6. */}
-                        <Picture src={image} alt={title} formats={['avif']} fallbackFormat="webp" quality={80}
-                          widths={feature || wide ? [400, 800] : [200, 400]}
-                          sizes={feature || wide ? '(min-width: 1024px) 40vw, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw'}
-                          class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
-                      </div>
-                      <figcaption class:list={['pt-2 font-km-sans font-semibold text-onyx text-sm leading-[1.8]', feature ? 'lg:text-xl' : 'lg:text-base']}>{title}</figcaption>
+                    <figure style={`--r:${ratio.toFixed(3)}`}>
+                      {/* [REGRESSION] Keep AVIF with a WebP img fallback for crawlers,
+                          the exact dish name as alt and lazy loading. See §6. */}
+                      <Picture src={image} alt={title} formats={['avif']} fallbackFormat="webp" quality={60}
+                        widths={[260, 400, 620, 1000]}
+                        sizes={`(min-width: 1360px) ${Math.round(ratio * 272)}px, (min-width: 640px) ${Math.round(ratio * 22)}vw, ${alone ? 100 : Math.round(ratio * 35)}vw`}
+                        loading="lazy" decoding="async" />
+                      <figcaption>{title}</figcaption>
                     </figure>
                   );
                 })}
@@ -252,326 +171,498 @@ const faqSchema = JSON.stringify({
             </Container>
           );
         })}
-        <p class="max-w-3xl mt-5 text-slate-600 font-km-sans lead-km text-[15px] md:text-base">
-          មុខម្ហូបដែលយើងខ្ញុំរៀបចំជាប្រចាំក្នុងពិធីមង្គលការ និងកម្មវិធីជប់លៀង។ ម៉ឺនុយអាចកែសម្រួលតាមចំនួនតុ និងចំណូលចិត្តរបស់លោកអ្នក។
-        </p>
+        <ContactStrip text="ចង់បានមុខម្ហូបណាមួយក្នុងរូបទាំងនេះ? សូមប្រាប់ចុងភៅតាមទូរស័ព្ទ ឬហ្វេសប៊ុក។" />
       </div>
     </section>
 
-    <!-- ── Proof strip ──────────────────────────────────────────────────────
-         The previous version formatted two adjectives (ឆ្ងាញ់ "tasty",
-         ស្អាត "clean") as if they were statistics, next to two real numbers.
-         Adjectives dressed as data undermine the numbers beside them. -->
-    <section class="bg-onyx border-b border-white/5">
-      <div class="max-w-5xl mx-auto px-6 py-10 md:py-12">
-        <dl class="grid grid-cols-2 md:grid-cols-4 gap-y-8 gap-x-4 text-center">
-          <div>
-            <dt class="text-3xl md:text-4xl font-km-serif font-bold text-champagne mb-1.5 tabular-nums">៦០+</dt>
-            <dd class="text-slate-400 text-[13px] md:text-sm font-km-sans">ឆ្នាំនៃបទពិសោធន៍</dd>
-          </div>
-          <div>
-            <dt class="text-3xl md:text-4xl font-km-serif font-bold text-champagne mb-1.5 tabular-nums">៨ មុខ</dt>
-            <dd class="text-slate-400 text-[13px] md:text-sm font-km-sans">ម៉ឺនុយប្រពៃណីខ្មែរ-ចិន</dd>
-          </div>
-          <div>
-            <dt class="text-3xl md:text-4xl font-km-serif font-bold text-champagne mb-1.5">ភ្នំពេញ</dt>
-            <dd class="text-slate-400 text-[13px] md:text-sm font-km-sans">និងបណ្តាខេត្ត</dd>
-          </div>
-          <div>
-            <dt class="text-3xl md:text-4xl font-km-serif font-bold text-champagne mb-1.5">ចល័ត</dt>
-            <dd class="text-slate-400 text-[13px] md:text-sm font-km-sans">ផ្ទះបាយដល់ទីតាំង</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- ── Services ─────────────────────────────────────────────────────────
-         These three cards previously sat under a heading that read
-         "អត្ថបទវិភាគ និងការណែនាំលម្អិត" — "analysis articles and detailed
-         guides". They are services, not articles. -->
-    <section id="services" class="py-16 md:py-28 bg-white">
-      <div class="max-w-7xl mx-auto px-5 md:px-6">
-        <div class="max-w-2xl mb-10 md:mb-14">
-          <div class="rule-gold mb-5"></div>
-          <p class="eyebrow text-champagne-dark font-km-sans mb-3">សេវាកម្ម</p>
-          <h2 class="text-2xl md:text-4xl font-km-serif font-bold text-onyx leading-[1.45] mb-4">យើងខ្ញុំទទួលធ្វើអ្វីខ្លះ</h2>
-          <p class="text-slate-600 font-km-sans lead-km text-[15px] md:text-base">
-            ចាប់ពីម្ហូប រហូតដល់រោង តុ កៅអី និងប្រព័ន្ធភ្លើង។ លោកអ្នកមិនចាំបាច់ទាក់ទងអ្នកផ្គត់ផ្គង់ច្រើនកន្លែងឡើយ។
-          </p>
+    <!-- ── The printed menu, laid between four of its dishes ── -->
+    <section id="menu" class="band cloth">
+      <div class="wrap">
+        <div class="center">
+          <h2>ម៉ឺនុយម្ហូបការ ៨ មុខ</h2>
+          <p>ម៉ឺនុយនេះ ចុងភៅបានបង្ហោះនៅលើហ្វេសប៊ុក ក្នុងខែធ្នូ ឆ្នាំ ២០២៤ ជាមួយរូបថតម្ហូបទាំងនេះ។ <span class="whole">មុខម្ហូប</span>អាចខុសគ្នា តាមកម្មវិធីនីមួយៗ។</p>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-slate-200">
-          <article class="bg-white p-7 md:p-9">
-            <span class="eyebrow text-slate-500 font-sans block mb-5 tabular-nums">០១</span>
-            <Utensils class="w-7 h-7 text-champagne-dark mb-5" stroke-width={1.5} />
-            <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx mb-3 leading-relaxed">ម្ហូបការប្រពៃណី និងតុបតែងទីតាំង</h3>
-            <p class="text-slate-600 font-km-sans lead-km text-[15px]">
-              រៀបចំម្ហូបសម្រាប់ពិធីសារពាង្គការប្រពៃណីខ្មែរ ព្រមទាំងជួលរោង តុ កៅអី និងតុបតែងទីតាំងកម្មវិធី។
-            </p>
-          </article>
-
-          <article class="bg-white p-7 md:p-9">
-            <span class="eyebrow text-slate-500 font-sans block mb-5 tabular-nums">០២</span>
-            <Building2 class="w-7 h-7 text-champagne-dark mb-5" stroke-width={1.5} />
-            <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx mb-3 leading-relaxed">ពិធីជប់លៀងបែបចិន និងកម្មវិធីក្រុមហ៊ុន</h3>
-            <p class="text-slate-600 font-km-sans lead-km text-[15px]">
-              ម៉ឺនុយ ៨ មុខបែបខ្មែរ-ចិន រួមមាន <strong class="text-onyx font-medium">កូនជ្រូកខ្វៃ</strong> និង <strong class="text-onyx font-medium">ស៊ុបប៉ាវហឺ</strong> សម្រាប់ទទួលភ្ញៀវកិត្តិយស។
-            </p>
-          </article>
-
-          <article class="bg-white p-7 md:p-9">
-            <span class="eyebrow text-slate-500 font-sans block mb-5 tabular-nums">០៣</span>
-            <Zap class="w-7 h-7 text-champagne-dark mb-5" stroke-width={1.5} />
-            <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx mb-3 leading-relaxed">ភេសជ្ជៈ និងការដោះស្រាយបញ្ហាភ្លាមៗ</h3>
-            <p class="text-slate-600 font-km-sans lead-km text-[15px]">
-              ក្រុមការងាររៀបចំផ្នែកភេសជ្ជៈ និងប្រព័ន្ធភ្លើង។ ភ្លៀងធ្លាក់ ឬដាច់ភ្លើង យើងខ្ញុំមានដំណោះស្រាយរួចជាស្រេច។
-            </p>
-          </article>
+        <div class="setting">
+          <div class="card">
+            <Image src={logo} alt="" width={144} height={144} format="avif" quality={70} loading="lazy" decoding="async" class="card-logo" />
+            <h3>{menuCard.heading}</h3>
+            <p><time datetime={menuCard.iso}>{menuCard.date}</time></p>
+            <ol>
+              {menuCard.dishes.map((dish) => <li>{dish}</li>)}
+            </ol>
+          </div>
+          {cardPlates.map((plate) => (
+            <figure class={`serving serving-${plate.n}`}>
+              <div class="plate">
+                <Picture src={plate.image} alt={plate.alt} formats={['avif']} fallbackFormat="webp" quality={50} widths={[200, 320, 480, 640]} sizes="(min-width: 1024px) 16rem, (min-width: 640px) 13rem, 42vw" loading="lazy" decoding="async" />
+              </div>
+              <figcaption><b>{plate.no}</b> {plate.name}</figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>
 
-    <!-- ── Guarantee ─────────────────────────────────────────────────────── -->
-    <section id="guarantee" class="py-16 md:py-28 bg-onyx">
-      <div class="max-w-5xl mx-auto px-5 md:px-6">
-        <div class="max-w-2xl mb-10 md:mb-14">
-          <div class="rule-gold mb-5"></div>
-          <p class="eyebrow text-champagne font-km-sans mb-3">ការធានា</p>
-          <h2 class="text-2xl md:text-4xl font-km-serif font-bold text-white leading-[1.45]">អ្វីដែលលោកអ្នកអាចទុកចិត្តបាន</h2>
+    <!-- ── The order of the courses ────────────────────────────────────────
+         Merged from the 8-course article, which earned half of all article clicks.
+         It explains the tradition in general; it is not a package the owner sells. -->
+    <section id="courses" class="band">
+      <div class="wrap">
+        <div class="lead">
+          <h2>លំដាប់មុខម្ហូប <span class="whole">ពីម្ហូបក្លែម</span>{' '}<span class="whole">រហូតដល់បង្អែម</span></h2>
+          <p>ម៉ឺនុយម្ហូបការនៅភ្នំពេញច្រើនតែមាន ៨ មុខ។ លំដាប់ខាងក្រោមជារបៀបទូទៅ ហើយគ្រួសារនីមួយៗអាចប្តូរតាមទំនៀមទម្លាប់របស់ខ្លួន។</p>
         </div>
-
-        <div class="divide-y divide-white/10 border-y border-white/10">
-          <div class="flex flex-col md:flex-row gap-4 md:gap-8 py-7 md:py-9">
-            <div class="md:w-11 shrink-0"><Award class="w-6 h-6 text-champagne" stroke-width={1.5} /></div>
-            <div>
-              <h3 class="text-lg md:text-xl font-km-serif font-bold text-white mb-2.5 leading-relaxed">រសជាតិម្ហូបឆ្ងាញ់ថេរ</h3>
-              <p class="text-slate-400 font-km-sans lead-km text-[15px]">
-                យើងខ្ញុំចម្អិនដោយយកចិត្តទុកដាក់ ធានាថារសជាតិម្ហូបដូចគ្នាគ្រប់កម្មវិធី មិនថាកម្មវិធីរបស់លោកអ្នកតូច ឬធំនោះទេ។
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-col md:flex-row gap-4 md:gap-8 py-7 md:py-9">
-            <div class="md:w-11 shrink-0"><Clock class="w-6 h-6 text-champagne" stroke-width={1.5} /></div>
-            <div>
-              <h3 class="text-lg md:text-xl font-km-serif font-bold text-white mb-2.5 leading-relaxed">ចេញម្ហូបទាន់ពេល និងក្តៅៗ</h3>
-              <p class="text-slate-400 font-km-sans lead-km text-[15px]">
-                ភ្ញៀវរបស់លោកអ្នកមិនចាំបាច់រង់ចាំយូរឡើយ។ យើងខ្ញុំគណនាកាលវិភាគចេញម្ហូបឱ្យស៊ីគ្នានឹងកម្មវិធី ដើម្បីឱ្យម្ហូបដល់តុពេលកំពុងក្តៅ។
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-col md:flex-row gap-4 md:gap-8 py-7 md:py-9">
-            <div class="md:w-11 shrink-0"><Sparkles class="w-6 h-6 text-champagne" stroke-width={1.5} /></div>
-            <div>
-              <h3 class="text-lg md:text-xl font-km-serif font-bold text-white mb-2.5 leading-relaxed">វត្ថុធាតុដើមស្រស់ៗ និងអនាម័យ</h3>
-              <p class="text-slate-400 font-km-sans lead-km text-[15px]">
-                ចាប់តាំងពីការជ្រើសរើសវត្ថុធាតុដើម រហូតដល់ការចម្អិន និងលាងសម្អាត យើងខ្ញុំយកចិត្តទុកដាក់លើអនាម័យគ្រប់ដំណាក់កាល។
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Process ──────────────────────────────────────────────────────────
-         Added 2026-08-23 in place of a removed block. Designed to stand
-         without photography: the owner has no usable real-event images and said
-         weak ones would drag the page down, so the visual is typographic — large
-         Khmer numerals in champagne against pearl, on a hairline grid.
-
-         It answers the question a first-time visitor actually has (what happens
-         after I call?) and it commits to nothing §11 forbids: no prices, no
-         capacities, no service-level promise. Step three names the real Phnom Penh
-         logistics §10 asks the brand voice to address — borey access, parking, where
-         the mobile kitchen stands, where the power comes from. -->
-    <section id="process" class="py-16 md:py-28 bg-pearl">
-      <div class="max-w-5xl mx-auto px-5 md:px-6">
-        <div class="max-w-2xl mb-10 md:mb-14">
-          <div class="rule-gold mb-5"></div>
-          <p class="eyebrow text-champagne-dark font-km-sans mb-3">ដំណើរការ</p>
-          <h2 class="text-2xl md:text-4xl font-km-serif font-bold text-onyx leading-[1.45]">ពីការទាក់ទង ដល់ថ្ងៃកម្មវិធី</h2>
-          <p class="text-slate-600 font-km-sans lead-km text-[15px] mt-4">
-            រាល់កម្មវិធីមានទីតាំង ចំនួនតុ និងលក្ខខណ្ឌខុសៗគ្នា។ នេះជារបៀបដែលយើងខ្ញុំរៀបចំជាមួយលោកអ្នក។
-          </p>
-        </div>
-
-        <ol class="divide-y divide-slate-200/90 border-y border-slate-200/90">
-          <li class="flex flex-col md:flex-row gap-3 md:gap-8 py-7 md:py-9">
-            <div class="md:w-16 shrink-0" aria-hidden="true">
-              <span class="font-km-serif text-3xl md:text-4xl text-champagne-dark/70 leading-none">១</span>
-            </div>
-            <div>
-              <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx mb-2.5 leading-relaxed">សូមប្រាប់យើងខ្ញុំពីចំនួនតុ កាលបរិច្ឆេទ និងទីតាំង</h3>
-              <p class="text-slate-600 font-km-sans lead-km text-[15px]">
-                ព័ត៌មានបីនេះគ្រប់គ្រាន់ដើម្បីចាប់ផ្តើម។ លោកអ្នកអាចទាក់ទងមកតាមទូរស័ព្ទ ឬតេឡេក្រាម។
-              </p>
-            </div>
-          </li>
-
-          <li class="flex flex-col md:flex-row gap-3 md:gap-8 py-7 md:py-9">
-            <div class="md:w-16 shrink-0" aria-hidden="true">
-              <span class="font-km-serif text-3xl md:text-4xl text-champagne-dark/70 leading-none">២</span>
-            </div>
-            <div>
-              <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx mb-2.5 leading-relaxed">ពិភាក្សាម៉ឺនុយជាមួយក្រុមការងារ</h3>
-              <p class="text-slate-600 font-km-sans lead-km text-[15px]">
-                យើងខ្ញុំស្តាប់ពីចំណង់ចំណូលចិត្តរបស់គ្រួសារ រួមទាំងចាស់ទុំ និងភ្ញៀវបរិភោគបួស មុននឹងស្នើម៉ឺនុយជូនលោកអ្នក។
-              </p>
-            </div>
-          </li>
-
-          <li class="flex flex-col md:flex-row gap-3 md:gap-8 py-7 md:py-9">
-            <div class="md:w-16 shrink-0" aria-hidden="true">
-              <span class="font-km-serif text-3xl md:text-4xl text-champagne-dark/70 leading-none">៣</span>
-            </div>
-            <div>
-              <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx mb-2.5 leading-relaxed">ចុះមើលទីតាំងជាមុន</h3>
-              <p class="text-slate-600 font-km-sans lead-km text-[15px]">
-                បុរី ផ្លូវចូល ចំណតរថយន្ត កន្លែងតាំងផ្ទះបាយចល័ត និងប្រព័ន្ធភ្លើង សុទ្ធតែប៉ះពាល់ដល់របៀបរៀបចំនៅថ្ងៃកម្មវិធី។
-              </p>
-            </div>
-          </li>
-
-          <li class="flex flex-col md:flex-row gap-3 md:gap-8 py-7 md:py-9">
-            <div class="md:w-16 shrink-0" aria-hidden="true">
-              <span class="font-km-serif text-3xl md:text-4xl text-champagne-dark/70 leading-none">៤</span>
-            </div>
-            <div>
-              <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx mb-2.5 leading-relaxed">ថ្ងៃកម្មវិធី</h3>
-              <p class="text-slate-600 font-km-sans lead-km text-[15px]">
-                ក្រុមការងារមកដល់មុនម៉ោង រៀបចំផ្ទះបាយចល័ត និងចេញម្ហូបតាមកាលវិភាគដែលបានព្រមព្រៀងគ្នាជាមុន។
-              </p>
-            </div>
-          </li>
+        <ol class="stages">
+          {menuStages.map((stage) => (
+            <li>
+              <div class="stage-head">
+                <span class="eight" aria-hidden="true">
+                  {Array.from({ length: 8 }, (_, i) => <i class:list={[i + 1 >= stage.from && i + 1 <= stage.to && 'on']}>{"១២៣៤៥៦៧៨"[i]}</i>)}
+                </span>
+                <p class="stage-no">{stage.courses}</p>
+                <h3>{stage.title}</h3>
+                <p>{stage.text}</p>
+              </div>
+              <dl>
+                {stage.dishes.map((dish) => (
+                  <div>
+                    <dt><Picture src={dish.image} alt="" formats={['avif']} fallbackFormat="webp" quality={50} widths={[128, 192]} sizes="4rem" width={192} height={192} fit="cover" loading="lazy" decoding="async" />{dish.title}</dt>
+                    <dd>{dish.desc}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
 
-    <!-- ── Journal ─────────────────────────────────────────────────────────── -->
-    <section id="blog" class="py-16 md:py-28 bg-white">
-      <div class="max-w-7xl mx-auto px-5 md:px-6">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 md:mb-14">
-          <div class="max-w-2xl">
-            <div class="rule-gold mb-5"></div>
-            <p class="eyebrow text-champagne-dark font-km-sans mb-3">កំណត់ហេតុ</p>
-            <h2 class="text-2xl md:text-4xl font-km-serif font-bold text-onyx leading-[1.45]">អត្ថបទ និងចំណេះដឹង</h2>
+    <!-- ── His other printed menu, read next to the first one ── -->
+    <section id="menu-2025" class="band tinted">
+      <div class="wrap">
+        <div class="lead">
+          <h2>ម៉ឺនុយម្ហូបការ ៨ មុខ <span class="whole">មួយទៀត</span></h2>
+          <p>ម៉ឺនុយនេះ ចុងភៅបានបង្ហោះនៅលើហ្វេសប៊ុក ក្នុងខែវិច្ឆិកា ឆ្នាំ ២០២៥។ បើមើលជាមួយ<a href="#menu">ម៉ឺនុយខែធ្នូ ឆ្នាំ ២០២៤</a> ខាងលើ លោកអ្នកនឹងឃើញថា <span class="whole">មុខម្ហូប</span>ណាដូចគ្នា និងមុខណាខុសគ្នា។ សម្រាប់<span class="whole">មុខម្ហូប</span> និងតម្លៃពិតប្រាកដ សូមពិភាក្សាផ្ទាល់ជាមួយចុងភៅ។</p>
+        </div>
+        <div class="second">
+          <figure>
+            <Picture src={imgCard2025} alt="ម៉ឺនុយពណ៌ផ្កាឈូករបស់ចុងភៅ ចេង គួងម៉េង មានមុខម្ហូបការ ៨ មុខ" formats={['avif']} fallbackFormat="webp" quality={55} widths={[360, 560, 800, 1200]} sizes="(min-width: 1120px) 34rem, (min-width: 768px) 50vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
+          </figure>
+          <div class="sample">
+            <h3>{menu2025.title}</h3>
+            <ol>
+              {menu2025.dishes.map((dish) => <li>{dish}</li>)}
+            </ol>
           </div>
-          <a href="/blog/" class="hidden md:inline-flex items-center gap-2 text-champagne-dark hover:text-onyx font-km-sans font-bold text-sm shrink-0 transition-colors">
-            អត្ថបទទាំងអស់ <ChevronRight class="w-4 h-4" stroke-width={2} />
-          </a>
+          <div class="compared">
+            <h3>ម៉ឺនុយទាំងពីរ ដូចគ្នា និងខុសគ្នាត្រង់ណា</h3>
+            <ul class="points">
+              {menusCompared.map((point) => <li>{point}</li>)}
+            </ul>
+          </div>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-7 md:gap-8">
-          {recentPosts.map(post => {
-            const slug = post.id.replace(/\.mdx?$/, '');
-            return (
-              <a href={`/blog/${slug}/`} class="group block">
-                <article class="flex flex-col h-full">
-                  {post.data.coverImage && (
-                    <div class="w-full aspect-[16/10] overflow-hidden bg-slate-100 rounded-sm mb-5">
-                      <Image src={post.data.coverImage} alt={post.data.title} width={600} height={375} format="avif" quality={78} class="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
-                    </div>
-                  )}
-                  <h3 class="text-lg md:text-xl font-km-serif font-bold text-onyx group-hover:text-champagne-dark transition-colors mb-3 leading-relaxed line-clamp-2">{post.data.title}</h3>
-                  <p class="text-slate-500 font-km-sans text-[14px] lead-km line-clamp-3">{post.data.description}</p>
-                </article>
-              </a>
-            );
-          })}
-        </div>
-
-        <a href="/blog/" class="md:hidden mt-9 inline-flex items-center gap-2 text-champagne-dark font-km-sans font-bold text-sm">
-          អត្ថបទទាំងអស់ <ChevronRight class="w-4 h-4" stroke-width={2} />
-        </a>
+        <ContactStrip text="ចង់ពិភាក្សាអំពីម៉ឺនុយសម្រាប់កម្មវិធីរបស់លោកអ្នក? សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុកទៅចុងភៅ។" />
       </div>
     </section>
 
-    <!-- ── FAQ ─────────────────────────────────────────────────────────────── -->
-    <section id="faq" class="py-16 md:py-28 bg-pearl">
-      <div class="max-w-3xl mx-auto px-5 md:px-6">
-        <div class="mb-10 md:mb-12">
-          <div class="rule-gold mb-5"></div>
-          <p class="eyebrow text-champagne-dark font-km-sans mb-3">សំណួរញឹកញាប់</p>
-          <h2 class="text-2xl md:text-4xl font-km-serif font-bold text-onyx leading-[1.45]">សំណួរដែលអតិថិជនសួរច្រើនបំផុត</h2>
-        </div>
-
-        <div class="border-t border-slate-200">
-          <details class="group border-b border-slate-200 [&_summary::-webkit-details-marker]:hidden">
-            <summary class="flex items-start justify-between gap-5 cursor-pointer py-6 font-km-serif font-bold text-base md:text-lg text-onyx group-open:text-champagne-dark transition-colors leading-relaxed">
-              <span>តើម៉ឺនុយម្ហូបការ អាចកែសម្រួលតាមតម្រូវការរបស់លោកអ្នកបានទេ?</span>
-              <ChevronRight class="w-5 h-5 shrink-0 mt-0.5 transition-transform duration-300 group-open:rotate-90" stroke-width={2} />
-            </summary>
-            <p class="pb-6 -mt-1 font-km-sans text-slate-600 lead-km text-[15px]">
-              បាទ/ចាស បានទាំងស្រុង។ ម៉ឺនុយនីមួយៗត្រូវបានរៀបចំតាមតម្រូវការជាក់លាក់របស់ម្ចាស់កម្មវិធី ព្រោះជម្រើសវត្ថុធាតុដើម ដូចជាកម្រិតប៉ាវហឺ ប្រភេទត្រី ឬបង្កង ព្រមទាំងចំនួនតុ និងទីតាំងកម្មវិធី សុទ្ធតែធ្វើឱ្យម៉ឺនុយខុសៗគ្នា។ សូមប្រាប់យើងខ្ញុំពីចំនួនតុ កាលបរិច្ឆេទ និងទីតាំង យើងខ្ញុំនឹងរៀបចំម៉ឺនុយលម្អិតជូនលោកអ្នក។ អានបន្ថែមអំពី <a href="/blog/11-choosing-packages/" class="text-champagne-dark underline underline-offset-4 font-medium">ការជ្រើសរើសកញ្ចប់ម្ហូបការ</a>។
-            </p>
-          </details>
-
-          <details class="group border-b border-slate-200 [&_summary::-webkit-details-marker]:hidden">
-            <summary class="flex items-start justify-between gap-5 cursor-pointer py-6 font-km-serif font-bold text-base md:text-lg text-onyx group-open:text-champagne-dark transition-colors leading-relaxed">
-              <span>តើ CKM មានសេវាជួលរោងការ និងតុបតែងទីតាំងកម្មវិធីដែរឬទេ?</span>
-              <ChevronRight class="w-5 h-5 shrink-0 mt-0.5 transition-transform duration-300 group-open:rotate-90" stroke-width={2} />
-            </summary>
-            <p class="pb-6 -mt-1 font-km-sans text-slate-600 lead-km text-[15px]">
-              បាទ/ចាស! ក្រៅពីសេវាកម្មចម្អិនម្ហូប យើងខ្ញុំមានសេវាកម្មរៀបចំទីតាំង ជួលរោង និងរៀបចំប្រព័ន្ធភ្លើង ព្រមទាំងតុបតែងទីតាំងកម្មវិធីឱ្យបានស្អាត និងរៀបរយ។ លោកអ្នកអាចស្វែងយល់បន្ថែមអំពី <a href="/blog/09-outdoor-tent-infrastructure/" class="text-champagne-dark underline underline-offset-4 font-medium">ការជួលរោងការនិងរៀបចំទីតាំង</a>។
-            </p>
-          </details>
-
-          <details class="group border-b border-slate-200 [&_summary::-webkit-details-marker]:hidden">
-            <summary class="flex items-start justify-between gap-5 cursor-pointer py-6 font-km-serif font-bold text-base md:text-lg text-onyx group-open:text-champagne-dark transition-colors leading-relaxed">
-              <span>តើ CKM ទទួលរៀបចំកម្មវិធីអ្វីខ្លះនៅភ្នំពេញ និងតាមខេត្ត?</span>
-              <ChevronRight class="w-5 h-5 shrink-0 mt-0.5 transition-transform duration-300 group-open:rotate-90" stroke-width={2} />
-            </summary>
-            <p class="pb-6 -mt-1 font-km-sans text-slate-600 lead-km text-[15px]">
-              យើងខ្ញុំទទួលរៀបចំពិធីសារពាង្គការមង្គលការ ពិធីជប់លៀងឡើងផ្ទះថ្មី ពិធីបុណ្យ ពិធីជប់លៀងក្រុមហ៊ុន និងអាហារប៊ូហ្វេ ទាំងនៅក្នុងរាជធានីភ្នំពេញ និងបណ្តាខេត្តនានា។ អានបន្ថែមអំពី <a href="/blog/07-housewarming-catering-setup/" class="text-champagne-dark underline underline-offset-4 font-medium">សេវាម្ហូបជប់លៀងឡើងផ្ទះថ្មី</a>។
-            </p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Contact ─────────────────────────────────────────────────────────── -->
-    <section id="contact" class="py-16 md:py-28 bg-onyx border-t border-white/5">
-      <div class="max-w-5xl mx-auto px-5 md:px-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-start">
-          <div>
-            <div class="rule-gold mb-5"></div>
-            <p class="eyebrow text-champagne font-km-sans mb-3">ទាក់ទងយើងខ្ញុំ</p>
-            <h2 class="text-2xl md:text-4xl font-km-serif font-bold text-white leading-[1.45] mb-5">
-              ត្រូវការពិភាក្សាអំពីកម្មវិធីរបស់លោកអ្នក?
-            </h2>
-            <p class="text-slate-400 font-km-sans lead-km text-[15px] mb-8">
-              សូមប្រាប់យើងខ្ញុំពីចំនួនតុ កាលបរិច្ឆេទ និងទីតាំង យើងខ្ញុំនឹងរៀបចំម៉ឺនុយ និងព័ត៌មានលម្អិតជូនលោកអ្នក ដោយឥតគិតថ្លៃ។
-            </p>
-
-            <div class="flex gap-3">
-              <a href={telegramLink} target="_blank" rel="noopener noreferrer" aria-label="ផ្ញើសារតាម Telegram" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 hover:border-champagne hover:text-champagne flex items-center justify-center text-slate-300 transition-colors">
-                <Send class="w-5 h-5" stroke-width={1.5} />
-              </a>
-              <a href={facebookLink} target="_blank" rel="noopener noreferrer" aria-label="ទំព័រ Facebook" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 hover:border-champagne hover:text-champagne flex items-center justify-center text-slate-300 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-              </a>
+    <!-- ── Occasions ── -->
+    <section id="occasions" class="band">
+      <div class="wrap occasions-grid">
+        <h2>ម្ហូបការសម្រាប់កម្មវិធីអ្វីខ្លះ</h2>
+        <figure>
+          <Picture src={imgHotSoup} alt="ដៃចាក់ស៊ុបក្តៅចូលចានធំគែមមាស សម្រាប់តុម្ហូបការ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[360, 540, 720, 1100]} sizes="(min-width: 1360px) 32rem, (min-width: 768px) 40vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
+          <figcaption>ចាក់ស៊ុបក្តៅចូលចានធំ សម្រាប់តុភ្ញៀវ។ ចុងភៅបានបង្ហោះនៅខែវិច្ឆិកា ឆ្នាំ ២០២៦។</figcaption>
+        </figure>
+        <div>
+          {occasions.map((occasion) => (
+            <div id={occasion.id} class="occasion">
+              <h3>{occasion.title}</h3>
+              <p>{occasion.text}</p>
+              <ul class="points">
+                {occasion.points.map((point) => <li>{point}</li>)}
+              </ul>
             </div>
-          </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
+    <!-- ── About ── -->
+    <section id="about" class="band tinted">
+      <div class="wrap about-grid">
+        <div>
+          <h2>អំពី ចេង គួងម៉េង</h2>
+          <p>
+            ចេង គួងម៉េង ជាចុងភៅម្ហូបការនៅភ្នំពេញ។ យើងខ្ញុំទទួលធ្វើម្ហូបសម្រាប់ពិធីមង្គលការ ពិធីជប់លៀង និងពិធីបុណ្យផ្សេងៗ។ មុខម្ហូបនៅលើទំព័រនេះ មានដូចជាកូនជ្រូកខ្វៃ ស៊ុបប៉ាវហ៊ឺ ត្រីចំហុយ និងបាយខ្ចប់ស្លឹកឈូក។
+          </p>
+          <p>សម្រាប់មុខម្ហូប តម្លៃ និងកាលបរិច្ឆេទ សូមពិភាក្សាផ្ទាល់ជាមួយចុងភៅ។</p>
+          <h3>អ្វីដែលចុងភៅបានបង្ហោះនៅលើហ្វេសប៊ុក</h3>
+          <ul class="posts">
+            {facebookPosts.map((post) => (
+              <li><span>{post.what}</span>{' '}<span class="when">{post.when}</span></li>
+            ))}
+          </ul>
+          <a class="more" href={facebookLink} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> មើលទំព័រហ្វេសប៊ុក <ChevronRight class="w-4 h-4" stroke-width={2} /></a>
+        </div>
+        <div class="plate">
+          <Picture src={imgSoupTable} alt="តុមូលពណ៌មាស មានឆ្នាំងស៊ុបពីរ និងវែកពណ៌មាស មើលពីលើ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[320, 520, 760, 1040]} sizes="(min-width: 1024px) 30rem, (min-width: 768px) 45vw, min(84vw, 24rem)" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Before contacting ────────────────────────────────────────────────
+         Advice to the reader. It says what to have ready, not what happens next. -->
+    <section id="prepare" class="band">
+      <div class="wrap">
+        <div class="prepare-grid">
           <div>
-            <p class="eyebrow text-slate-400 font-km-sans mb-5">លេខទូរស័ព្ទ</p>
-            <div class="divide-y divide-white/10 border-y border-white/10 mb-8">
-              {phoneNumbers.map((contact) => (
-                <a href={`tel:+855${contact.num.replace(/\s/g, '').substring(1)}`} class="flex items-center justify-between gap-4 py-4 group">
-                  <span class="text-lg md:text-xl font-bold text-white font-sans tracking-wide group-hover:text-champagne transition-colors tabular-nums">{contact.num}</span>
-                  <span class="text-[11px] text-slate-400 font-sans uppercase tracking-widest shrink-0">{contact.type}</span>
-                </a>
+            <h2>ព័ត៌មានដែលលោកអ្នកគួរត្រៀម</h2>
+            <p>ព័ត៌មានទាំងនេះជួយឱ្យការពិភាក្សាអំពីម្ហូបការ កាន់តែងាយស្រួល និងច្បាស់លាស់។</p>
+            <ul class="ready">
+              {beforeContact.map((item) => (
+                <li>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </li>
               ))}
-            </div>
-            <p class="eyebrow text-slate-400 font-km-sans mb-2.5">ទីតាំង</p>
-            <p class="text-slate-400 font-km-sans text-[15px] lead-km">
-              ផ្ទះលេខ 33 ផ្លូវ 257 សង្កាត់ទឹកល្អក់ទី២ ខណ្ឌទួលគោក រាជធានីភ្នំពេញ
-            </p>
+            </ul>
           </div>
+          <div>
+            <h2>ភ្ញៀវប៉ុន្មាននាក់ ត្រូវការប៉ុន្មានតុ</h2>
+            <p>គិតតាមតុមូលអង្គុយ ១០ នាក់ និងទីធ្លា ៩ ទៅ ១០ <span class="whole">ម៉ែត្រការ៉េ</span>ក្នុងមួយតុ។ នេះជាការប៉ាន់ស្មានសម្រាប់ពេលរៀបផែនការប៉ុណ្ណោះ។</p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">ភ្ញៀវ</th>
+                  <th scope="col">តុ</th>
+                  <th scope="col">ទីធ្លាប្រហែល</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tableGuide.map((row) => (
+                  <tr>
+                    <th scope="row">{row.guests}</th>
+                    <td>{row.tables}<span class="rounds" style={`--n:${row.count}`} aria-hidden="true"></span></td>
+                    <td>{row.space}{' '}<span class="whole">ម៉ែត្រការ៉េ</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <ContactStrip text="មានព័ត៌មានទាំងនេះហើយ? សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុកទៅចុងភៅ។" />
+      </div>
+    </section>
+
+    <!-- ── FAQ ── -->
+    <section id="faq" class="band tinted">
+      <div class="wrap faq-grid">
+        <h2>សំណួរអំពីម្ហូបការ</h2>
+        <div class="faq">
+          {faqs.map((faq) => (
+            <details>
+              <summary><span>{faq.question}</span><ChevronDown class="w-5 h-5 shrink-0" stroke-width={2} /></summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Contact ── -->
+    <section id="contact" class="band cloth">
+      <div class="wrap contact-grid">
+        <div>
+          <h2>ពិភាក្សា<span class="whole">អំពីម្ហូបការ</span>{' '}<span class="whole">ជាមួយចុងភៅ</span></h2>
+          <p>សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុក អំពីប្រភេទកម្មវិធី កាលបរិច្ឆេទ និងចំនួនតុរបស់<span class="whole">លោកអ្នក</span>។</p>
+          <a class="btn btn-gold" href={facebookLink} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> ផ្ញើសារតាមហ្វេសប៊ុក</a>
+        </div>
+        <ul class="phones">
+          {phoneNumbers.map((contact) => (
+            <li><a href={`tel:${intlPhone(contact.num)}`}><Phone class="w-6 h-6 shrink-0" stroke-width={1.75} /> <span class="tabular-nums whole">{contact.num}</span> <small>{contact.type}</small></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── The bakery ── Another business, so it comes after everything about the cook, his
+         phone numbers included, in an outline of its own red: further up it read as one of his
+         dishes, or as something to order from him. -->
+    <section id="mooncake" class="band">
+      <div class="wrap mooncake-grid">
+        <figure>
+          <Picture src={imgMooncake} alt="នំសែនព្រះខែរបស់ហាងនំ តាំង ហួត កាត់ពាក់កណ្តាល មានពងទាប្រៃនៅចំកណ្តាល" formats={['avif']} fallbackFormat="webp" quality={50} widths={[400, 800, 1200]} sizes="(min-width: 768px) 45vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
+          <figcaption>រូបថតពីហ្វេសប៊ុករបស់ហាង ឆ្នាំ ២០២៦។</figcaption>
+        </figure>
+        <div>
+          <p class="other-shop">ហាងមួយទៀតនៅលើគេហទំព័រនេះ</p>
+          <h2>នំសែនព្រះខែ ហាងនំ តាំង ហួត</h2>
+          <p>ហាងនំនៅភ្នំពេញ ដែលមាននំសែនព្រះខែ ស្នូលសណ្តែកលឿង សណ្តែកក្រហម ត្រាវ ដូង និងត្រឡាច ព្រមទាំងនំការ និងនំឡើងសម្រាប់ចូលឆ្នាំចិន។</p>
+          <a class="btn btn-bakery" href="/tanghuot/">មើលនំសែនព្រះខែ <ChevronRight class="w-4 h-4" stroke-width={2} /></a>
         </div>
       </div>
     </section>
 
   </article>
 </Layout>
+
+<style>
+  .feast {
+    --wine: theme('colors.wine.DEFAULT');
+    --wine-dark: theme('colors.wine.dark');
+    --brass: theme('colors.brass.DEFAULT');
+    --brass-pale: theme('colors.brass.pale');
+    --blush: theme('colors.blush');
+    --ink: theme('colors.ink.DEFAULT');
+    --soft: theme('colors.ink.soft');
+    --line: #EBD3CF;
+    background: #fff;
+    color: var(--ink);
+    /* Khmer body text uses the system font (AGENTS.md section 8) and generous leading:
+       its subscripts and vowels sit far above and below the baseline. */
+    font-family: sans-serif;
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+  h1, h2, h3, .card ol { font-family: 'Hanuman', serif; font-weight: 700; }
+  h2 { font-size: clamp(1.5rem, 1.05rem + 1.9vw, 2.375rem); line-height: 1.55; text-wrap: balance; }
+  h3 { font-size: 1.125rem; line-height: 1.75; }
+  .feast a:focus-visible, summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .hero a:focus-visible, .cloth a:focus-visible { outline-color: #fff; }
+
+  /* Browsers may break a line inside a Khmer compound, which splits the word. */
+  .whole { white-space: nowrap; }
+
+  /* As wide as the bar at the top, so that every heading starts on one line with the logo. */
+  .wrap { max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .lead { max-width: 42rem; }
+  .lead a { padding-block: 0.625rem; color: var(--wine); text-decoration: underline; text-underline-offset: 0.6em; }
+  .center { max-width: 42rem; margin-inline: auto; text-align: center; }
+  .band { padding-block: 3rem; scroll-margin-top: 4rem; }
+  .band p { color: var(--soft); margin-top: 0.75rem; text-wrap: pretty; }
+  .first { padding-block: 1.5rem 3rem; }
+  .tinted { background: var(--blush); }
+  .cloth { background: var(--wine); color: #fff; }
+  .band.cloth p { color: #fff; }
+  .cloth h2 { color: var(--brass-pale); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
+    min-height: 3rem; padding-inline: 1.125rem; border-radius: 2px;
+    font-weight: 700; line-height: 1.6; transition: background-color 0.2s, color 0.2s;
+  }
+  .btn-gold { background: var(--brass); color: var(--ink); }
+  .btn-gold:hover { background: var(--brass-pale); }
+  .btn-line { border: 1px solid var(--brass); color: #fff; }
+  .btn-line:hover { background: var(--wine-dark); }
+  .btn-plain { padding-inline: 0; color: #fff; font-weight: 400; }
+  /* The bakery's own red, in outline: another shop, not another service of the cook. */
+  .btn-bakery { border: 1px solid #C4161C; color: #9E0F14; margin-top: 1.25rem; }
+  .btn-bakery:hover { background: #C4161C; color: #fff; }
+  .more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--wine); font-weight: 700; }
+  .more:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .more-top { display: none; } /* the hero has the same link on phones */
+
+  /* ── A plate seen from above: pale beads set in a gold rim ── */
+  .plate {
+    position: relative; aspect-ratio: 1; padding: var(--rim, 5px); border-radius: 50%;
+    background: var(--brass);
+    box-shadow: 0 1.25rem 2rem -0.5rem rgb(45 0 4 / 55%);
+  }
+  .plate :global(picture) { display: block; height: 100%; border: var(--bead, 3px) dotted var(--brass-pale); border-radius: 50%; overflow: hidden; }
+  .plate :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+  /* ── Hero ── */
+  .hero { position: relative; overflow: hidden; background: var(--wine); color: #fff; }
+  .hero-inner { position: relative; max-width: 80rem; margin-inline: auto; padding: clamp(8rem, 42vw, 15rem) 1.25rem 1.25rem; }
+  .hero .plate { position: absolute; }
+  .plate-main { --rim: 7px; --bead: 5px; width: min(74vw, 28rem); right: max(-24vw, -9.6rem); top: max(-15vw, -6rem); }
+  .plate-side { width: min(33vw, 13rem); left: -9vw; top: -9vw; }
+  h1 { position: relative; }
+  .hero-title { display: block; font-size: clamp(2.5rem, 14vw, 5rem); line-height: 1.5; color: var(--brass-pale); }
+  .hero-who { display: block; font-size: 1.1875rem; line-height: 1.8; }
+  .hero-copy { position: relative; max-width: 34rem; margin-top: 0.5rem; text-wrap: balance; }
+  .actions { flex-wrap: wrap; gap: 0.5rem clamp(0.5rem, 3.4vw, 1rem); margin-top: 1rem; }
+
+  /* ── The dishes: every row fills the width at one height, so that no photograph is
+     cropped. --r is a photo's width over its height, --h the height a row starts from.
+     Phones get rows of 1-2-2-1 and 2-2-2-2-1, wider screens rows of three: when a photo is
+     added, moved or swapped for one of another shape, look at the rows again. ── */
+  .dishes { --h: calc((100vw - 3.25rem) / 2.98); display: flex; flex-wrap: wrap; gap: 0.875rem 0.75rem; }
+  details .dishes { --h: calc((100vw - 3.25rem) / 3.3); }
+  .dishes figure { flex: var(--r) 1 calc(var(--r) * var(--h)); min-width: 0; }
+  .dishes :global(picture) { display: block; overflow: hidden; border-radius: 3px; }
+  .dishes :global(img) { width: 100%; aspect-ratio: var(--r); transition: transform 1.2s; }
+  .dishes figure:hover :global(img) { transform: scale(1.04); }
+  .dishes figcaption { padding-top: 0.375rem; font-size: 0.9375rem; font-weight: 600; }
+
+  /* ── The printed menu ── */
+  .setting { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 1.25rem; justify-items: center; margin-top: 2rem; }
+  .card {
+    --corner: 4.25rem;
+    position: relative; grid-column: 1 / -1; width: 100%; max-width: 27rem;
+    padding: 2.25rem 1.75rem 4.25rem;
+    background: #fff; color: var(--wine-dark); text-align: center;
+    box-shadow: 0 1.5rem 2.5rem -1rem rgb(45 0 4 / 60%);
+  }
+  /* Gold scrolls in the corners, as on his printed cards. */
+  .card::after {
+    content: ''; position: absolute; inset: 0.625rem; pointer-events: none;
+    border: var(--corner) solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='%23D79A3C' stroke='%23D79A3C' stroke-linecap='round'%3E%3Cg id='c'%3E%3Cpath fill='none' stroke-width='2.4' d='M12 52C10 26 26 10 52 12M52 12C70 13 77 25 69 32C62 38 54 31 59 24M12 52C13 70 25 77 32 69C38 62 31 54 24 59M66 17C76 20 86 18 98 12M17 66C20 76 18 86 12 98'/%3E%3Cpath stroke='none' d='M30 30C40 27 50 36 52 52C36 50 27 40 30 30ZM74 17C80 7 89 6 96 9C92 17 84 21 74 17ZM17 74C7 80 6 89 9 96C17 92 21 84 17 74ZM30 26C34 18 42 17 47 20C44 27 37 30 30 26ZM26 30C18 34 17 42 20 47C27 44 30 37 26 30Z'/%3E%3Ccircle cx='24' cy='24' r='4.5' stroke='none'/%3E%3C/g%3E%3Cuse href='%23c' transform='matrix(-1 0 0 1 300 0)'/%3E%3Cuse href='%23c' transform='matrix(1 0 0 -1 0 300)'/%3E%3Cuse href='%23c' transform='matrix(-1 0 0 -1 300 300)'/%3E%3C/svg%3E") 100;
+  }
+  .card-logo { width: 4.5rem; height: 4.5rem; margin-inline: auto; background: var(--wine); border-radius: 3px; }
+  .card h3 { margin-top: 0.75rem; font-size: 1.375rem; color: var(--wine); }
+  .band.cloth .card p { margin-top: 0; color: var(--soft); font-size: 0.9375rem; }
+  .card ol { width: fit-content; margin: 1.25rem auto 0; text-align: left; counter-reset: dish; font-size: 1.0625rem; line-height: 1.8; color: var(--wine); }
+  .card li { counter-increment: dish; display: grid; grid-template-columns: 2rem 1fr; padding-block: 0.3125rem; }
+  .card li::before { content: counter(dish, khmer) '.'; }
+  .serving { width: 100%; max-width: 16rem; text-align: center; }
+  .serving figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.75; font-weight: 700; }
+  .serving b { color: var(--brass); font-size: 1.25rem; }
+
+  /* ── The eight courses: a row of plates, the ones being served filled in. The numbers keep
+     them from looking like radio buttons or the dots of a slide show. ── */
+  .stages { margin-top: 1.5rem; border-top: 2px solid var(--wine); }
+  .stages > li { display: grid; gap: 1.25rem; padding-block: 1.75rem; border-bottom: 1px solid var(--line); }
+  .eight { display: flex; gap: 5px; margin-bottom: 0.625rem; }
+  .eight i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid #D9B9B4; border-radius: 50%; color: var(--soft); font-size: 0.8125rem; font-style: normal; line-height: 1; }
+  .eight .on { border-color: var(--wine); background: var(--wine); color: #fff; font-weight: 700; }
+  .band .stage-no { margin-top: 0; color: var(--wine); font-size: 0.9375rem; font-weight: 700; }
+  .stage-head h3 { font-size: 1.25rem; }
+  .stage-head p:last-child { margin-top: 0.25rem; }
+  .stages dl { display: grid; gap: 1.25rem 2rem; }
+  .stages dl > div { position: relative; min-height: 4rem; padding-left: 5rem; }
+  .stages dt { font-weight: 700; }
+  .stages dt :global(img) { position: absolute; left: 0; top: 0.375rem; width: 4rem; height: 4rem; object-fit: cover; border: 2px solid var(--brass); border-radius: 50%; }
+  .stages dd { color: var(--soft); line-height: 1.85; }
+
+  .second { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
+  .second img { width: 100%; border-radius: 3px; }
+  .compared h3 { border-top: 2px solid var(--wine); padding-top: 1rem; }
+  .sample { padding: 1.5rem; background: #fff; border-top: 3px solid var(--wine); }
+  .sample ol { margin-top: 0.875rem; list-style: khmer; padding-left: 1.75rem; border-top: 1px solid var(--line); padding-top: 0.625rem; }
+  .sample li { padding: 0.25rem 0 0.25rem 0.25rem; line-height: 1.8; }
+  .sample li::marker { color: var(--wine); font-weight: 700; }
+
+  /* ── Occasions ── */
+  .occasions-grid { display: grid; gap: 1.25rem 2rem; }
+  .occasions-grid img { width: 100%; border-radius: 3px; }
+  figcaption { font-size: 0.9375rem; line-height: 1.8; text-wrap: balance; }
+  .occasions-grid figcaption { margin-top: 0.5rem; color: var(--soft); }
+  .occasion { padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid var(--line); scroll-margin-top: 4.5rem; }
+  .occasion:first-child { margin-top: 0; border-top: 2px solid var(--wine); }
+  .occasion p { margin-top: 0.25rem; }
+  .points { margin-top: 0.75rem; }
+  .points li { position: relative; padding: 0.25rem 0 0.25rem 1.5rem; color: var(--soft); }
+  .points li::before { content: ''; position: absolute; left: 0; top: 0.875rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; border: 2px solid var(--wine); }
+
+  /* ── About ── */
+  .about-grid { display: grid; gap: 2.25rem; }
+  .about-grid .plate { width: min(84vw, 24rem); justify-self: center; --rim: 7px; --bead: 5px; }
+  .about-grid h3 { margin-top: 1.75rem; }
+  .posts { margin-top: 0.625rem; border-top: 2px solid var(--wine); }
+  .posts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: 0.625rem; border-bottom: 1px solid var(--line); font-weight: 700; }
+  .when { font-weight: 400; font-size: 0.9375rem; line-height: 2.05; color: var(--soft); }
+  .posts + .more { margin-top: 0.5rem; }
+
+  /* ── Before contacting ── */
+  .prepare-grid { display: grid; gap: 3rem; }
+  .ready { margin-top: 1.25rem; border-top: 2px solid var(--wine); }
+  .ready li { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  .ready p { margin-top: 0.125rem; }
+  table { width: 100%; margin-top: 1.25rem; text-align: left; border-top: 2px solid var(--wine); }
+  th, td { padding: 0.75rem 0.75rem 0.75rem 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+  thead th { font-weight: 700; }
+  tbody th { font-weight: 700; white-space: nowrap; }
+  td { color: var(--soft); }
+  /* One small round table for every table in the row, ten to a line. */
+  .rounds {
+    display: block; margin-top: 0.25rem;
+    --size: 0.6875rem;
+    width: calc(var(--size) * min(var(--n), 10)); height: calc(var(--size) * var(--n) / 10);
+    min-height: var(--size);
+    background: radial-gradient(circle closest-side, var(--wine) 72%, transparent 78%) 0 0 / var(--size) var(--size);
+  }
+
+  /* ── FAQ ── */
+  .faq { margin-top: 1.5rem; border-top: 2px solid var(--wine); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding-block: 1.125rem; cursor: pointer; list-style: none;
+    font-family: 'Hanuman', serif; font-weight: 700; font-size: 1.0625rem; line-height: 1.8;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary :global(svg) { color: var(--wine); transition: transform 0.2s; }
+  .faq details[open] summary :global(svg) { transform: rotate(180deg); }
+  .faq details p { margin: 0; padding-bottom: 1.25rem; }
+
+  .mooncake-grid { display: grid; gap: 1.5rem; }
+  .mooncake-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+  .mooncake-grid figcaption { margin-top: 0.5rem; color: var(--soft); }
+  .band .other-shop { margin: 0 0 0.25rem; color: #9E0F14; font-weight: 700; }
+
+  /* ── Contact ── */
+  .contact-grid { display: grid; gap: 2.25rem; }
+  .contact-grid .btn { margin-top: 1.25rem; }
+  .phones { border-top: 1px solid rgb(249 228 179 / 45%); }
+  .phones li { border-bottom: 1px solid rgb(249 228 179 / 45%); }
+  .phones a { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; min-height: 4.25rem; font-size: 1.625rem; font-weight: 700; line-height: 1.3; }
+  .phones a :global(svg) { color: var(--brass); }
+  .phones a:hover { color: var(--brass-pale); }
+  .phones small { margin-left: auto; font-size: 0.9375rem; font-weight: 400; }
+
+  @media (min-width: 640px) {
+    .dishes, details .dishes { --h: min(17.5vw, 14.25rem); gap: 1.25rem 1rem; }
+    .setting { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  @media (min-width: 768px) {
+    .stages > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); column-gap: 3rem; padding-block: 2.25rem; }
+    .stages dl { grid-template-columns: 1fr 1fr; align-content: start; }
+    .stage-head { position: sticky; top: 6.5rem; align-self: start; }
+    .second { grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; }
+    .compared { grid-column: 1 / -1; }
+    .compared .points { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+    .occasions-grid { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 3rem; }
+    .occasions-grid figure { grid-area: 1 / 1 / 3 / 2; align-self: start; position: sticky; top: 6.5rem; }
+    .about-grid, .contact-grid, .mooncake-grid { grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    .about-grid .plate { width: 100%; }
+  }
+
+  @media (min-width: 1024px) {
+    .feast { font-size: 1.0625rem; }
+    .wrap { padding-inline: 1.5rem; }
+    .band { padding-block: 6rem; scroll-margin-top: 5rem; }
+    .first { padding-block: 3.5rem 5rem; }
+    .more-top { display: inline-flex; }
+    .dishes { gap: 1.5rem; }
+    .dishes figcaption { font-size: 1rem; }
+
+    .hero-inner { min-height: 40rem; padding: 7.5rem 1.5rem 6rem; }
+    .plate-main { --rim: 12px; --bead: 8px; width: min(48vw, 43rem); right: -4rem; top: -3rem; }
+    .plate-side { --rim: 7px; --bead: 5px; width: 17rem; left: auto; right: min(43vw, 38rem); top: auto; bottom: -6rem; }
+    .hero-title { font-size: clamp(5rem, 8vw, 7rem); line-height: 1.45; }
+    .hero-who { font-size: 1.625rem; }
+    .hero-copy { max-width: 27rem; font-size: 1.125rem; }
+    .actions { gap: 1rem; margin-top: 1.75rem; }
+    .btn { min-height: 3.375rem; padding-inline: 1.5rem; }
+
+    .setting { grid-template: "a card c" 1fr "b card d" 1fr / 1fr minmax(0, 28rem) 1fr; gap: 1.5rem 3.5rem; align-items: center; margin-top: 3rem; }
+    .card { --corner: 6rem; grid-area: card; max-width: none; padding: 3.25rem 3rem 5rem; }
+    .card h3 { font-size: 1.75rem; }
+    .card ol { font-size: 1.1875rem; }
+    .serving-1 { grid-area: a; }
+    .serving-2 { grid-area: b; }
+    .serving-3 { grid-area: c; }
+    .serving-8 { grid-area: d; }
+    .serving figcaption { font-size: 1.0625rem; }
+
+    .prepare-grid { grid-template-columns: 1fr 1fr; gap: 4.5rem; }
+    .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 4.5rem; }
+    .faq { margin-top: 0.5rem; }
+    .occasions-grid, .about-grid, .contact-grid, .mooncake-grid { column-gap: 4.5rem; }
+    .phones a { font-size: 2rem; min-height: 5rem; }
+  }
+</style>

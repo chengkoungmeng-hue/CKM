@@ -6,24 +6,10 @@ const BASE_URL = 'http://localhost:4321';
 // Trailing slashes strictly enforced per astro.config.mjs trailingSlash: 'always'
 const ROUTES = [
   '/',
-  '/blog/',
-  '/blog/01-traditional-8-course-wedding-menu/',
-  '/blog/02-wedding-catering-budget-guide/',
-  '/blog/03-food-tasting/',
-  '/blog/04-hygiene-and-temperature-control/',
-  '/blog/05-corporate-private-catering/',
-  '/blog/06-signature-dishes/',
-  '/blog/07-housewarming-catering-setup/',
-  '/blog/08-waitstaff-service-flow/',
-  '/blog/09-outdoor-tent-infrastructure/',
-  '/blog/10-60-years-chef-experience/',
-  '/blog/11-choosing-packages/',
-  '/blog/12-catering-industry-trends/',
-  '/blog/13-master-chef-catering-secrets/',
-  '/blog/14-phnom-penh-master-chef-team/',
-  '/blog/15-luxury-abalone-banquet-soup/',
   '/tanghuot/',
-  '/privacy/'
+  '/privacy/',
+  '/terms/',
+  '/disclaimer/'
 ];
 
 const VIEWPORTS = [

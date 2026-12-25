@@ -6,11 +6,6 @@ const BASE_URL = 'http://localhost:4321';
 
 const ROUTES_TO_AUDIT = [
   { name: 'Homepage (ទំព័រដើម)', path: '/' },
-  { name: 'Blog Index (អត្ថបទ និងចំណេះដឹង)', path: '/blog/' },
-  { name: 'Article 15 - Abalone Soup (អាថ៌កំបាំងស៊ុបប៉ាវហឺ)', path: '/blog/15-luxury-abalone-banquet-soup/' },
-  { name: 'Article 14 - Master Chef (ក្រុមចុងភៅនៅភ្នំពេញ)', path: '/blog/14-phnom-penh-master-chef-team/' },
-  { name: 'Article 13 - Catering Secrets (អាថ៌កំបាំងចុងភៅ)', path: '/blog/13-master-chef-catering-secrets/' },
-  { name: 'Article 01 - 8-Course Menu (ម៉ឺនុយ ៨ មុខ)', path: '/blog/01-traditional-8-course-wedding-menu/' },
   { name: 'Tang Huot Sub-brand (តាំង ហួត)', path: '/tanghuot/' },
   { name: 'Privacy Policy (គោលការណ៍ឯកជនភាព)', path: '/privacy/' }
 ];

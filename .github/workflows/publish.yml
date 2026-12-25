@@ -1,7 +1,7 @@
 name: Publish
 
-# One publish path for every way content reaches main: a new article or an edit to an
-# existing page. It waits for the build, then purges the edge and tells the search
+# One publish path for every way content reaches main: an edit to the copy or to a
+# page. It waits for the build, then purges the edge and tells the search
 # engines.
 #
 # Until 2026-12-23 the daily pulse chained into this through a `workflow_run` trigger,
@@ -12,7 +12,6 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/content/**'
       - 'src/data/**'
       - 'src/pages/**'
       - 'src/components/**'

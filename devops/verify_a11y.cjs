@@ -27,7 +27,7 @@ const server = http.createServer((req, res) => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const url = `${base}/blog/01-traditional-8-course-wedding-menu/`;
+  const url = `${base}/`;
   await page.goto(url, { waitUntil: 'load' });
 
   // 1. The skip link must be the FIRST tab stop and must become visible when focused.
@@ -58,7 +58,7 @@ const server = http.createServer((req, res) => {
   });
   console.log('focusable elements before <main>:', stops, '(skip link now bypasses them)');
 
-  // 4. The article body must be visible without any JS having run.
+  // 4. The page body must be visible without any JS having run.
   const body = await page.evaluate(() => {
     const a = document.querySelector('article');
     if (!a) return { found: false };
@@ -66,9 +66,9 @@ const server = http.createServer((req, res) => {
     return { found: true, opacity: cs.opacity, display: cs.display,
              hasRevealClass: a.className.includes('reveal'), height: Math.round(a.getBoundingClientRect().height) };
   });
-  console.log('article body:', JSON.stringify(body));
+  console.log('page body:', JSON.stringify(body));
 
-  // 5. With JavaScript disabled entirely, the article must still be readable — the
+  // 5. With JavaScript disabled entirely, the page must still be readable — the
   //    condition the old `.reveal { opacity: 0 }` would have broken.
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const nojs = await ctx.newPage();
@@ -77,7 +77,7 @@ const server = http.createServer((req, res) => {
     const a = document.querySelector('article');
     return { opacity: getComputedStyle(a).opacity, height: Math.round(a.getBoundingClientRect().height) };
   });
-  console.log('article with JS disabled:', JSON.stringify(nojsBody));
+  console.log('page with JS disabled:', JSON.stringify(nojsBody));
 
   // 6. scrollbar-gutter must actually apply.
   const gutter = await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter);

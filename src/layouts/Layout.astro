@@ -2,15 +2,16 @@
 // src/layouts/Layout.astro
 import { Image } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import { Phone, Send, Menu, X, ChevronUp, ChevronRight } from "@lucide/astro";
-import { logo as brandCkmLogoGold, mainPhone, telegramLink } from "../data/homeData";
-import imgLogoTanghout from "../assets/images/tanghuot/logo-tanghout.webp";
+import { Phone, Menu, X, ChevronUp, ChevronRight } from "@lucide/astro";
+import FacebookGlyph from "../components/FacebookGlyph.astro";
+import { logo as brandCkmLogoGold, mainPhone, facebookLink, bakery, intlPhone } from "../data/homeData";
+import imgLogoTanghuot from "../assets/images/tanghuot/logo-tanghuot.webp";
 // Khmer-only layout. The multi-language dictionaries and the baseLang switch that
 // used to live here were unreachable and have been removed.
 const {
     title,
     description,
-    image = "/open-graph.png",
+    image = "/ckm-share.jpg",
     lang = "km",
 } = Astro.props;
 
@@ -22,7 +23,7 @@ const homeUrl = "/";
 const siteDomain = "https://ckmkh.com";
 let finalDescription = description || "";
 if (finalDescription.trim().length === 0) {
-    finalDescription = 'ចេង គួងម៉េង (CKM) ផ្តល់ជូនសេវាកម្មម្ហូបការ សេវាកម្មទទួលរៀបចំកម្មវិធី និងចុងភៅរៀបចំម្ហូបការលំដាប់ខ្ពស់នៅភ្នំពេញ។';
+    finalDescription = 'ចេង គួងម៉េង (CKM) ធ្វើម្ហូបការនៅភ្នំពេញ។';
 }
 // [REGRESSION] Truncating Khmer by codepoint index splits orthographic clusters.
 // `slice(0, 152)` can land between a base consonant and the COENG (U+17D2) that binds
@@ -32,8 +33,7 @@ if (finalDescription.trim().length === 0) {
 // Google shows. Back off to a cluster boundary, and prefer a space if one is near.
 //
 // The real length budget is enforced upstream in units of rendered width by
-// devops/check_content.py, which every blog description now passes. This is the
-// safety net for descriptions that do not come from the content collection.
+// devops/check_content.py. This is the safety net for anything it cannot measure.
 // Escapes, not literals: these are invisible combining marks and a copy-paste that
 // drops one is undetectable by eye.
 const KHMER_COMBINING = /[\u17B4-\u17D3\u17DD]/;
@@ -64,38 +64,102 @@ const ogImageAbsolute = image.startsWith("http")
 const isMooncakePage = Astro.url.pathname.includes("tanghuot");
 const isHomePage = safePathname === homeUrl;
 
-// Global contact variables for mobile sticky CTA & brand identity
-const cleanPhone = `+855${mainPhone.replace(/\s/g, "").substring(1)}`;
-
 // Dynamic brand representation (CKM Catering vs Tang Huot Bakery)
-const brand = { title: "ចេង គួងម៉េង", subtitle: "សេវាកម្មម្ហូបការលំដាប់ខ្ពស់" };
-const activeLogo = isMooncakePage ? imgLogoTanghout : brandCkmLogoGold;
-const activeLogoAlt = isMooncakePage ? "ហាងនំ តាំង ហួត (Tang Huot Logo)" : "CKM Logo";
-const activeTitle = isMooncakePage ? "ហាងនំ តាំង ហួត" : brand.title;
-const activeSubtitle = isMooncakePage ? "នំព្រះខែ និងនំពងទា" : brand.subtitle;
+const brand = { title: "ចេង គួងម៉េង", subtitle: "សេវាកម្មម្ហូបការ" };
+const activeLogo = isMooncakePage ? imgLogoTanghuot : brandCkmLogoGold;
+const activeLogoAlt = isMooncakePage ? "និមិត្តសញ្ញាហាងនំ តាំង ហួត" : "និមិត្តសញ្ញា ចេង គួងម៉េង";
+const activeTitle = isMooncakePage ? bakery.name : brand.title;
+const activeSubtitle = isMooncakePage ? "នំសែនព្រះខែ" : brand.subtitle;
 const activeHomeUrl = isMooncakePage ? `${homeUrl}tanghuot/` : homeUrl;
-const activePhone = isMooncakePage ? "012 677 710" : mainPhone;
-const activeCleanPhone = isMooncakePage ? "+85512677710" : cleanPhone;
-const activeTelegram = isMooncakePage ? "https://t.me/+85512677710" : telegramLink;
+// The call bar on phones: a number and a Facebook page, the two places the site leads to.
+const activePhone = isMooncakePage ? bakery.phones[0] : mainPhone;
+const activeFacebook = isMooncakePage ? bakery.facebook : facebookLink;
 
-const t = {
-    contact: "ទាក់ទងយើង",
-    call: "ហៅទូរស័ព្ទ",
-    telegram: "Telegram",
-    mooncake: "នំលោកខែ",
-    copyright: "រក្សាសិទ្ធិគ្រប់យ៉ាង",
+// The colours of the bar, the menu, the footer and the call bar. The bakery keeps the pale
+// bar it had; the caterer's pages are red and gold like his sign (AGENTS.md section 9).
+const skin = isMooncakePage ? {
+    theme: "#c4161c",
+    page: "bg-pearl text-onyx selection:bg-champagne/30 selection:text-onyx",
+    bar: "bg-pearl border-champagne/30",
+    logo: "object-cover",
+    title: "text-onyx",
+    subtitle: "text-onyx/70",
+    links: "text-onyx",
+    link: "hover:text-champagne-dark",
+    linkOther: "text-onyx/80 hover:text-onyx font-normal",
+    button: "bg-[#c4161c] hover:bg-[#a30f15] text-white",
+    buttonIcon: "text-[#fbe3a6]",
+    toggle: "text-onyx hover:text-champagne-dark focus-visible:outline-champagne-dark",
+    panel: "bg-pearl",
+    panelLabel: "text-champagne-dark",
+    panelRule: "bg-champagne",
+    panelLine: "border-champagne/40",
+    panelLink: "text-onyx hover:text-champagne-dark",
+    panelLinkOther: "text-champagne-dark hover:text-onyx",
+    panelIcon: "text-champagne-dark",
+    footer: "bg-onyx border-slate-800",
+    footerLink: "text-champagne hover:text-white",
+    footerNote: "text-slate-400",
+    footerHome: "hover:text-champagne-dark",
+    callBar: "bg-white border-[#c4161c]",
+    callPhone: "bg-[#c4161c] text-white active:bg-[#a30f15]",
+    callFacebook: "text-[#a30f15] active:bg-black/5",
+    callGlyph: "",
+    toTop: "bg-onyx/90 border-champagne/50 text-champagne hover:bg-onyx hover:border-champagne focus:ring-champagne",
+} : {
+    theme: "#8c161b",
+    page: "bg-white text-ink selection:bg-brass/50 selection:text-ink",
+    bar: "bg-wine border-brass/40",
+    logo: "object-contain",
+    title: "text-white",
+    subtitle: "text-brass-pale",
+    links: "text-white",
+    link: "hover:text-brass",
+    linkOther: "text-brass-pale hover:text-brass font-normal",
+    button: "bg-brass hover:bg-brass-pale text-ink",
+    buttonIcon: "text-ink",
+    toggle: "text-white hover:text-brass-pale focus-visible:outline-brass",
+    panel: "bg-wine",
+    panelLabel: "text-brass-pale",
+    panelRule: "bg-brass",
+    panelLine: "border-brass/40",
+    panelLink: "text-white hover:text-brass-pale",
+    panelLinkOther: "text-brass-pale hover:text-white",
+    panelIcon: "text-brass",
+    footer: "bg-wine-dark border-wine-dark",
+    footerLink: "text-brass-pale hover:text-white",
+    footerNote: "text-white/70",
+    footerHome: "hover:text-white",
+    callBar: "bg-wine-dark border-brass",
+    callPhone: "bg-brass text-ink active:bg-brass-pale",
+    callFacebook: "text-white active:bg-white/10",
+    callGlyph: "text-brass",
+    toTop: "bg-wine/90 border-brass/60 text-brass-pale hover:bg-wine hover:border-brass focus:ring-brass",
 };
 
-const navLinks = isMooncakePage ? [
-    { href: `${activeHomeUrl}#products`, label: "នំប្រចាំហាង" },
-    { href: `${activeHomeUrl}#contact`, label: t.contact, mobileOnly: true },
-    { href: homeUrl, label: "សេវាកម្មម្ហូបការ CKM", alternate: true },
+const t = {
+    call: "ហៅទូរស័ព្ទ",
+    facebook: "ហ្វេសប៊ុក",
+    mooncake: "នំសែនព្រះខែ",
+    copyright: "រក្សាសិទ្ធិគ្រប់យ៉ាង។",
+};
+
+interface NavLink { href: string; label: string; note?: string; mobileOnly?: boolean; alternate?: boolean }
+const navLinks: NavLink[] = isMooncakePage ? [
+    { href: `${activeHomeUrl}#mooncakes`, label: "នំសែនព្រះខែ" },
+    { href: `${activeHomeUrl}#dates`, label: "ថ្ងៃសែនព្រះខែ" },
+    { href: `${activeHomeUrl}#cakes`, label: "នំផ្សេងទៀត" },
+    { href: `${activeHomeUrl}#new-year`, label: "នំឡើង", mobileOnly: true },
+    { href: `${activeHomeUrl}#wholesale`, label: "ទិញនំបោះដុំ", mobileOnly: true },
+    { href: `${activeHomeUrl}#faq`, label: "សំណួរញឹកញាប់", mobileOnly: true },
+    { href: `${activeHomeUrl}#contact`, label: "ទាក់ទងហាង", mobileOnly: true },
+    { href: homeUrl, label: "ម្ហូបការ ចេង គួងម៉េង", alternate: true },
 ] : [
-    { href: `${homeUrl}#gallery`, label: "ម៉ឺនុយម្ហូបការ" },
-    { href: `${homeUrl}#services`, label: "សេវាកម្ម" },
-    { href: `${homeUrl}#process`, label: "ពីការទាក់ទង ដល់ថ្ងៃកម្មវិធី", mobileOnly: true },
-    { href: `${homeUrl}#blog`, label: "អត្ថបទ និងចំណេះដឹង" },
-    { href: `${homeUrl}tanghuot/`, label: t.mooncake, alternate: true },
+    { href: `${homeUrl}#gallery`, label: "មុខម្ហូបការ" },
+    { href: `${homeUrl}#menu`, label: "ម៉ឺនុយ ៨ មុខ" },
+    { href: `${homeUrl}#occasions`, label: "ប្រភេទកម្មវិធី" },
+    { href: `${homeUrl}#faq`, label: "សំណួរញឹកញាប់" },
+    { href: `${homeUrl}tanghuot/`, label: t.mooncake, note: bakery.name, alternate: true },
 ];
 
 // getLocalizedPath() was removed with the dictionaries — it built /zh/… and /en/…
@@ -106,51 +170,25 @@ const schemaData = {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "FoodEstablishment"],
     // 強制統一實體名稱，與外部目錄 (Khmer24) 保持完全一致，不隨語系切換
-    name: "ចេង គួងម៉េង សេវាកម្មម្ហូបការលំដាប់ខ្ពស់",
+    name: "ចេង គួងម៉េង សេវាកម្មម្ហូបការ",
     alternateName: brand.title,
     url: canonicalURL.toString(),
     // All three numbers the site actually displays. Listing only the primary one
     // left the other two unverifiable against a Google Business Profile, which
     // checks the site's numbers against the ones on the listing.
-    telephone: [cleanPhone, "+85512977696", "+85515977696"],
+    telephone: [mainPhone, "012 977 696", "015 977 696"].map(intlPhone),
     image: ogImageAbsolute,
     description: finalDescription,
+    // City only. The owner asked for the street address to come off the site on
+    // 2026-12-25, so there is no street, postal code, map link or coordinate here, and no
+    // opening hours: those would commit the owner to being available around the clock.
     address: {
         "@type": "PostalAddress",
-        // 強制：這裡的地址必須與您在外部目錄註冊的字眼「一字不差」
-        streetAddress: "ផ្ទះលេខ 33 ផ្លូវ 257 សង្កាត់ទឹកល្អក់ទី២ ខណ្ឌទួលគោក",
         addressLocality: "Phnom Penh",
         addressRegion: "Phnom Penh",
-        postalCode: "120404",
         addressCountry: "KH",
     },
-    geo: {
-        "@type": "GeoCoordinates",
-        // Must match hasMap and llms.txt exactly; three different pairs were live.
-        latitude: 11.563369,
-        longitude: 104.895965,
-    },
-    // 地圖連結：對應 Google Maps 的分享短網址
-    hasMap: "https://maps.app.goo.gl/u3SpWrkbTgH9u1J7A", 
-    openingHoursSpecification: [
-        {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-            opens: "00:00",
-            closes: "23:59"
-        }
-    ],
-    priceRange: "$$$$",
-    areaServed: [
-        {
-            "@type": "City",
-            "name": "Phnom Penh"
-        },
-        {
-            "@type": "Country",
-            "name": "Cambodia"
-        }
-    ],
+    areaServed: { "@type": "City", name: "Phnom Penh" },
     // sameAs declares "these pages ARE this same business" — it is entity
     // disambiguation, not a backlink list. Every entry must be a page the business
     // officially controls whose subject IS the business.
@@ -159,16 +197,17 @@ const schemaData = {
     // not a place page. It told Google that an OSM contributor exists by that name,
     // which says nothing about the caterer and dilutes the entity.
     //
+    // Removed 2026-12-25: a Telegram handle that appears nowhere on the owner's own pages.
+    // His posts put Telegram on 015 977 696.
+    //
     // Deliberately NOT listed here: Medium, Substack, Blogger, Linktree, Crunchbase
     // and GitHub. Those are backlink sources, a different job. A GitHub profile in
-    // particular would associate a 60-year catering business with software.
+    // particular would associate a catering business with software.
     sameAs: [
-        "https://www.facebook.com/CKMFOODS",
-        "https://www.khmer24.com/koungcheng",
-        "https://t.me/CKMSam06"
+        facebookLink,
+        "https://www.khmer24.com/koungcheng"
     ],
-    servesCuisine: ["Khmer Cuisine", "Chinese Banquet", "Asian Fusion", "Wedding Catering Services"],
-    knowsLanguage: ["km", "zh", "en"],
+    servesCuisine: "Cambodian",
     // 建立「主理人」實體綁定 (Founder Entity)，強化品牌血肉感與真實性
     founder: {
         "@type": "Person",
@@ -177,22 +216,15 @@ const schemaData = {
         "url": "https://www.khmer24.com/koungcheng"
     },
     // 連結菜單，強化 FoodEstablishment 屬性
-    menu: `${siteDomain}${homeUrl}#gallery`,
-    // hasMenu points at the Menu node index.astro emits, and ONLY on the homepage.
-    // src/data/homeData.ts carries a written Khmer description for each of the 16
-    // dishes and, measured 2026-08-23 against the built dist/, zero of them reached
-    // any page -- index.astro reads only `title` and `alt`. The gallery tiles are
-    // squares two-across on mobile and cannot hold a 98-character caption without
-    // wrecking the grid, so the descriptions go where they cost no pixels. This node
-    // is emitted on the homepage alone: attaching 16 menu items to the shared
-    // business block would add them to all 65 pages for nothing.
+    menu: `${siteDomain}${homeUrl}#menu`,
+    // hasMenu points at the Menu node index.astro emits, and ONLY on the homepage. Attaching
+    // the dishes to the shared business block would repeat them on every page for nothing.
     ...(isHomePage ? { hasMenu: { "@id": `${siteDomain}${homeUrl}#menu` } } : {}),
     // email: "contact@ckmkh.com" // 若有官方信箱可取消註解補上 (NAP+E)
 };
 
 // SEO Enhancement: Dynamic BreadcrumbList Schema Generation
 const homeName = "ទំព័រដើម";
-const blogName = "កំណត់ហេតុ";
 
 const generateBreadcrumbs = () => {
     const items = [
@@ -216,7 +248,6 @@ const generateBreadcrumbs = () => {
         pathAcc = pathAcc.endsWith('/') ? `${pathAcc}${segment}/` : `${pathAcc}/${segment}/`;
         
         let name = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
-        if (segment === 'blog') name = blogName;
         if (segment === 'tanghuot') name = t.mooncake;
 
         items.push({
@@ -253,13 +284,19 @@ const breadcrumbSchemaData = generateBreadcrumbs();
     <head>
         <meta charset="UTF-8" />
         <ClientRouter />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/icon-192x192.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/icon-512x512.png" />
+        {/* The bakery page brings the shop's own icon in its head slot. Do not add an SVG
+            icon: browsers prefer it over every other size, and the one that was here held a
+            512 px PNG, 272 KB on every first visit. */}
+        {!isMooncakePage && (
+            <Fragment>
+                <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+                <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+                <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+                <link rel="apple-touch-icon" sizes="180x180" href="/icon-192x192.png" />
+                <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
+                <link rel="icon" type="image/png" sizes="512x512" href="/icon-512x512.png" />
+            </Fragment>
+        )}
         
         <!-- Font Preloading (Performance & CLS Fix) -->
         <link rel="preload" href="/fonts/hanuman-khmer-700-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -310,8 +347,8 @@ const breadcrumbSchemaData = generateBreadcrumbs();
             /* [REGRESSION] `.reveal { opacity: 0 }` used to live here, with `.active`
                supplying the only path back to visible. NOTHING in this repository ever
                added `.active` — there is no IntersectionObserver anywhere in src/ — while
-               eleven live elements still carry the class, including the entire <article>
-               body in blog/[slug].astro.
+               eleven live elements still carried the class, including the entire body of
+               every article (removed 2026-12-25).
                It was harmless only by accident: this block is component-scoped, so the
                selector compiled to `.reveal[data-astro-cid-…]` and matched nothing in
                slotted children. But section 5 of AGENTS.md correctly instructs that
@@ -337,10 +374,8 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         </style>
 
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-        <meta name="theme-color" content="#0f172a" />
-        <link rel="apple-touch-icon" href="/favicon.svg" />
+        <meta name="theme-color" content={skin.theme} />
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
         <meta name="description" content={finalDescription} />
@@ -354,6 +389,10 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         <meta property="og:title" content={title} />
         <meta property="og:description" content={finalDescription} />
         <meta property="og:image" content={ogImageAbsolute} />
+        <!-- With the size declared, Facebook shows the picture to the first person who
+             shares a page too. Every share image on this site is 1200x630. -->
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content={canonicalURL} />
@@ -365,9 +404,12 @@ const breadcrumbSchemaData = generateBreadcrumbs();
             name="robots"
             content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         />
-        {(
-            <meta name="keywords" content="សេវាកម្មម្ហូបការ, សេវាកម្មទទួលរៀបចំកម្មវិធី, ចុងភៅរៀបចំម្ហូបការ, សេវាកម្មម្ហូបការ ភ្នំពេញ, ម៉ឺនុយម្ហូបការខ្មែរ-ចិន, កញ្ចប់សេវាកម្មរៀបចំពិធីមង្គលការ, សេវាកម្មម្ហូបការតម្លៃសមរម្យ, wedding catering cambodia, catering service phnom penh" />
-        )}
+        <meta
+            name="keywords"
+            content={isMooncakePage
+                ? "នំសែនព្រះខែ, នំព្រះខែ, នំលោកខែ, សែនព្រះខែ, នំឡើង, នំការ, ហាងនំ តាំង ហួត, mooncake phnom penh"
+                : "ម្ហូបការ, មុខម្ហូបការ, ម៉ឺនុយម្ហូបការ, មីនុយម្ហូបការ, សេវាកម្មម្ហូបការ ភ្នំពេញ, កម្មវិធីឡើងផ្ទះ, wedding catering cambodia, catering service phnom penh"}
+        />
 
         <slot name="head" />
 
@@ -391,12 +433,12 @@ const breadcrumbSchemaData = generateBreadcrumbs();
 
     
 </head>
-    <body class="bg-pearl text-onyx selection:bg-champagne/30 selection:text-onyx">
+    <body class={skin.page}>
         <!-- WCAG 2.4.1 (Level A). Eleven focusable elements sat between the top of every
-             page and the article, so a keyboard or switch user tabbed through the whole
+             page and its content, so a keyboard or switch user tabbed through the whole
              navigation on every single page before reaching the content. -->
         <a href="#main-content" class="skip-link">រំលងទៅមាតិកាមេ</a>
-        <nav class="fixed top-0 left-0 w-full bg-pearl z-50 border-b border-champagne/30">
+        <nav class={`fixed top-0 left-0 w-full z-50 border-b ${skin.bar}`}>
             <div
                 class="max-w-7xl mx-auto px-4 lg:px-6 py-2 lg:py-4 flex items-center justify-between h-16 lg:h-20"
             >
@@ -413,39 +455,40 @@ const breadcrumbSchemaData = generateBreadcrumbs();
                         quality={80}
                         decoding="async"
                         fetchpriority="high"
-                        class={`w-10 h-10 lg:w-12 lg:h-12 rounded-full ${isMooncakePage ? 'object-cover' : 'bg-onyx object-contain'}`}
+                        class={`w-10 h-10 lg:w-12 lg:h-12 rounded-full ${skin.logo}`}
                     />
                     <div class="flex flex-col">
                         <span
-                            class="text-onyx font-serif font-semibold text-lg lg:text-xl"
+                            class={`${skin.title} font-serif font-semibold text-lg lg:text-xl`}
                             >{activeTitle}</span
                         >
                         <span
-                            class="text-onyx/70 text-[11px] lg:text-xs font-sans mt-[1px]"
+                            class={`${skin.subtitle} text-[13px] lg:text-sm font-sans mt-[1px]`}
                             >{activeSubtitle}</span
                         >
                     </div>
                 </a>
 
-                <div class="hidden lg:flex items-center gap-8 text-onyx font-bold text-sm">
+                <div class={`hidden lg:flex items-center gap-6 xl:gap-8 font-bold text-base ${skin.links}`}>
                     {navLinks.filter(link => !link.mobileOnly).map(link => (
                         <a
                             href={link.href}
-                            class={link.alternate ? "text-champagne-dark hover:text-onyx font-normal" : "hover:text-champagne-dark"}
+                            class={link.alternate ? skin.linkOther : skin.link}
                         >{link.label}</a>
                     ))}
                     <a
-                        href={`${activeHomeUrl}#contact`}
-                        class="inline-flex items-center gap-2 bg-onyx hover:bg-onyx/90 text-white px-5 min-h-[44px] rounded-sm font-sans font-medium transition-colors"
+                        href={`tel:${intlPhone(activePhone)}`}
+                        aria-label={`${t.call} ${activePhone}`}
+                        class={`inline-flex items-center gap-2 px-5 min-h-[44px] rounded-sm font-sans font-bold tabular-nums whitespace-nowrap transition-colors ${skin.button}`}
                     >
-                        <Phone class="w-4 h-4 text-champagne" stroke-width={1.5} />
-                        {t.contact}
+                        <Phone class={`w-4 h-4 ${skin.buttonIcon}`} stroke-width={1.75} />
+                        {activePhone}
                     </a>
                 </div>
                 <button
                     id="mobile-menu-toggle"
                     type="button"
-                    class="group lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-sm text-onyx hover:text-champagne-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-dark"
+                    class={`group lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-sm focus-visible:outline focus-visible:outline-2 ${skin.toggle}`}
                     aria-label="ម៉ឺនុយរុករក"
                     aria-controls="mobile-menu-overlay"
                     aria-expanded="false"
@@ -459,23 +502,26 @@ const breadcrumbSchemaData = generateBreadcrumbs();
                  traps fixed descendants inside the height of the navigation bar. -->
             <div
                 id="mobile-menu-overlay"
-                class="fixed inset-x-0 top-16 bottom-0 lg:hidden overflow-y-auto overscroll-contain bg-pearl pt-6 px-6 pb-[calc(5rem+env(safe-area-inset-bottom,0px))]"
+                class={`fixed inset-x-0 top-16 bottom-0 lg:hidden overflow-y-auto overscroll-contain pt-6 px-6 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] ${skin.panel}`}
                 hidden
             >
-                <p class="flex items-center gap-2.5 mb-4 text-champagne-dark text-[13px] font-semibold">
-                    <span class="w-6 h-px bg-champagne"></span>
-                    {isMooncakePage ? activeTitle : "ភ្នំពេញ · បទពិសោធន៍ ៦០ ឆ្នាំ"}
+                <p class={`flex items-center gap-2.5 mb-4 text-[13px] font-semibold ${skin.panelLabel}`}>
+                    <span class={`w-6 h-px ${skin.panelRule}`}></span>
+                    {isMooncakePage ? activeTitle : "សេវាកម្មម្ហូបការ · ភ្នំពេញ"}
                 </p>
                 {navLinks.map(link => (
                     <a
                         href={link.href}
                         class:list={[
-                            "flex items-center justify-between gap-3 border-b border-champagne/40 py-[18px] leading-relaxed",
-                            link.alternate ? "text-champagne-dark hover:text-onyx" : "font-bold text-onyx hover:text-champagne-dark text-[19px]",
+                            "flex items-center justify-between gap-3 border-b py-3 leading-relaxed", skin.panelLine,
+                            link.alternate ? skin.panelLinkOther : `font-bold text-[19px] ${skin.panelLink}`,
                         ]}
                     >
-                        {link.label}
-                        <ChevronRight class="w-5 h-5 text-champagne-dark shrink-0" stroke-width={1.75} />
+                        <span>
+                            {link.label}
+                            {link.note && <span class="block text-sm">{link.note}</span>}
+                        </span>
+                        <ChevronRight class={`w-5 h-5 shrink-0 ${skin.panelIcon}`} stroke-width={1.75} />
                     </a>
                 ))}
             </div>
@@ -486,81 +532,71 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         </main>
 
         <footer
-            class="bg-onyx py-10 border-t border-slate-800 text-center font-sans hidden lg:block"
+            class={`py-10 border-t text-center font-sans hidden lg:block ${skin.footer}`}
         >
             <div class="flex flex-wrap justify-center gap-x-6 gap-y-3 mb-6 px-6">
                 <a
-                    href={`${homeUrl}blog/`}
-                    class="text-champagne hover:text-white text-xs transition-all font-km-sans"
-                    >អត្ថបទ / ចំណេះដឹង</a
-                >
-                <a
                     href={`${homeUrl}tanghuot/`}
-                    class="text-champagne hover:text-white text-xs tracking-wider transition-all font-km-sans"
-                    >ហាងនំ តាំង ហួត</a
+                    class={`text-[15px] transition-all font-km-sans ${skin.footerLink}`}
+                    >នំសែនព្រះខែ ហាងនំ តាំង ហួត</a
                 >
                 <a
                     href={`${homeUrl}privacy/`}
-                    class="text-champagne hover:text-white text-xs transition-all font-km-sans"
+                    class={`text-[15px] transition-all font-km-sans ${skin.footerLink}`}
                     >គោលការណ៍ឯកជនភាព</a
                 >
                 <a
                     href={`${homeUrl}terms/`}
-                    class="text-champagne hover:text-white text-xs transition-all font-km-sans"
+                    class={`text-[15px] transition-all font-km-sans ${skin.footerLink}`}
                     >លក្ខខណ្ឌនៃការប្រើប្រាស់</a
                 >
                 <a
                     href={`${homeUrl}disclaimer/`}
-                    class="text-champagne hover:text-white text-xs transition-all font-km-sans"
+                    class={`text-[15px] transition-all font-km-sans ${skin.footerLink}`}
                     >ការបដិសេធការទទួលខុសត្រូវ</a
                 >
             </div>
             <p
-                class="text-slate-400 text-xs tracking-widest uppercase font-km-sans"
+                class={`text-sm font-km-sans ${skin.footerNote}`}
             >
-                &copy; 2026 <a href={activeHomeUrl} class="hover:text-champagne-dark transition-colors">{activeTitle}</a>. {t.copyright}
+                &copy; ២០២៦ <a href={activeHomeUrl} class={`transition-colors ${skin.footerHome}`}>{activeTitle}</a>។ {t.copyright}
             </p>
         </footer>
 
         <footer
-            class="bg-onyx pt-8 pb-[calc(3.5rem+env(safe-area-inset-bottom)+2rem)] border-t border-slate-800 text-center font-sans lg:hidden"
+            class={`pt-8 pb-[calc(3.5rem+env(safe-area-inset-bottom)+2rem)] border-t text-center font-sans lg:hidden ${skin.footer}`}
         >
             <div class="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-5 px-6">
                 <a
-                    href={`${homeUrl}blog/`}
-                    class="text-champagne hover:text-white text-[11px] transition-all font-km-sans"
-                    >អត្ថបទ / ចំណេះដឹង</a
-                >
-                <a
                     href={`${homeUrl}tanghuot/`}
-                    class="text-champagne hover:text-white text-[11px] tracking-wider transition-all font-km-sans"
-                    >ហាងនំ តាំង ហួត</a
+                    class={`py-1.5 text-sm transition-all font-km-sans ${skin.footerLink}`}
+                    >នំសែនព្រះខែ ហាងនំ តាំង ហួត</a
                 >
                 <a
                     href={`${homeUrl}privacy/`}
-                    class="text-champagne hover:text-white text-[11px] transition-all font-km-sans"
+                    class={`py-1.5 text-sm transition-all font-km-sans ${skin.footerLink}`}
                     >គោលការណ៍ឯកជនភាព</a
                 >
                 <a
                     href={`${homeUrl}terms/`}
-                    class="text-champagne hover:text-white text-[11px] transition-all font-km-sans"
+                    class={`py-1.5 text-sm transition-all font-km-sans ${skin.footerLink}`}
                     >លក្ខខណ្ឌនៃការប្រើប្រាស់</a
                 >
                 <a
                     href={`${homeUrl}disclaimer/`}
-                    class="text-champagne hover:text-white text-[11px] transition-all font-km-sans"
+                    class={`py-1.5 text-sm transition-all font-km-sans ${skin.footerLink}`}
                     >ការបដិសេធការទទួលខុសត្រូវ</a
                 >
             </div>
             <p
-                class="text-slate-400 text-[10px] tracking-widest uppercase font-km-sans"
+                class={`text-[13px] font-km-sans ${skin.footerNote}`}
             >
-                &copy; 2026 <a href={activeHomeUrl} class="hover:text-champagne-dark transition-colors">{activeTitle}</a>. {t.copyright}
+                &copy; ២០២៦ <a href={activeHomeUrl} class={`transition-colors ${skin.footerHome}`}>{activeTitle}</a>។ {t.copyright}
             </p>
         </footer>
 
         <div
-            class="fixed bottom-0 left-0 w-full z-50 lg:hidden bg-onyx border-t border-champagne"
+            class={`fixed bottom-0 left-0 w-full z-50 lg:hidden border-t ${skin.callBar}`}
         >
             <div class="flex h-14 pb-[env(safe-area-inset-bottom)] box-content">
                 <!-- WCAG 2.5.3 Label in Name (Level A). The visible label is the phone
@@ -569,21 +605,21 @@ const breadcrumbSchemaData = generateBreadcrumbs();
                      primary mobile CTA on a business that runs on phone calls. The
                      accessible name must CONTAIN the visible text. -->
                 <a
-                    href={`tel:${activeCleanPhone}`}
+                    href={`tel:${intlPhone(activePhone)}`}
                     aria-label={`${t.call} ${activePhone}`}
-                    class="flex-1 flex items-center justify-center gap-2 bg-champagne text-onyx font-sans font-semibold text-[15px] transition-colors active:bg-[#d6b76c]"
+                    class={`flex-1 flex items-center justify-center gap-2 font-sans font-semibold text-[15px] transition-colors ${skin.callPhone}`}
                 >
                     <Phone class="w-4 h-4" stroke-width={1.75} />
                     <span>{activePhone}</span>
                 </a>
                 <a
-                    href={activeTelegram}
+                    href={activeFacebook}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="flex-1 flex items-center justify-center gap-2 bg-onyx text-white font-medium text-[15px] transition-colors active:bg-white/10"
+                    class={`flex-1 flex items-center justify-center gap-2 font-medium text-[15px] transition-colors ${skin.callFacebook}`}
                 >
-                    <Send class="w-4 h-4 text-champagne" stroke-width={1.75} />
-                    {t.telegram}
+                    <FacebookGlyph class={`w-4 h-4 ${skin.callGlyph}`} />
+                    {t.facebook}
                 </a>
             </div>
         </div>
@@ -592,8 +628,8 @@ const breadcrumbSchemaData = generateBreadcrumbs();
         <button
             id="scroll-to-top"
             tabindex="-1"
-            class="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] right-4 lg:bottom-8 lg:right-8 z-40 w-11 h-11 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-onyx/90 backdrop-blur-sm border border-champagne/50 text-champagne hover:bg-onyx hover:text-white hover:border-champagne hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-glow opacity-0 pointer-events-none translate-y-3 focus:outline-none focus:ring-2 focus:ring-champagne"
-            aria-label="ត្រឡប់ទៅខាងលើ (Scroll to Top)"
+            class={`fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] right-4 lg:bottom-8 lg:right-8 z-40 w-11 h-11 md:w-12 md:h-12 flex items-center justify-center rounded-full backdrop-blur-sm border hover:text-white hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-glow opacity-0 pointer-events-none translate-y-3 focus:outline-none focus:ring-2 ${skin.toTop}`}
+            aria-label="ត្រឡប់ទៅខាងលើ"
         >
             <ChevronUp class="w-5 h-5 md:w-6 md:h-6" stroke-width={2} />
         </button>

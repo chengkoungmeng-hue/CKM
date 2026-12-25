@@ -1823,7 +1823,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-06.webp
+USE EXISTING PHOTO: src/assets/images/home/trey-tokke-chou-em.webp
 ```
 
 ### zh-TW for owner review
@@ -1879,7 +1879,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-01.webp
+USE EXISTING PHOTO: src/assets/images/home/mhob-klaem-6-muk.webp
 ```
 
 ### zh-TW for owner review
@@ -1935,7 +1935,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-09.webp
+USE EXISTING PHOTO: src/assets/images/home/nham-cheung-tea-bangkear-muek.webp
 ```
 
 ### zh-TW for owner review
@@ -1991,7 +1991,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-07.webp
+USE EXISTING PHOTO: src/assets/images/home/trey-fillet-bampong.webp
 ```
 
 ### zh-TW for owner review
@@ -2019,7 +2019,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-13.webp
+USE EXISTING PHOTO: src/assets/images/home/bangaem-khmer-boran.webp
 ```
 
 ### zh-TW for owner review
@@ -2047,7 +2047,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-04.webp
+USE EXISTING PHOTO: src/assets/images/home/bangkear-bampong-krop-ovloek.webp
 ```
 
 ### zh-TW for owner review
@@ -2075,7 +2075,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-12.webp
+USE EXISTING PHOTO: src/assets/images/home/tea-khvai-hong-kong.webp
 ```
 
 ### zh-TW for owner review
@@ -2103,7 +2103,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-03.webp
+USE EXISTING PHOTO: src/assets/images/home/phlea-sach-ko-krao-angkar.webp
 ```
 
 ### zh-TW for owner review
@@ -2131,7 +2131,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-11.webp
+USE EXISTING PHOTO: src/assets/images/home/bay-khchop-slok-chhouk.webp
 ```
 
 ### zh-TW for owner review
@@ -2159,7 +2159,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-14.webp
+USE EXISTING PHOTO: src/assets/images/home/tom-yam-bangkear.webp
 ```
 
 ### zh-TW for owner review
@@ -2187,7 +2187,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-05.webp
+USE EXISTING PHOTO: src/assets/images/home/chrouk-phlet-tea-phlet.webp
 ```
 
 ### zh-TW for owner review
@@ -2215,7 +2215,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-08.webp
+USE EXISTING PHOTO: src/assets/images/home/soup-pao-hue-10-chan.webp
 ```
 
 ### zh-TW for owner review
@@ -2271,7 +2271,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-10.webp
+USE EXISTING PHOTO: src/assets/images/home/trey-tokke-chamhoy.webp
 ```
 
 ### zh-TW for owner review
@@ -2355,7 +2355,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-15.webp
+USE EXISTING PHOTO: src/assets/images/home/kon-chrouk-khvai.webp
 ```
 
 ### zh-TW for owner review
@@ -2383,7 +2383,7 @@ _(fill in before publishing)_
 ### Image
 
 ```
-USE EXISTING PHOTO: src/assets/images/home/menu-02.webp
+USE EXISTING PHOTO: src/assets/images/home/trey-japon-bampong.webp
 ```
 
 ### zh-TW for owner review

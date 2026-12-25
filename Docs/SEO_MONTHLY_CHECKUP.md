@@ -8,24 +8,32 @@
 **狀態:免維護期,2026-11-14 起,下次體檢 2027 年 5 月。** owner 經常在多個專案的視窗之間
 切換,視窗會遺失,所以現況寫在這裡,不留在任何對話裡。
 
-**2026-12-23 臨時檢查過一次 GSC,並經 owner 同意部署搜尋相關調整(§4c)。** 11 月與 12 月兩次 Google
-核心更新後,首頁與 blog 01 撐住,其餘文章與 pulse 的曝光少了八成。當天做了兩件事:把 `/pulse/`
-整個從網站移除,首頁 16 張菜色照片改成 Google 圖片比較讀得到的做法。
+**2026-12-25 網站收斂成兩頁行銷頁(§4d)。** 依 owner 方的要求:15 篇文章和配圖撤下;首頁是外燴的
+landing page,`/tanghuot/` 是餅店的 landing page(整頁重寫);兩頁都用業主自己 Facebook 上的照片,首頁改成紅金色;
+兩邊的門牌地址全部拿掉;文案不替業主承諾
+任何服務;按鈕只導向業主自己的電話與 Facebook。**部署狀態:2026-12-25 推上 `main`,線上核對的結果還沒
+寫進來。**
 
-同日 owner 另行核准首頁與共用導覽改版。檢查首頁圖片時,先看首批 6 道菜,再展開其餘 10 道。
-16 張照片都保留在 HTML 中,沿用 AVIF 和 WebP。
+**2026-12-23** 另有兩次經 owner 同意的部署:移除 `/pulse/` 與改首頁照片格式(§4c),以及首頁與
+共用導覽改版。
 
-現況(2026-12-23 收尾時):
+現況(2026-12-25 的版本):
 
-- 內容凍結:15 篇文章。網站剩 23 個頁面,sitemap 22 條。沒有任何排程 workflow 在跑,
+- 網站 6 個頁面:首頁、`/tanghuot/`、三個法律頁、404。sitemap 5 條。沒有任何排程 workflow 在跑,
   `Search Report` 與 `Verify Credentials` 都只能手動觸發。沒有東西會自己動,也就沒有東西會自己壞。
-- **`/pulse/` 底下的網址全部回 404,是刻意的。** Search Console 會有好幾個月把它們列在
-  「找不到 (404)」。不用處理,不要加轉址,也不要重建;理由在 AGENTS.md §15。
-- 套件:astro 6.4.8,`npm audit` 剩 5 項,全都要升 major 才能解。**刻意不升 Astro 7**:
+- 首頁文案在 `src/data/landingData.ts`,餅店頁文案在 `src/components/MooncakePage.astro` 開頭,菜名、
+  照片、兩家的電話與 Facebook 在 `src/data/homeData.ts`。改完要跑 `python devops/generate_llms_txt.py`。
+- **會過期的內容**:餅店頁的節日日期寫到 2029-09-22;月餅餡、尺寸和月餅照片取自店家 2026 年的貼文,
+  每年八、九月對一次;`នំឡើង` 的三張小圖是 2022 年封面圖上的。首頁的三則 Facebook 貼文都是 2026 年的,
+  兩張菜單卡是 2024-12-15 和 2025 年 11 月那兩場的,其他照片是 2024 到 2026 年的。
+- 文章原文與圖片收在 `devops/articles_archive/`,不在網站上。
+- **`/pulse/` 底下全部、以及文章 02、03、04、08、09、12 回 404,是刻意的。** Search Console 會有
+  好幾個月把它們列在「找不到 (404)」。不用處理,不要加轉址;理由在 AGENTS.md §14、§15。
+- 套件:astro 6.4.8,`npm audit` 剩 5 項(12-23 的狀態),全都要升 major 才能解。**刻意不升 Astro 7**:
   已部署的靜態站不執行 Astro,弱點都在建置工具鏈,不建置就不曝險。
-- `public/_redirects` 10 條(原本 210 條,其中 200 條是 pulse 的)。部署後對線上逐條驗證 10 / 10(§4c)。
+- `public/_redirects` 32 條,其中 26 條是舊文章網址。
 
-這段期間的規則只有一條:**不要推送。** 任何 push 都是一次正式部署。12-23 的兩次更新是 owner 點頭的
+這段期間的規則只有一條:**不要推送。** 任何 push 都是一次正式部署。12-23 的兩次更新與 12-25 的收斂是
 例外,規則沒有變。真的要改東西,改完照 §2 驗證,而且 `_redirects` 的改動要在部署後跑
 `python devops/verify_redirects_live.py`。
 
@@ -33,13 +41,14 @@
 
 1. 對 Claude 說「做 CKM 半年體檢」,照 §2 的程序跑。
 2. 先手動觸發一次 `Verify Credentials` 與 `Search Report`,確認憑證還活著。
-3. 看 2026-12-23 的改動有沒有效。基準都在 §4c:
-   - `ម្ហូបការ`(khm):90 天平均 5.99;核心更新後 35 天,落在首頁的部分 7.31。
-   - 圖片搜尋(khm,90 天):1,987 曝光、2 點擊、位置 52,其中首頁只有 1 次曝光。看首頁那一列有沒有
-     長出來,再到 Google 圖片搜 `site:ckmkh.com`,看 16 張菜色照片有沒有出現。有的話,再考慮把文章
-     封面(目前只有 AVIF)比照辦理。
-   - 用 URL Inspection 抽 3 個 pulse 網址,看是否已移出索引。
-   - 文章曝光有沒有回來(全國家,核心更新後兩週:blog 01 是 159,其餘 blog 合計 40)。
+3. 看 2026-12-23 與 12-25 的改動有沒有效。基準在 §4c、§4d:
+   - `ម្ហូបការ`(khm):90 天平均 5.93;核心更新後 35 天,落在首頁的部分 7.31。
+   - `មុខម្ហូបការ`:原本由文章 01 接(63 曝光、3 點擊、位置 5.87)。看首頁有沒有接手。
+   - 首頁點擊:收斂前 28 天是 8 次(全國家)。文章同期 6 次,全部來自 01。
+   - 圖片搜尋(khm,90 天):1,951 曝光、2 點擊、位置 52.6。看首頁那一列有沒有長出來。
+   - 餅店頁:2025-08-30 至 2026-12-23,全國家 4 次點擊、265 次曝光。月餅是季節性的,5 月看不出效果,
+     要到八、九月。
+   - 用 URL Inspection 抽文章 01、07 與 3 個 pulse 網址,看是否已合併或移出索引。
    - 沒有變好也不要急著補做別的:這類改善可能要等下一次核心更新才看得到,也可能不會來。
 4. 再決定要不要升 Astro 7。路徑記在 AGENTS.md:`@astrojs/tailwind` 已不支援 astro 6 以上,
    改用 PostCSS 直接接 Tailwind 3(姊妹專案 Sunder 的做法),不要順手升 Tailwind 4。
@@ -49,6 +58,15 @@
 - 沒有人在看,就沒有人會發現網站掛掉或被移出索引。Search Console 出現索引或安全問題時會寄信
   給資源擁有者,請確認那個信箱有人收。
 - 網域續約、Cloudflare 帳務。
+- 地址在 Facebook 上仍然公開,網站拿掉不影響那邊:CKM 專頁的簡介有門牌,餅店專頁的封面圖印著兩個門牌、
+  簡介寫著所在的區。要收起來得由 owner 自己改。
+- 餅店頁與首頁的糕餅照片,取自餅店 Facebook 專頁的公開貼文(編號在 AGENTS.md §6)。
+  請 owner 方跟店家說一聲。
+- 菜名已照業主自己的廣告和菜單卡改好,不用再確認。還想請他給三張照片的原檔,因為現在的放大會糊:
+  粉紅色菜單卡、鮑魚湯、清蒸石斑。也想知道三支電話他希望客人先打哪一支,以及公司活動、入厝、
+  素食與過敏的需求他接不接。
+- 兩頁的高棉文請一位母語者讀一遍。Fable 審稿時也這樣建議。
+- Khmer24 帳號的簡介還寫著 `លំដាប់ខ្ពស់`(高級),和網站的中性寫法不一致,要改得由 owner 登入。
 - GitHub 上名為 `GEMINI_API_KEY` 的 secret 在 2026-12-23 仍然存在,而且已經沒有任何程式使用,
   可以刪掉。
 - Facebook 專頁:分類從 `Advertising Agency` 改成餐飲或外燴;發婚宴照片時,第一句就寫 `ម្ហូបការ`。
@@ -117,8 +135,9 @@ python devops/gsc_query_report.py --days 28
 | `http://ckmkh.com/` | 301 → https |
 | `/en/`、`/zh/`、`/en/tanghuot/` | 301 → `/` |
 | `/pulse/`、`/pulse/pulse-12/`、`/pulse/khmer-red-chicken-curry/` | 404,刻意的(AGENTS.md §15) |
-| `/blog/page/1/` | 301 → `/blog/`(2026-10 批次修復後) |
-| `/blog/02-khmer-chinese-fusion/`、`/blog/04-temperature-flavor-consistency/` | 301(2026-10 批次修復後) |
+| `/blog/`、`/blog/page/1/` | 301 → `/` |
+| `/blog/01-traditional-8-course-wedding-menu/` | 301 → `/#menu` |
+| `/blog/03-food-tasting/` | 404,刻意的(AGENTS.md §14) |
 | `/sitemap-index.xml`、`/robots.txt`、`/llms.txt` | 200 |
 
 `public/_redirects` 裡的規則不要用抽查的:
@@ -132,10 +151,10 @@ python devops/verify_redirects_live.py
 每次部署動到 `_redirects` 之後都要跑。
 
 **(b) GSC 回報的每個頁面都還活著** —— 把 `devops/reports/gsc_search_queries.json` 的
-`pages_all` 逐一 `curl`,除了 `/pulse/` 底下的,任何 404 都是發現(Google 仍在爬的死頁)。
+`pages_all` 逐一 `curl`,除了 `/pulse/` 底下的與刻意不轉址的 6 篇文章,任何 404 都是發現(Google 仍在爬的死頁)。
 
-**(c) Search Console URL Inspection API** —— 對 canonical 集合(首頁、/blog/、
-/tanghuot/、blog 01、07、15,加上 (a) 裡每個 301 的來源)查 `coverageState` 與
+**(c) Search Console URL Inspection API** —— 對 canonical 集合(首頁、
+/tanghuot/,加上 (a) 裡每個 301 的來源)查 `coverageState` 與
 `googleCanonical`。預期:canonical 頁 `Submitted and indexed`,301 來源
 `Page with redirect` 且 `googleCanonical` 指向 apex 目標。唯讀 scope
 `webmasters.readonly` 就夠,本機金鑰可用。
@@ -149,20 +168,17 @@ sitemap 來證明寫入能力,所以 `lastSubmitted` 不代表「有東西改了
 ```bash
 python devops/check_content.py
 python devops/generate_llms_txt.py --check
-python devops/apply_internal_links.py --check
-python devops/fix_section_order.py --check
 ```
 
-全部要 0 errors。沒有任何 workflow 會重生 `llms.txt`,改了文章要自己在本機跑
+全部要 0 errors。沒有任何 workflow 會重生 `llms.txt`,改了 `src/data/` 的文案要自己在本機跑
 `python devops/generate_llms_txt.py`;漏掉的話 `Content gate` 會紅燈(2026-10 就漂移過一次)。
 
 ### 2.4 渲染後的標題與描述預算
 
-`check_content.py` 讀文章 frontmatter,以及 `src/pages/` 裡寫成純字串的 `const title` /
-`const description`;**建置時才組出來的標題(例如分頁列表)它讀不到**。
-所以每次體檢要從 live HTML 量一次列表頁與首頁:用 `check_content.display_width` 量
-`<title>` 與 `meta description`,預算 60 / 155 單位。2026-10 量測 14 頁全部在預算內
-(首頁 52.7u,/tanghuot/ 59.0u 最接近上限)。
+`check_content.py` 讀 `src/pages/` 裡寫成純字串的 `const title` / `const description`,以及
+`MooncakePage.astro` 的 `seoTitle` / `seoDesc`。每次體檢仍從 live HTML 量一次:用
+`check_content.display_width` 量 `<title>` 與 `meta description`,預算 60 / 155 單位。
+2026-12-25 首頁是 57.2 / 151.4,`/tanghuot/` 是 55.1 / 133.7;首頁的描述最接近上限。
 
 ### 2.5 Core Web Vitals
 
@@ -172,7 +188,7 @@ PageSpeed Insights 匿名配額是全球共用的,經常耗盡(2026-10-08 即是
 npx --no-install lighthouse https://ckmkh.com/ --form-factor=mobile --screenEmulation.mobile --output=json --output-path=devops/reports/lighthouse_home_mobile.json --chrome-flags="--headless=new"
 ```
 
-量首頁、blog 07、/tanghuot/ 三頁的行動版,類別加上 accessibility。記錄 LCP、CLS、總位元組,
+量首頁、/tanghuot/ 兩頁的行動版,類別加上 accessibility。記錄 LCP、CLS、總位元組,
 以及 `color-contrast` 與 `label-content-name-mismatch` 是否為 1(§4 說過 Lighthouse 給後者的
 權重是 0,類別 100 分不代表它通過,要看單項)。Chrome 清暫存目錄時在 Windows 會印 EPERM
 stack trace,JSON 已完整寫出,忽略。這是量測,交給 Sonnet。
@@ -216,15 +232,15 @@ npm audit
 
 - 只做 semver 範圍內的更新:`npm update` 加 `npm audit fix`,**不加 `--force`**,不升 major。
 - 判準是「更新前後 `dist/` 內容相同」:先在 HEAD 建置留一份基準,更新後再建置,比對頁數、
-  sitemap URL 清單,以及首頁、blog 07、`/tanghuot/` 的 HTML(先把 `/_astro/` 雜湊檔名正規化)。
+  sitemap URL 清單,以及首頁、`/tanghuot/` 的 HTML(先把 `/_astro/` 雜湊檔名正規化)。
 - 本站是純靜態輸出、沒有不受信任的輸入,建置工具鏈的弱點實際曝險低;這是衛生,不是緊急修補。
   剩餘弱點若只能靠 major 解,列出來交 owner 決定,不要順手升。
 
 ## 3. 本月批次怎麼決定
 
 - 索引污染、404、漂移、紅燈:**一律修**,交給 worker。
-- 標題改寫:只在 2.1 的「發現」條件成立時做,一次最多一頁,改 metadata 不蓋 `revision:`(§14)。
-- 新文章、外鏈、重建 pulse:**不做**。理由在 §15、§18、§19,不要重新推導。
+- 標題改寫:只在 2.1 的「發現」條件成立時做,一次最多一頁。
+- 新文章、外鏈、重建 pulse:**不做**。理由在 §14、§15、§18、§19,不要重新推導。
 
 ## 4. 2026-10 稽核結果(2026-10-08,窗口 2026-07-09 → 2026-10-06)
 
@@ -540,6 +556,76 @@ khm 1,987 曝光、2 點擊、位置 52(前 90 天 900 曝光)。`ម្ហូ�
 Facebook 專頁 11-19、11-20 有老闆上傳的真實活動照片,但公開看得到的文字沒有 `ម្ហូបការ`;
 分類仍是 `Advertising Agency`,評論 5 則。Google Business Profile 由 owner 於 12-15 決定不做。
 
+## 4d. 2026-12-25 收斂成兩頁行銷頁(窗口 2026-09-25 → 2026-12-23,全國家)
+
+owner 方的問題:流量已經很低,拿掉文章會不會更低?
+
+| 區塊 | 90 天 點擊 / 曝光 | 近 28 天 點擊 / 曝光 |
+| :--- | ---: | ---: |
+| 首頁 | 17 / 937 | 8 / 308 |
+| 15 篇文章 | 24 / 1,366 | 6 / 408 |
+| `/tanghuot/` | 1 / 48 | 1 次點擊 |
+| pulse(已移除) | 5 / 348 | — |
+| 合計 | 47 / 2,630 | 15 / 769 |
+
+- 比例上不是無所謂:90 天的點擊有一半來自文章。絕對值很小:每月約 8 次,近 28 天 6 次,而且**全部來自
+  文章 01(八道菜菜單)**。8 篇文章 90 天零點擊。
+- 所以把 01 的菜單內容併進首頁,舊網址轉到 `/#menu`,這是保住那幾次點擊機會最高的做法,不是保證。
+  Google 對合併後的頁面要重新評估,短期下跌是正常的。
+- 轉址只給首頁真的有寫到的主題(01、05、06、07、10、11、13、14、15 與列表頁),其餘 6 篇回 404。
+  Google 的網站搬遷文件:大量舊網址指到不相關的單一頁面,可能被當成 soft 404。
+- 首頁標題的 `៦០ ឆ្នាំ` 換成 `មុខម្ហូបការ`:它 90 天 127 曝光、4 點擊,是點擊率最好的查詢。
+- 菜色照片保留 15 張(01 至 15 對得上 owner 自己帶 logo 的原圖),第 16 張牛肉 lok lak 沒有原圖、看起來是
+  生成的,拿掉。三道菜名照 owner 照片上的字改正(AGENTS.md §12)。
+- 同日第二輪(owner 方看過之後):全站拿掉「60 年經驗」和「高級」,九道菜的說明改成只講菜;餅店頁拿掉
+  「每天做」「整天小批現烤」「過年備貨充足」等承諾,中秋節的錯誤寫法改正,修好手機版只有 24 px 高的聯絡按鈕、
+  斷成兩行的電話與店名,刪掉頁面上看不到內容的 FAQ 結構化資料。
+- 同日第三輪(owner 方要求加厚、只導流到電話與 Facebook、不比較高棉菜與中式菜、餅店頁全權重做):
+
+  | 頁面 | 高棉文字數 前 / 後 | 小標題 前 / 後 | 常見問題 前 / 後 |
+  | :--- | ---: | ---: | ---: |
+  | 首頁 | 4,044 / 7,300 | 20 / 23 | 3 / 8 |
+  | `/tanghuot/` | 1,098 / 3,483 | 5 / 18 | 3 / 7 |
+
+  加的是客人打電話前會想知道的事:三組菜單範例、幾位客人要幾桌、節日日期、供桌怎麼擺、批發要準備哪些
+  資料。內容變多不等於搜尋變多,§0 的天花板仍然成立。
+- 餅店的 logo、商品卡與分享圖都把店名印成 `គាំង ហួត`,正確是 `តាំង ហួត`。logo 已修,分享圖重畫成
+  `tang-huot-share.jpg`,舊網址轉到新圖。
+- 同日第四輪(owner 方要求從餅店的 Facebook 取幾張照片來換,並修好舊問題):
+
+  | 改了什麼 | 原因 | 前 / 後 |
+  | :--- | :--- | :--- |
+  | 餅店頁與首頁的插圖、疑似生成的圖,換成店家八張真實照片 | owner 方要求 | 手機主圖 49 KB |
+  | 三個法律頁與 404 改用首頁的深色字 | `90b9a98` 換底色時沒跟著改字色 | 對比最低 1.07 / 全部 4.5 以上 |
+  | 拿掉 `favicon.svg`,餅店頁只用自己的圖示 | `9b260c8` 把 512 px 的 PNG 包進 SVG | 手機首次開首頁 906 / 554 KB,餅店頁 560 / 310 KB |
+
+- 同日第五輪(owner 方要求首頁照餅店頁的做法重做,並改成紅色系):
+
+  | 改了什麼 | 前 | 後 |
+  | :--- | :--- | :--- |
+  | 首屏 | 電腦畫的帳篷插圖 | 業主自己拍的湯和冷盤 |
+  | 菜單區 | 只有文字 | 他 2024-12-15 那場印的八道菜菜單,配同一場的四道菜照片 |
+  | 顏色 | 黑與香檳金 | 紅與金,從他的招牌和 logo 量出來 |
+  | 分享到 Facebook 的圖 | 電腦畫的宴會廳 | `ckm-share.jpg`,舊網址轉到新圖 |
+  | 首頁高棉文字數 | 7,322 | 7,665 |
+  | 首次開啟的流量 | 手機 554 KB,電腦 700 KB | 手機 470 KB,電腦 565 KB |
+
+  文案、標題、說明文字與各區的錨點都沿用;月餅區塊從菜色照片後面移到三組菜單範例後面。
+  被換下來的兩張圖在 `devops/articles_archive/home/`。餅店頁沒有變。
+- 同日第六輪(owner 方:以業主自己寫的為準;資料和照片都從 Facebook 與業主來;請 Fable 審兩頁的設計和文字):
+
+  | 改了什麼 | 前 | 後 |
+  | :--- | :--- | :--- |
+  | 15 道菜的照片與菜名 | 重畫過的圖、重打過的菜名 | 業主廣告的原圖(git `9c90c2b`)和他寫的菜名;上線版 15 個名字改了 9 個 |
+  | 菜單範例 | 三組我們自己排的菜單 | 他 2025 年 11 月貼出的粉紅色菜單卡,和 2024 年那張對照 |
+  | 首屏 | 倒湯的照片,配冷盤 | 桌上的多盤冷盤,配一整條糖醋石斑;倒湯的照片移到「哪些場合」 |
+  | 分享到 Facebook 的圖 | 倒湯的照片 | 和首屏同一組 |
+  | 餅店介紹 | 在廚師的聯絡區之前 | 在聯絡區之後,標明是另一家店 |
+  | 首次開啟的流量 | 手機 470 KB,電腦 565 KB | 手機 479 KB,電腦 525 KB |
+
+  Fable 給了 60 條文字、32 條設計建議,大部分照做;沒照做的和理由在 `WORKLOG.md` 當天的 Sixth pass。
+- 新的高棉文句子沒有母語者看過。
+
 ## 5. 台帳
 
 | 月份 | khm 點擊 / 曝光(90d) | `ម្ហូបការ` 位置 | ឡើងផ្ទះ 叢集 | 發現數 | 批次 |
@@ -548,3 +634,4 @@ Facebook 專頁 11-19、11-20 有老闆上傳的真實活動照片,但公開看�
 | 2026-10 | 30 / 1,864 | 3.21 | 51 imp / pos 8.5 | 7 | 分頁複本、舊 slug 301、llms 重生、blog 07 標題、aria-label、對比度 |
 | 2026-11 | 38 / 2,473 | 3.85 | 64 imp / pos 7.7 至 14 | 6 | pulse 舊 slug 301(含 `_redirects` 100 條上限事故與閘門)、Verify Credentials 紅燈、依賴更新、GSC 覆蓋率警告、首頁菜單標題;收尾進入免維護期 |
 | 2026-12(臨時) | 43 / 2,342 | 5.99 | 26 imp / pos 8.2 | 3 | 移除 pulse、首頁菜色照片改 WebP 後備與純菜名 `alt`、GSC 報表加圖片搜尋 |
+| 2026-12-25(收斂) | 43 / 2,329 | 5.93 | 17 imp(兩個查詢) | — | 文章撤下、首頁改 landing page、地址全部移除、菜名與照片改用業主自己的、閘門改為掃描頁面文案 |
