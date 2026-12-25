@@ -53,6 +53,8 @@ landing page,`/tanghuot/` 是餅店的 landing page(整頁重寫);兩頁都用�
    - 沒有變好也不要急著補做別的:這類改善可能要等下一次核心更新才看得到,也可能不會來。
 4. 再決定要不要升 Astro 7。路徑記在 AGENTS.md:`@astrojs/tailwind` 已不支援 astro 6 以上,
    改用 PostCSS 直接接 Tailwind 3(姊妹專案 Sunder 的做法),不要順手升 Tailwind 4。
+5. workflow 裡的 `actions/checkout@v4` 與 `actions/setup-python@v5` 是給 Node 20 用的,GitHub 已停用 Node 20,
+   現在強制改用 Node 24 執行(2026-12-25 的執行紀錄有警告,但跑得過)。體檢時一起升版。
 
 留給 owner、這份文件管不到的事:
 
@@ -68,8 +70,6 @@ landing page,`/tanghuot/` 是餅店的 landing page(整頁重寫);兩頁都用�
   素食與過敏的需求他接不接。
 - 兩頁的高棉文請一位母語者讀一遍。Fable 審稿時也這樣建議。
 - Khmer24 帳號的簡介還寫著 `លំដាប់ខ្ពស់`(高級),和網站的中性寫法不一致,要改得由 owner 登入。
-- GitHub 上名為 `GEMINI_API_KEY` 的 secret 在 2026-12-23 仍然存在,而且已經沒有任何程式使用,
-  可以刪掉。
 - Facebook 專頁:分類從 `Advertising Agency` 改成餐飲或外燴;發婚宴照片時,第一句就寫 `ម្ហូបការ`。
   在手機上搜 `ម្ហូបការ`,第一個畫面排的是社群照片,不是網站(§4c)。
 - Cloudflare 的 Bot Fight Mode 仍在每頁注入偵測腳本(§4b),關不關都可以。
@@ -371,7 +371,7 @@ Worker 另外觀察到:`90b9a98` 還刪了 10 個舊 slug 都沒有 301,但 GSC 
 2. **`Verify Credentials` 連續三週紅燈(10-25、11-01、11-08)。** 只有 `gemini` job 失敗:
    金鑰認證通過,但兩個階梯模型都回 `403 The Gemini API free tier is not available for this
    project`。pulse 已凍結、沒有排程消費者,而紅燈會掩蓋另外兩把真正在用的憑證出問題。
-   處置:該 job 只在手動觸發時執行;是否刪除 `GEMINI_API_KEY` 由 owner 決定。
+   處置:該 job 只在手動觸發時執行;`GEMINI_API_KEY` 已由 owner 在 2026-12-23 刪除。
 3. **`npm audit` 21 項(1 critical、13 high、6 moderate、1 low)。** critical 是 `astro` 本身。
    純靜態站,實際曝險低。處置見 §2.8。
 4. **`gsc_query_report.py` 的柬埔寨頁面表只涵蓋 33% 的曝光,而且沒有任何提示。** 處置:

@@ -712,7 +712,7 @@ Audited 2026-08-14:
 | Credential | Read by | Home |
 | :--- | :--- | :--- |
 | `CLOUDFLARE_API_TOKEN` | CI: `notify_indexing.py` (purge only). Local: `apply_cf_settings.py`, `cloudflare_audit.js` | CI + local `devops/.env` (key verified present 2026-08-30). The CI copy is scoped to **Cache Purge**; establish what the local copy can do with the token-verify call below before using it |
-| `GEMINI_API_KEY` | **nothing** since 2026-12-23. Its readers, the pulse generator and the `gemini` job of `verify_credentials.yml`, were removed (§15) | **Delete.** On 2026-11-14 the owner reported deleting the key itself. `gh secret list` still showed a repository secret of that name on 2026-12-23, last updated 2026-08-14 |
+| `GEMINI_API_KEY` | **nothing** since 2026-12-23. Its readers, the pulse generator and the `gemini` job of `verify_credentials.yml`, were removed (§15) | **Gone.** The owner deleted the key itself by 2026-11-14 and the repository secret on 2026-12-23; `gh secret list` no longer shows it (checked 2026-12-25) |
 | `GSC_SERVICE_ACCOUNT_JSON` | CI, written transiently to `google_service_account.json` and deleted in the same step | GitHub Actions secrets |
 | `google_service_account.json` | Local: `gsc_query_report.py` | Local only. Should be a **read-only** (`webmasters.readonly`) service account, separate from the CI one that can submit indexing |
 | `GSC_GA4_SERVICE_ACCOUNT_EMAIL` | **nothing** — re-audited 2026-08-17. Both readers (`generate_analytics_report.py`, `gsc_ga4_audit.js`) were deleted in `6292696`; `git grep` outside `*.md` returns zero hits | **Delete.** Not a secret — an email address — but a variable nothing reads is a variable nobody maintains |
