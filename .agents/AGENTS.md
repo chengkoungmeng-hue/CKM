@@ -545,7 +545,13 @@ holding (article 06 said 3 hours, article 04 said 2). Before stating a fact, gre
   second text model. For a dish name that means image search, or the owner.
   - The same goes for a review by a model. Claude Fable read both pages on 2026-12-25 and
     caught real mistakes, but it also called `សម្ជូរ` one (6,850 results on Google) and
-    proposed `អត់ឆ្អន់`, which has 1. Look a correction up before using it.
+    proposed `អត់ឆ្អន់`, which has 1. Look a correction up before using it. Asking the same
+    model again is no check: Gemini proposed `ដុតគោម` for lighting a lantern and, shown the
+    change, preferred the old wording.
+- **Words about eating, settled by usage on 2026-12-25**: tired of a food is `ទ្រលាន់`
+  (`ធុញទ្រាន់` is boredom); main courses are `មុខម្ហូបចម្បង`; food smells `ឈ្ងុយ` (`ក្រអូប` is
+  said of perfume and flowers, and is part of the name of the herb `ជីរក្រអូប`); to eat
+  vegetarian is `ហូបបួស`; to avoid or react to a food is `តម` or `ប្រតិកម្មជាមួយអាហារ`.
 
 ## 13. Khmer text integrity
 
@@ -562,6 +568,12 @@ a meta description that renders in the Google result.
   strips the characters. Removing a Chinese word from the middle of a sentence leaves broken
   Khmer grammar.
 - Watch for doubled words (`លោកលោកអ្នក` shipped five times, once in an H2).
+- **[REGRESSION] Browsers cut a Khmer word that they do not know.** They find line breaks with
+  a dictionary. Until 2026-12-25 phones showed `ម៉ែ|ត្រការ៉េ`, `ចំ|ហ៊ុយ` and `អាឡែ|ស៊ី` on two
+  lines. `keepWhole` in `index.astro`, `.whole` and Tailwind's `whitespace-nowrap` hold such
+  words together. Run new copy through `new Intl.Segmenter('km', { granularity: 'word' })` and
+  look for pieces that are not words. `text-wrap: balance` is no cure: on the headings of the
+  legal pages it cut `រូប|ភាព`.
 
 ## 14. Articles removed on 2026-12-25; titles, descriptions and schema
 

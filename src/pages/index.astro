@@ -49,6 +49,10 @@ const description = "ម្ហូបការនៅភ្នំពេញ ដោ�
 
 const dishGroups = [menuItems.km.slice(0, 6), menuItems.km.slice(6)];
 
+// Browsers do not know these words and may end a line in the middle of one: tired of a
+// food, square metre, steamed (as the owner spells it).
+const keepWhole = (text: string) => text.replace(/ទ្រលាន់|ម៉ែត្រការ៉េ|ចំហ៊ុយ/g, '<span class="whitespace-nowrap">$&</span>');
+
 // The four courses of the printed card whose photographs were in the same post.
 const cardPlates = [
   { n: 1, no: "១", name: "ម្ហូបក្លែម", image: imgCardStarter, alt: "ម្ហូបក្លែម មានសាច់មាន់ និងបន្លែ" },
@@ -163,7 +167,7 @@ const faqSchema = JSON.stringify({
                         widths={[260, 400, 620, 1000]}
                         sizes={`(min-width: 1360px) ${Math.round(ratio * 272)}px, (min-width: 640px) ${Math.round(ratio * 22)}vw, ${alone ? 100 : Math.round(ratio * 35)}vw`}
                         loading={group === 0 && i < 3 ? 'eager' : 'lazy'} decoding="async" />
-                      <figcaption>{title}</figcaption>
+                      <figcaption set:html={keepWhole(title)} />
                     </figure>
                   );
                 })}
@@ -221,12 +225,12 @@ const faqSchema = JSON.stringify({
                 </span>
                 <p class="stage-no">{stage.courses}</p>
                 <h3>{stage.title}</h3>
-                <p>{stage.text}</p>
+                <p set:html={keepWhole(stage.text)} />
               </div>
               <dl>
                 {stage.dishes.map((dish) => (
                   <div>
-                    <dt><Picture src={dish.image} alt="" formats={['avif']} fallbackFormat="webp" quality={50} widths={[128, 192]} sizes="4rem" width={192} height={192} fit="cover" loading="lazy" decoding="async" />{dish.title}</dt>
+                    <dt><Picture src={dish.image} alt="" formats={['avif']} fallbackFormat="webp" quality={50} widths={[128, 192]} sizes="4rem" width={192} height={192} fit="cover" loading="lazy" decoding="async" /><Fragment set:html={keepWhole(dish.title)} /></dt>
                     <dd>{dish.desc}</dd>
                   </div>
                 ))}
@@ -242,7 +246,7 @@ const faqSchema = JSON.stringify({
       <div class="wrap">
         <div class="lead">
           <h2>ម៉ឺនុយម្ហូបការ ៨ មុខ <span class="whole">មួយទៀត</span></h2>
-          <p>ម៉ឺនុយនេះ ចុងភៅបានបង្ហោះនៅលើហ្វេសប៊ុក ក្នុងខែវិច្ឆិកា ឆ្នាំ ២០២៥។ បើមើលជាមួយ<a href="#menu">ម៉ឺនុយខែធ្នូ ឆ្នាំ ២០២៤</a> ខាងលើ លោកអ្នកនឹងឃើញថា <span class="whole">មុខម្ហូប</span>ណាដូចគ្នា និងមុខណាខុសគ្នា។ សម្រាប់<span class="whole">មុខម្ហូប</span> និងតម្លៃពិតប្រាកដ សូមពិភាក្សាផ្ទាល់ជាមួយចុងភៅ។</p>
+          <p>ម៉ឺនុយនេះ ចុងភៅបានបង្ហោះនៅលើហ្វេសប៊ុក ក្នុងខែវិច្ឆិកា ឆ្នាំ ២០២៥។ បើប្រៀបធៀបនឹង<a href="#menu">ម៉ឺនុយខែធ្នូ ឆ្នាំ ២០២៤</a> ខាងលើ លោកអ្នកនឹងឃើញថា <span class="whole">មុខម្ហូប</span>ណាដូចគ្នា និងមុខណាខុសគ្នា។ សម្រាប់<span class="whole">មុខម្ហូប</span> និងតម្លៃពិតប្រាកដ សូមពិភាក្សាផ្ទាល់ជាមួយចុងភៅ។</p>
         </div>
         <div class="second">
           <figure>
@@ -257,7 +261,7 @@ const faqSchema = JSON.stringify({
           <div class="compared">
             <h3>ម៉ឺនុយទាំងពីរ ដូចគ្នា និងខុសគ្នាត្រង់ណា</h3>
             <ul class="points">
-              {menusCompared.map((point) => <li>{point}</li>)}
+              {menusCompared.map((point) => <li set:html={keepWhole(point)} />)}
             </ul>
           </div>
         </div>
@@ -270,14 +274,14 @@ const faqSchema = JSON.stringify({
       <div class="wrap occasions-grid">
         <h2>ម្ហូបការសម្រាប់កម្មវិធីអ្វីខ្លះ</h2>
         <figure>
-          <Picture src={imgHotSoup} alt="ដៃចាក់ស៊ុបក្តៅចូលចានធំគែមមាស សម្រាប់តុម្ហូបការ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[360, 540, 720, 1100]} sizes="(min-width: 1360px) 32rem, (min-width: 768px) 40vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
+          <Picture src={imgHotSoup} alt="គេកំពុងចាក់ស៊ុបក្តៅចូលចានធំគែមមាស សម្រាប់តុម្ហូបការ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[360, 540, 720, 1100]} sizes="(min-width: 1360px) 32rem, (min-width: 768px) 40vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
           <figcaption>ចាក់ស៊ុបក្តៅចូលចានធំ សម្រាប់តុភ្ញៀវ។ ចុងភៅបានបង្ហោះនៅខែវិច្ឆិកា ឆ្នាំ ២០២៦។</figcaption>
         </figure>
         <div>
           {occasions.map((occasion) => (
             <div id={occasion.id} class="occasion">
               <h3>{occasion.title}</h3>
-              <p>{occasion.text}</p>
+              <p set:html={keepWhole(occasion.text)} />
               <ul class="points">
                 {occasion.points.map((point) => <li>{point}</li>)}
               </ul>
@@ -329,7 +333,7 @@ const faqSchema = JSON.stringify({
           </div>
           <div>
             <h2>ភ្ញៀវប៉ុន្មាននាក់ ត្រូវការប៉ុន្មានតុ</h2>
-            <p>គិតតាមតុមូលអង្គុយ ១០ នាក់ និងទីធ្លា ៩ ទៅ ១០ <span class="whole">ម៉ែត្រការ៉េ</span>ក្នុងមួយតុ។ នេះជាការប៉ាន់ស្មានសម្រាប់ពេលរៀបផែនការប៉ុណ្ណោះ។</p>
+            <p>គិតតាមតុមូលអង្គុយ ១០ នាក់ និងទីធ្លា ៩ ទៅ ១០ <span class="whole">ម៉ែត្រការ៉េ</span>ក្នុងមួយតុ។ នេះជាការប៉ាន់ស្មានសម្រាប់ពេលរៀបចំកម្មវិធីប៉ុណ្ណោះ។</p>
             <table>
               <thead>
                 <tr>
@@ -350,7 +354,7 @@ const faqSchema = JSON.stringify({
             </table>
           </div>
         </div>
-        <ContactStrip text="មានព័ត៌មានទាំងនេះហើយ? សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុកទៅចុងភៅ។" />
+        <ContactStrip text="មានព័ត៌មានទាំងនេះហើយឬនៅ? សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុកទៅចុងភៅ។" />
       </div>
     </section>
 
@@ -362,7 +366,7 @@ const faqSchema = JSON.stringify({
           {faqs.map((faq) => (
             <details>
               <summary><span>{faq.question}</span><ChevronDown class="w-5 h-5 shrink-0" stroke-width={2} /></summary>
-              <p>{faq.answer}</p>
+              <p set:html={keepWhole(faq.answer)} />
             </details>
           ))}
         </div>
@@ -374,7 +378,7 @@ const faqSchema = JSON.stringify({
       <div class="wrap contact-grid">
         <div>
           <h2>ពិភាក្សា<span class="whole">អំពីម្ហូបការ</span>{' '}<span class="whole">ជាមួយចុងភៅ</span></h2>
-          <p>សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុក អំពីប្រភេទកម្មវិធី កាលបរិច្ឆេទ និងចំនួនតុរបស់<span class="whole">លោកអ្នក</span>។</p>
+          <p>សូមទូរស័ព្ទ ឬផ្ញើសារតាមហ្វេសប៊ុក ដើម្បីប្រាប់អំពីប្រភេទកម្មវិធី កាលបរិច្ឆេទ និងចំនួនតុរបស់<span class="whole">លោកអ្នក</span>។</p>
           <a class="btn btn-gold" href={facebookLink} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> ផ្ញើសារតាមហ្វេសប៊ុក</a>
         </div>
         <ul class="phones">
