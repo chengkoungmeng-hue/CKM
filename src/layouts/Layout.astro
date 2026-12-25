@@ -4,14 +4,14 @@ import { Image } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import { Phone, Menu, X, ChevronUp, ChevronRight } from "@lucide/astro";
 import FacebookGlyph from "../components/FacebookGlyph.astro";
-import { logo as brandCkmLogoGold, mainPhone, facebookLink, bakery, intlPhone } from "../data/homeData";
+import { logo as imgLogoCkm, mainPhone, facebookLink, bakery, intlPhone } from "../data/homeData";
 import imgLogoTanghuot from "../assets/images/tanghuot/logo-tanghuot.webp";
 // Khmer-only layout. The multi-language dictionaries and the baseLang switch that
 // used to live here were unreachable and have been removed.
 const {
     title,
     description,
-    image = "/ckm-share.jpg",
+    image = "/ckm-banquet-share.jpg",
     lang = "km",
 } = Astro.props;
 
@@ -66,7 +66,7 @@ const isHomePage = safePathname === homeUrl;
 
 // Dynamic brand representation (CKM Catering vs Tang Huot Bakery)
 const brand = { title: "ចេង គួងម៉េង", subtitle: "សេវាកម្មម្ហូបការ" };
-const activeLogo = isMooncakePage ? imgLogoTanghuot : brandCkmLogoGold;
+const activeLogo = isMooncakePage ? imgLogoTanghuot : imgLogoCkm;
 const activeLogoAlt = isMooncakePage ? "និមិត្តសញ្ញាហាងនំ តាំង ហួត" : "និមិត្តសញ្ញា ចេង គួងម៉េង";
 const activeTitle = isMooncakePage ? bakery.name : brand.title;
 const activeSubtitle = isMooncakePage ? "នំសែនព្រះខែ" : brand.subtitle;
@@ -451,6 +451,8 @@ const breadcrumbSchemaData = generateBreadcrumbs();
                         alt={activeLogoAlt}
                         width={96}
                         height={96}
+                        widths={[48, 80, 96, 120, 144]}
+                        sizes="(min-width: 1024px) 3rem, 2.5rem"
                         format="avif"
                         quality={80}
                         loading="eager"

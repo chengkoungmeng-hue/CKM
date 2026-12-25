@@ -85,8 +85,8 @@
     other than 2 or 3, a status outside 200/301/302/303/307/308, or a duplicate source.
     After any deploy that touches the file, run `python devops/verify_redirects_live.py`;
     that, not a build, is the verification. The 200 pulse rules went with the section on
-    2026-12-23 (§15); since 2026-12-25 the file holds 32 rules (26 article
-    addresses, two replaced share pictures, four for `/zh` and `/en`).
+    2026-12-23 (§15); since 2026-12-25 the file holds 33 rules (26 article
+    addresses, three replaced share pictures, four for `/zh` and `/en`).
 - **A removed page can keep answering 200 for up to a week. That is not a failed deploy.**
   Cloudflare Pages keeps files of earlier deployments in the cache of each data centre
   ("Asset retention", `developers.cloudflare.com/pages/configuration/serving-pages/`).
@@ -183,8 +183,8 @@
   Telegram — the two channels this business actually runs on. Derive share cards from the
   cover with `getImage({ width: 1200, height: 630, format: 'jpeg' })`; use JPEG, because
   older social scrapers do not handle AVIF/WebP reliably. Today there are two, both files:
-  `public/ckm-share.jpg`, the default in `Layout.astro`, and `public/tang-huot-share.jpg` on
-  the bakery page. They are 1200×630, which `Layout.astro` declares in
+  `public/ckm-banquet-share.jpg`, the default in `Layout.astro`, and
+  `public/tang-huot-share.jpg` on the bakery page. They are 1200×630, which `Layout.astro` declares in
   `og:image:width` and `og:image:height`. Facebook caches a picture by its URL and does not
   look again (its sharing documentation, read 2026-12-25), so a corrected picture needs a new
   file name, and the old name a redirect.
@@ -214,7 +214,7 @@
 - **[REGRESSION] Enlarge any picture that has words in it and read them before it ships.** The
   bakery's logo, product card and share picture had its name printed as `គាំង ហួត` instead of
   `តាំង ហួត` for as long as they were live: image generators do not spell Khmer. On 2026-12-25
-  the logo was cleaned, the card removed and the share picture drawn again in a browser.
+  the logo was replaced (§7), the card removed and the share picture drawn again in a browser.
 - **The cake photographs are the bakery's own, from public posts on its Facebook page.** The
   owner's representative asked for this on 2026-12-25; before that the site showed drawings
   and two pictures that looked generated. They are cropped and scaled, never retouched. The
@@ -253,6 +253,10 @@
     out the heading and the caption of the advertisement. The small mark he put on some of the
     dishes stays. The redrawn copies are in `devops/articles_archive/dishes-redrawn/`; do not
     put them back. Number 16, beef lok lak, never had an original.
+  - The abalone soup (662 px wide) and the steamed grouper (626) are sharp on phones and
+    ordinary desktops, a little soft on a large high-density screen. His public Facebook
+    photographs and the git history hold no larger original (searched 2026-12-25). Leave them as
+    they are: no enlarging or sharpening with a tool.
   - Each keeps its own proportions. `.dishes` in `index.astro` sets the photographs in rows of
     equal height, so no plate is cut off; the order in `homeData.ts` decides the rows.
 - **The other pictures on the homepage are the caterer's own, from public posts on
@@ -278,7 +282,7 @@
   | `chrouk-phlet-tea-phlet` | 1098618115140151 | 2024-12-13 |
 
   - The header shows the table of starters, with the whole fish of dish 09 beside it, as the
-    representative chose on 2026-12-25; `public/ckm-share.jpg` shows the same two. Keep the
+    representative chose on 2026-12-25; `public/ckm-banquet-share.jpg` shows the same two. Keep the
     small plate unlike the large one and unlike the six dishes right below.
   - The menu card in `#menu` repeats his printed one, post 1101067854895177 of 2024-12-16, and
     the four plates beside it are dishes of that same meal. `#menu-2025` shows the pink card of
@@ -301,6 +305,13 @@
   the last picture of the first screen appeared after 3.5 s; with the logo and the first three
   dishes `eager` after 2.2 s, and the first paint hardly moved (2.1 and 2.2 s). Dishes two and
   three are the second row on a phone. Everything lower down stays lazy.
+- **[REGRESSION] `sizes` states the width the page really gives the picture, measured in a
+  browser, and `widths` reaches twice that.** On 2026-12-25 the pink menu card was 629 px wide on
+  a desktop and `sizes` said 544, the round table 556 and 480, so the browser downloaded a file
+  that was too small and enlarged it, while the source had the pixels. Three pictures of the
+  bakery page had no file large enough for a 2x screen. `naturalWidth` does not show this,
+  because the browser corrects it for density: compare the pixels of the downloaded file with
+  the rendered width times `devicePixelRatio`.
 
 ## 7. Icons
 
@@ -316,6 +327,18 @@
   906 to 554 KB on the homepage and from 560 to 310 KB on the bakery page (uncompressed). It
   went unseen because browser tools hide icon requests: count them at the server.
   - `Layout.astro` leaves its own icons out on the bakery page, which links `thicon.ico`.
+- **The marks of the two businesses are a pair, and neither has words in it.** The owner's
+  representative asked for both on 2026-12-25: two large Chinese characters filled the bakery's
+  old one, and the thin gold lines of the caterer's could not be made out at 40 px.
+  - Both have the scalloped edge of the bakery's own mould (`nom-sen-preah-khae-shop-name`, §6).
+    Inside it the bakery has the lotus of that mould, with a full moon, which is also the yolk,
+    where the name was. The caterer has a banquet table from above: eight dishes, as on his menus,
+    around a whole fish with its head up.
+  - The drawings are `src/assets/images/tanghuot/logo-tanghuot.svg` and
+    `src/assets/images/home/logo-ckm.svg`. Everything else is made from them, so change it
+    together: the `.webp` beside each, `public/thicon.ico`, `public/favicon*` and
+    `public/icon-*.png`, and the caterer's share picture. The 16 px icons are a simpler drawing.
+  - The signs and the Facebook pages of the two businesses keep their own logos.
 - **[REGRESSION] Never reference an icon font that is not loaded.** Four FontAwesome
   `<i class="fas …">` tags sat in `blog/[slug].astro` while `@fortawesome/fontawesome-free`
   was installed but imported nowhere, so the phone and Telegram CTAs on every article had
@@ -361,7 +384,7 @@ Values are authoritative from `tailwind.config.mjs`. Keep this table in sync wit
   they could hardly be read until 2026-12-25. No gate in this repository measures contrast.
 - The bakery page has its own colours, scoped to `MooncakePage.astro`: the red and gold of a
   mooncake box (`#C4161C`, `#9E0F14`, `#FBE3A6`, `#E3B65A`), text `#2B1714` and `#4A3430`, tray
-  `#FFF6DF`. The two businesses keep different reds, so that nobody takes one page for the
+  `#FFF6DF`. The two marks (§7) share two baked golds, `#D8912E` and `#EDBB5C`; the bakery's moon is `#F5AE35`. The two businesses keep different reds, so that nobody takes one page for the
   other: do not swap them. The homepage's button to the bakery wears the bakery's red on purpose. The colours of the shared parts are one `skin` object per business
   in `Layout.astro`; in `ContactStrip.astro` the prop `red` means the bakery's red.
 
@@ -416,7 +439,14 @@ commitment to a direct conversation.
   be found and to pass the reader on to the owners' own phones and Facebook pages. Until then
   every button said Telegram and opened a handle that is on neither owner's page.
   `check_content.py` fails on a `t.me` link (`contact-channel`). In his own posts the caterer
-  marks 015 977 696 as his Telegram number; the pages show it as a phone number only.
+  marks 015 977 696 as his Telegram number; the pages show it as a phone number only. The order
+  of his numbers is his own: 011 827 782 is the only one in his Facebook introduction and stands
+  first on his advertisements and cover picture, before 012 and 015 977 696.
+- **What he takes on, in his own words: `ពិធីមង្គលការ`, `ពិធីជប់លៀង`, `ពិធីបុណ្យផ្សេងៗ`**
+  (weddings, parties, ceremonies), in his introduction and on his cover picture. The headings of
+  the occasions stay inside these three: a housewarming is a `បុណ្យឡើងផ្ទះ`, a company party a
+  `ជប់លៀង`. He has posted nothing about vegetarian food or allergies, so the copy tells the reader
+  to ask him first.
 - **Facts and photographs come from the two owners: their Facebook pages, their printed cards,
   and what they tell us.** Same person, same day. Three sample menus that had been made up for
   the homepage gave way to a second menu card of his. Advice that is true in general (tables,
@@ -485,6 +515,8 @@ holding (article 06 said 3 hours, article 04 said 2). Before stating a fact, gre
     herb, because `ជី` is fertilizer.
   - Dish 03 ends in `អង្គការ`: that is on his card of 2025 and is the dictionary word. The
     advertisement has `អង្ការ`. `សម្ជូរ` on the card of 2024 is a common spelling and stays.
+  - What he takes orders for at `សែនក្បាលទឹក` is `ហ៊ឺកឹង`, as on his posters and in the posts of
+    others. The homepage had it without the sign above the first letter until 2026-12-25.
   - `check_content.py` catches the old spellings of 03 and 09, and `ជី` for the herb, but not
     the other old names. `devops/pulse_seeds.json` and the queued Facebook posts still carry
     them; correct a post before publishing it.
@@ -1054,6 +1086,9 @@ to the global file in the same pass — it generalises beyond this project, and 
 it cites happened on Sunder.
 
 ## 21. Facebook Page — zero-link Khmer image-and-copy programme
+
+**Stopped by the owner's representative on 2026-12-25.** The queued drafts stay where they are:
+do not publish, correct or bring them up unless asked. The rules below apply if it starts again.
 
 Decision 2026-08-19 (owner directive): CKM's social channel is the Facebook Page
 (粉絲團), run as image + copy posts in Khmer. Goals are reach and follower

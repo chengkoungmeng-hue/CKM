@@ -6,8 +6,10 @@
 # get the corrected one.
 /th-image.jpg  /tang-huot-share.jpg  301
 
-# The caterer's old share picture was a generated ballroom, not one of his events.
-/open-graph.png  /ckm-share.jpg  301
+# The caterer's old share picture was a generated ballroom, not one of his events. The next one
+# had the logo of before 2026-12-25 in it.
+/open-graph.png  /ckm-banquet-share.jpg  301
+/ckm-share.jpg  /ckm-banquet-share.jpg  301
 
 # The 15 articles were taken off the site on 2026-12-25 (AGENTS.md section 14). An old URL is
 # redirected only where the homepage now really covers its topic, to the section that does.

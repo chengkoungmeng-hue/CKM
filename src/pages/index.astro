@@ -184,7 +184,7 @@ const faqSchema = JSON.stringify({
         </div>
         <div class="setting">
           <div class="card">
-            <Image src={logo} alt="" width={144} height={144} format="avif" quality={70} loading="lazy" decoding="async" class="card-logo" />
+            <Image src={logo} alt="" width={144} height={144} widths={[72, 144, 216]} sizes="4.5rem" format="avif" quality={70} loading="lazy" decoding="async" class="card-logo" />
             <h3>{menuCard.heading}</h3>
             <p><time datetime={menuCard.iso}>{menuCard.date}</time></p>
             <ol>
@@ -246,7 +246,7 @@ const faqSchema = JSON.stringify({
         </div>
         <div class="second">
           <figure>
-            <Picture src={imgCard2025} alt="ម៉ឺនុយពណ៌ផ្កាឈូករបស់ចុងភៅ ចេង គួងម៉េង មានមុខម្ហូបការ ៨ មុខ" formats={['avif']} fallbackFormat="webp" quality={55} widths={[360, 560, 800, 1200]} sizes="(min-width: 1120px) 34rem, (min-width: 768px) 50vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
+            <Picture src={imgCard2025} alt="ម៉ឺនុយពណ៌ផ្កាឈូករបស់ចុងភៅ ចេង គួងម៉េង មានមុខម្ហូបការ ៨ មុខ" formats={['avif']} fallbackFormat="webp" quality={55} widths={[360, 640, 800, 1060, 1403]} sizes="(min-width: 1280px) 39.25rem, (min-width: 768px) 49vw, calc(100vw - 2.5rem)" loading="lazy" decoding="async" />
           </figure>
           <div class="sample">
             <h3>{menu2025.title}</h3>
@@ -305,7 +305,7 @@ const faqSchema = JSON.stringify({
           <a class="more" href={facebookLink} target="_blank" rel="noopener noreferrer"><FacebookGlyph class="w-[18px] h-[18px]" /> មើលទំព័រហ្វេសប៊ុក <ChevronRight class="w-4 h-4" stroke-width={2} /></a>
         </div>
         <div class="plate">
-          <Picture src={imgSoupTable} alt="តុមូលពណ៌មាស មានឆ្នាំងស៊ុបពីរ និងវែកពណ៌មាស មើលពីលើ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[320, 520, 760, 1040]} sizes="(min-width: 1024px) 30rem, (min-width: 768px) 45vw, min(84vw, 24rem)" loading="lazy" decoding="async" />
+          <Picture src={imgSoupTable} alt="តុមូលពណ៌មាស មានឆ្នាំងស៊ុបពីរ និងវែកពណ៌មាស មើលពីលើ" formats={['avif']} fallbackFormat="webp" quality={50} widths={[320, 560, 760, 1040]} sizes="(min-width: 1280px) 34.75rem, (min-width: 768px) 43vw, min(84vw, 24rem)" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
@@ -511,7 +511,7 @@ const faqSchema = JSON.stringify({
     border: var(--corner) solid transparent;
     border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='%23D79A3C' stroke='%23D79A3C' stroke-linecap='round'%3E%3Cg id='c'%3E%3Cpath fill='none' stroke-width='2.4' d='M12 52C10 26 26 10 52 12M52 12C70 13 77 25 69 32C62 38 54 31 59 24M12 52C13 70 25 77 32 69C38 62 31 54 24 59M66 17C76 20 86 18 98 12M17 66C20 76 18 86 12 98'/%3E%3Cpath stroke='none' d='M30 30C40 27 50 36 52 52C36 50 27 40 30 30ZM74 17C80 7 89 6 96 9C92 17 84 21 74 17ZM17 74C7 80 6 89 9 96C17 92 21 84 17 74ZM30 26C34 18 42 17 47 20C44 27 37 30 30 26ZM26 30C18 34 17 42 20 47C27 44 30 37 26 30Z'/%3E%3Ccircle cx='24' cy='24' r='4.5' stroke='none'/%3E%3C/g%3E%3Cuse href='%23c' transform='matrix(-1 0 0 1 300 0)'/%3E%3Cuse href='%23c' transform='matrix(1 0 0 -1 0 300)'/%3E%3Cuse href='%23c' transform='matrix(-1 0 0 -1 300 300)'/%3E%3C/svg%3E") 100;
   }
-  .card-logo { width: 4.5rem; height: 4.5rem; margin-inline: auto; background: var(--wine); border-radius: 3px; }
+  .card-logo { width: 4.5rem; height: 4.5rem; margin-inline: auto; }
   .card h3 { margin-top: 0.75rem; font-size: 1.375rem; color: var(--wine); }
   .band.cloth .card p { margin-top: 0; color: var(--soft); font-size: 0.9375rem; }
   .card ol { width: fit-content; margin: 1.25rem auto 0; text-align: left; counter-reset: dish; font-size: 1.0625rem; line-height: 1.8; color: var(--wine); }

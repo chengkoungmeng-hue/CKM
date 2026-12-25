@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro';
-import brandCkmLogoGold from '../assets/images/home/brand-ckm-logo-gold.webp';
+import logoCkm from '../assets/images/home/logo-ckm.webp';
 import roastPair from '../assets/images/home/chrouk-phlet-tea-phlet.webp';
 import starterPlatter from '../assets/images/home/mhob-klaem-6-muk.webp';
 import friedFish from '../assets/images/home/trey-japon-bampong.webp';
@@ -19,7 +19,7 @@ import roastDuck from '../assets/images/home/tea-khvai-hong-kong.webp';
 export const siteDomain = "https://ckmkh.com";
 export const facebookLink = "https://www.facebook.com/CKMFOODS";
 
-export const logo = brandCkmLogoGold;
+export const logo = logoCkm;
 
 export const mainPhone = "011 827 782";
 
